@@ -1,0 +1,600 @@
+team,position,player_id,player_key,player_name,depth_rank,is_starter
+ARI,QB,jacobybrissett,jbrissett,Jacoby Brissett,1,1
+ARI,QB,gardnerminshew,gminshew,Gardner Minshew,2,0
+ARI,QB,carsonbeck,cbeck,Carson Beck,3,0
+ARI,RB,tylerallgier,tallgier,Tyler Allgeier,1,1
+ARI,RB,jeremiyahlove,jlove,Jeremiyah Love,2,0
+ARI,RB,bamknight,bknight,Bam Knight,3,0
+ARI,RB,jamesconner,jconner,James Conner,4,0
+ARI,WR,marvinharrisonjr,mharrisonjr,Marvin Harrison Jr.,1,1
+ARI,WR,michaelwilson,mwilson,Michael Wilson,2,0
+ARI,WR,kendrickbourne,kbourne,Kendrick Bourne,3,0
+ARI,WR,jalenbrooks,jbrooks,Jalen Brooks,4,0
+ARI,WR,simifehoko,sfehoko,Simi Fehoko,5,0
+ARI,WR,devindivernay,ddivernay,Devin Duvernay,6,0
+ARI,WR,reggievirgil,rvirgil,Reggie Virgil,7,0
+ARI,TE,treymcbride,tmcbride,Trey McBride,1,1
+ARI,TE,elijahhiggins,ehiggins,Elijah Higgins,2,0
+ARI,TE,hunterlong,hlong,Hunter Long,3,0
+
+ATL,QB,cooperrush,crush,Cooper Rush,1,1
+ATL,QB,tuatagoviloa,ttagovailoa,Tua Tagovailoa,2,0
+ATL,QB,jackstrand,jstrand,Jack Strand,3,0
+ATL,QB,michaelpenixjr,mpenixjr,Michael Penix Jr.,4,0
+ATL,RB,bijanrobinson,brobinson,Bijan Robinson,1,1
+ATL,RB,brianrobinsonjr,brobinsonjr,Brian Robinson Jr.,2,0
+ATL,WR,drakelondon,dlondon,Drake London,1,1
+ATL,WR,olamidezaccheua,ozaccheua,Olamide Zaccheaus,2,0
+ATL,WR,jahandotson,jdotson,Jahan Dotson,3,0
+ATL,WR,chrisblair,cblair,Chris Blair,4,0
+ATL,WR,zachariahbranch,zbranch,Zachariah Branch,5,0
+ATL,WR,beauxcollins,bcollins,Beaux Collins,6,0
+ATL,TE,kylepitts,kpitts,Kyle Pitts,1,1
+ATL,TE,charliewoerner,cwoerner,Charlie Woerner,2,0
+ATL,TE,austinhooper,ahooper,Austin Hooper,3,0
+
+BAL,QB,lamarjackson,ljackson,Lamar Jackson,1,1
+BAL,QB,tylerhuntley,thuntley,Tyler Huntley,2,0
+BAL,QB,joefagano,jfagano,Joe Fagano,3,0
+BAL,RB,derrickhenry,dhenry,Derrick Henry,1,1
+BAL,RB,justicehill,jhill,Justice Hill,2,0
+BAL,RB,rasheenali,rali,Rasheen Ali,3,0
+BAL,RB,adamrandall,arandall,Adam Randall,4,0
+BAL,WR,zayflowers,zflowers,Zay Flowers,1,1
+BAL,WR,rashodbateman,rbateman,Rashod Bateman,2,0
+BAL,WR,devontezwalker,dwalker,Devontez Walker,3,0
+BAL,WR,jakobilane,jlane,Ja'Kobi Lane,4,0
+BAL,WR,lajohntaywester,lwester,LaJohntay Wester,5,0
+BAL,WR,elijahsarrat,esarrat,Elijah Sarrat,6,0
+BAL,TE,markandrews,markandrews,Mark Andrews,1,1
+BAL,TE,durhamsmythe,durhamsmythe,Durham Smythe,2,0
+BAL,TE,matthibner,matthibner,Matt Hibner,3,0
+BAL,TE,joshcuevas,joshcuevas,Josh Cuevas,4,0
+
+BUF,QB,joshallen,jallen,Josh Allen,1,1
+BUF,QB,kyleallen,kallen,Kyle Allen,2,0
+BUF,RB,jamescook,jcook,James Cook,1,1
+BUF,RB,raydavis,rdavis,Ray Davis,2,0
+BUF,RB,tyjohnson,tjohnson,Ty Johnson,3,0
+BUF,WR,keoncoleman,kcoleman,Keon Coleman,1,1
+BUF,WR,djmoore,dmoore,D.J. Moore,2,0
+BUF,WR,kahlilshakir,kshakir,Kahlil Shakir,3,0
+BUF,WR,joshuapalmer,jpalmer,Joshua Palmer,4,0
+BUF,WR,skylerbell,sbell,Skyler Bell,5,0
+BUF,TE,daltonkincaid,dkincaid,Dalton Kincaid,1,1
+BUF,TE,dawsonknox,dknox,Dawson Knox,2,0
+BUF,TE,jacksonhawes,jhawes,Jackson Hawes,3,0
+BUF,TE,kelekilatu,klatu,Keleki Latu,4,0
+
+CAR,QB,bryceyoung,byoung,Bryce Young,1,1
+CAR,QB,kennypickett,kpickett,Kenny Pickett,2,0
+CAR,QB,haynesking,hsing,Haynes King,3,0
+CAR,RB,chubahubba,chubba,Chuba Hubbard,1,1
+CAR,RB,jonathonbrooks,jbrooks,Jonathon Brooks,2,0
+CAR,RB,ajdillon,adillon,A.J. Dillon,3,0
+CAR,RB,trevoretienne,tetienne,Trevor Etienne,4,0
+CAR,WR,tetairoamcmillan,tetairoamcmilan,Tetairoa McMillan,1,1
+CAR,WR,jalencoker,jcoker,Jalen Coker,2,0
+CAR,WR,xavierlegette,xlegette,Xavier Legette,3,0
+CAR,WR,brycentremayne,btremayne,Brycen Tremayne,4,0
+CAR,WR,jimmyhornjr,jhornjr,Jimmy Horn Jr.,5,0
+CAR,WR,johnmetchieiii,jmetchieiii,John Metchie III,6,0
+CAR,TE,tommytremble,ttremble,Tommy Tremble,1,1
+CAR,TE,mitchellevans,mevans,Mitchell Evans,2,0
+CAR,TE,darrenwaller,dwaller,Darren Waller,3,0
+CAR,TE,jatavionsanders,jsanders,Ja'Tavion Sanders,4,0
+CAR,TE,feleipefranks,ffranks,Feleipe Franks,5,0
+
+CHI,QB,calebwilliams,cwilliams,Caleb Williams,1,1
+CHI,QB,tysonbagent,tbagent,Tyson Bagent,2,0
+CHI,QB,casekeenum,ckeenum,Case Keenum,3,0
+CHI,RB,dandreswift,dswift,D'Andre Swift,1,1
+CHI,RB,kylemonangai,kmonangai,Kyle Monangai,2,0
+CHI,RB,roschonjohson,rjohnson,Roschon Johnson,3,0
+CHI,RB,zavierscott,zscott,Zavier Scott,4,0
+CHI,WR,romeodunze,rduze,Romeo Dunze,1,1
+CHI,WR,lutherburdeniii,lburdeniii,Luther Burden III,2,0
+CHI,WR,kalifreymond,kfreymond,Kalif Raymond,3,0
+CHI,WR,jadaewalker,jwalker,Jadae Walker,4,0
+CHI,WR,zavionthomas,zthomas,Zavion Thomas,5,0
+CHI,TE,colstonloveland,cloveland,Colston Loveland,1,1
+CHI,TE,colekmet,ckmet,Cole Kmet,2,0
+CHI,TE,samroush,sroush,Sam Roush,3,0
+
+CIN,QB,joeburrow,jburrow,Joe Burrow,1,1
+CIN,QB,joeflacco,jflacco,Joe Flacco,2,0
+CIN,RB,chasebrown,cbrown,Chase Brown,1,1
+CIN,RB,samajeperine,sperine,Samaje Perine,2,0
+CIN,RB,tahjbrooks,tbrooks,Tahj Brooks,3,0
+CIN,WR,jamarrchase,jchase,Ja'Marr Chase,1,1
+CIN,WR,teehiggins,thiggins,Tee Higgins,2,0
+CIN,WR,andreiiosivas,aosivas,Andrei Iosivas,3,0
+CIN,WR,colbieyoung,cyoung,Colbie Young,4,0
+CIN,WR,dohntemeyers,dmeyers,Dohnte Meyers,5,0
+CIN,WR,keshawnwillimas,kwillimas,Ke'Shawn Williams,6,0
+CIN,TE,mikegesicki,mgesicki,Mike Gesicki,1,1
+CIN,TE,drewsample,dsample,Drew Sample,2,0
+CIN,TE,tannerhudson,thudson,Tanner Hudson,3,0
+CIN,TE,erickalljr,ealljr,Erick All Jr.,4,0
+CIN,TE,jackendries,jendries,Jack Endries,5,0
+
+CLE,QB,deshaunwatson,dwatson,Deshaun Watson,1,1
+CLE,QB,shedeursanders,ssanders,Shedeur Sanders,2,0
+CLE,QB,taylengreen,tgreen,Taylen Green,3,0
+CLE,QB,dillongabriel,dgabriel,Dillon Gabriel,4,0
+CLE,RB,quinshonjudkins,qjudkins,Quinshon Judkins,1,1
+CLE,RB,dylansampson,dsampson,Dylan Sampson,2,0
+CLE,RB,raheimsanders,rsanders,Raheim Sanders,3,0
+CLE,RB,michaelburton,mburton,Michael Burton,4,0
+CLE,WR,jerryjeudy,jjeudy,Jerry Jeudy,1,1
+CLE,WR,denzelboston,dboston,Denzel Boston,2,0
+CLE,WR,kcconception,kconception,KC Conception,3,0
+CLE,WR,tylanwallace,twallace,Tylan Wallace,4,0
+CLE,WR,malachicorley,mcorley,Malachi Corley,5,0
+CLE,WR,isiahbond,ibond,Isiah Bond,6,0
+CLE,TE,haroldfanninjr,hfannin,Harold Fannin Jr.,1,1
+CLE,TE,blakewhiteheart,bwhiteheart,Blake Whiteheart,2,0
+CLE,TE,carsenryan,cryan,Carsen Ryan,3,0
+
+DAL,QB,dakprescott,dprescott,Dak Prescott,1,1
+DAL,QB,joemiltoniii,jmiltoniii,Joe Milton III,2,0
+DAL,QB,samhowell,showell,Sam Howell,3,0
+DAL,RB,javontewilliams,jwilliams,Javonte Williams,1,1
+DAL,RB,malikdavis,mdavis,Malik Davis,2,0
+DAL,RB,hunterluepke,hluepke,Hunter Luepke,3,0
+DAL,WR,ceedeelamb,clamb,CeeDee Lamb,1,1
+DAL,WR,georgepickens,gpickens,George Pickens,2,0
+DAL,WR,ryanflournoyd,rflournoy,Ryan Flournoy,3,0
+DAL,WR,johathanmingo,jmingo,Johathan Mingo,4,0
+DAL,WR,camdenbrown,cabrown,Camden Brown,5,0
+DAL,WR,kavonteturpin,kterpin,Kavonte Turpin,6,0
+DAL,TE,jakeferguson,jferguson,Jake Ferguson,1,1
+DAL,TE,brevynspannford,bspannford,Brevyn Spann-Ford,2,0
+DAL,TE,lukeschoonmaker,lschoonmaker,Luke Schoonmaker,3,0
+
+DEN,QB,bonix,bnix,Bo Nix,1,1
+DEN,QB,jarrettstidham,jstidham,Jarrett Stidham,2,0
+DEN,QB,samehlinger,shlinger,Sam Ehlinger,3,0
+DEN,RB,jkdobbins,jkdobbins,J.K. Dobbins,1,1
+DEN,RB,rjharvey,rharvey,RJ harvey,2,0
+DEN,RB,johancoleman,jcoleman,Johan Coleman,3,0
+DEN,RB,adamprentice,aprentice,Adam Prentice,4,0
+DEN,WR,jaylenwaddle,jwaddle,Jaylen Waddle,1,1
+DEN,WR,courtlandsutton,csutton,Courtland Sutton,2,0
+DEN,WR,marvinmimsjr,mmimsjr,Marvin Mims Jr.,3,0
+DEN,WR,patbryant,pbryant,Pat Bryant,4,0
+DEN,WR,liljordanhumphrey,lhumphrey,Lil'Jordan Humphrey,5,0
+DEN,WR,troyfranklin,tfranklin,Troy Franklin,6,0
+DEN,TE,evanengram,eengram,Evan Engram,1,1
+DEN,TE,adamtrautman,atrautman,Adam Trautman,2,0
+DEN,TE,nateadkins,nadkins,Nate Adkins,3,0
+DEN,TE,dallenbentley,dbentley,Dallen Bentley,4,0
+
+DET,QB,jaredgoff,jgoff,Jared Goff,1,1
+DET,QB,joshuadobbs,jdobbs,Joshua Dobbs,2,0
+DET,RB,jahmyrgibbs,jgibbs,Jahmyr Gibbs,1,1
+DET,RB,isiahpacheco,ipacheco,Isiah Pacheco,2,0
+DET,RB,sionevaki,svaki,Sione Vaki,3,0
+DET,RB,jacobsaylors,jsaylors,Jacob Saylors,4,0
+DET,WR,amonrastbrown,astbrown,Amon-Ra St. Brown,1,1
+DET,WR,jamesonwilliams,jwilliams,Jameson Williams,2,0
+DET,WR,isaacteslaa,iteslaa,Isaac TeSlaa,3,0
+DET,WR,deandrecarter,dcarter,DeAndre Carter,4,0
+DET,WR,taymartin,tmartin,Tay Martin,5,0
+DET,TE,samlaporta,slaporta,Sam LaPorta,1,1
+DET,TE,brockwright,bwright,Brock Wright,2,0
+DET,TE,tylerconklin,tconklin,Tyler Conklin,3,0
+
+GB,QB,jordanlove,jlove,Jordan Love,1,1
+GB,QB,tyrodtaylor,ttaylor,Tyrod Taylor,2,0
+GB,QB,kedonslovis,ksovis,Kedon Slovis,3,0
+GB,RB,joshjacobs,jjacobs,Josh Jacobs,1,1
+GB,RB,marshawnlloyd,mlloyd,Marshawn Lloyd,2,0
+GB,RB,chrisbrooks,cbrooks,Chris Brooks,3,0
+GB,RB,kalebjohnson,kjohnson,Kaleb Johnson,4,0
+GB,RB,pierrestrong,pstrong,Pierre Strong,5,0
+GB,WR,christianwatson,cwatson,Christian Watson,1,1
+GB,WR,jaydenreed,jreed,Jayden Reed,2,0
+GB,WR,matthewgolden,mgolden,Matthew Golden,3,0
+GB,WR,bomelton,bmelton,Bo Melton,4,0
+GB,WR,skyymoore,smoore,Skyy Moore,5,0
+GB,WR,michaelstudivant,msturdivant,Michael Sturdivant,6,0
+GB,WR,savionwilliams,swilliams,Savion Williams,7,0
+GB,WR,isiahneyor,ineyor,Isiah Neyor,8,0
+GB,WR,chrishilton,chilton,Chris Hilton,9,0
+GB,TE,tuckerkraft,tkraft,Tucker Kraft,1,1
+GB,TE,lukemusgrave,lmusgrave,Luke Musgrave,2,0
+GB,TE,joshwhyle,jwhyle,Josh Whyle,3,0
+GB,TE,markredman,mredman,Mark Redman,4,0
+GB,TE,drakedrabney,ddrabney,Drake Dabney,5,0
+
+HOU,QB,cjstroud,cstroud,CJ Stroud,1,1
+HOU,QB,davismills,dmills,Davis Mills,2,0
+HOU,RB,davidmontgomery,dmontgomery,David Montgomery,1,1
+HOU,RB,woodymarks,wmarks,Woody Marks,2,0
+HOU,RB,britishbrooks,bbrooks,British Brooks,3,0
+HOU,RB,jawharjordan,jjordan,Jawhar Jordan,4,0
+HOU,RB,noahwhittington,nwhittington,Noah Whittington,5,0
+HOU,WR,nicocollins,ncollins,Nico Collins,1,1
+HOU,WR,xavierhutchinson,xhutchinson,Xavier Hutchinson,2,0
+HOU,WR,jaylinnoel,jnoel,Jaylin Noel,3,0
+HOU,WR,jaydenhiggins,jhiggins,Jayden Higgins,4,0
+HOU,WR,kayshonboutte,kboutte,Kayshon Boutte,5,0
+HOU,WR,jaredwayne,jwayne,Jared Wayne,6,0
+HOU,WR,tankdell,tdell,Tank Dell,7,0
+HOU,TE,daultonschultz,dschultz,Daulton Schultz,1,1
+HOU,TE,martinklein,mklein,Martin Klein,2,0
+HOU,TE,fostermoreau,fmoreau,Foster Moreau,3,0
+HOU,TE,cadestover,cstover,Cade Stover,4,0
+HOU,TE,brevinjordan,bjordan,Brevan Jordan,5,0
+
+IND,QB,danieljones,djones,Daniel Jones,1,1
+IND,QB,anthonyrichardson,arichardson,Anthony Richardson,2,0
+IND,QB,rileyleonard,rleonard,Riley Leonard,3,0
+IND,RB,jonathantaylor,jtaylor,Jonathan Taylor,1,1
+IND,RB,sethmcgowan,smcgowan,Seth McGowan,2,0
+IND,RB,djgiddens,dgiddens,DJ Giddens,3,0
+IND,WR,alecpierce,apierce,Alec Pierce,1,1
+IND,WR,joshdowns,jdowns,Josh Downs,2,0
+IND,WR,keenanallen,kallen,Keenan Allen,3,0
+IND,WR,lequontreadwell,ltreadwell,Lequon Treadwell,4,0
+IND,WR,ashtondulin,adulin,Ashton Dulin,5,0
+IND,WR,deionburks,dburks,Deoin Burks,6,0
+IND,TE,tylerwarren,twarren,Tyler Warren,1,1
+IND,TE,moaliecox,mcox,Mo Alie-Cox,2,0
+IND,TE,drewogletree,dogletree,Drew Ogletree,3,0
+IND,TE,willmallory,Wmallory,Will Mallory,4,0
+
+JAX,QB,trevorlawrence,tlawrence,Trevor Lawrence,1,1
+JAX,QB,quinnewers,qewers,Quinn Ewers,2,0
+JAX,RB,bhayshultuten,btuten,Bhayshul Tuten,1,1
+JAX,RB,chrisrodriguezjr,crodriguezjr,Chris Rodriguez Jr.,2,0
+JAX,RB,lequintallenjr,lallenjr,LeQuint Allen Jr.,3,0
+JAX,RB,ameerabdullah,aabdullah,Ameer Abdullah,4,0
+JAX,WR,parkerwashington,pwashington,Parker Washington,1,1
+JAX,WR,jakobimeyers,jmeyers,Jakobi Meyers,2,0
+JAX,WR,brianthomasjr,bthomasjr,Brian Thomas Jr.,3,0
+JAX,WR,joshcameron,jcameron,Josh Cameron,4,0
+JAX,WR,travshunter,thunter,Travis Hunter,5,0
+JAX,WR,cjwilliams,cwilliams,CJ Williams,6,0
+JAX,TE,brentontrange,bstrange,Brenton Strange,1,1
+JAX,TE,nateboerkircher,nboerkircher,Nate Boerkircher,2,0
+JAX,TE,quintinmorris,qmorris,Quintin Morris,3,0
+JAX,TE,tannerkoziol,tkoziol,Tanner Koziol,4,0
+
+KC,QB,patrickmahomes,pmahomes,Patrick Mahomes,1,1
+KC,QB,justinfields,jfields,Justin Fields,2,0
+KC,QB,garrettnussmeier,gnussmeier,Garrett Nussmeier,3,0
+KC,RB,kennethwalkeriii,kwalkeriii,Kenneth Walker III,1,1
+KC,RB,emmettjohnson,ejohnson,Emmett Johnson,2,0
+KC,RB,brashardsmith,bsmith,Brashard Smith,3,0
+KC,WR,rasheerice,rrice,Rashee Rice,1,1
+KC,WR,xavierworthy,xworthy,Xavier Worthy,2,0
+KC,WR,tyquanthornton,tthornton,Tyquan Thornton,3,0
+KC,WR,cyrusallen,callen,Cyrus Allen,4,0
+KC,WR,jalenroyals,jroyals,Jalen Royals,5,0
+KC,WR,nikkoremigo,nremigo,Nikko Remigo,6,0
+KC,TE,traviskelce,tkelce,Travis Kelce,1,1
+KC,TE,noahgray,ngray,Noah Gray,2,0
+KC,TE,jaredwiley,jwiley,Jared Wiley,3,0
+KC,TE,jakebriningstool,jbriningstool,Jake Briningstool,4,0
+
+LAC,QB,justinherbert,jherbert,Justin Herbert,1,1
+LAC,QB,jakebrowning,jbrowning,Jake Browning,2,0
+LAC,QB,djuiagalelei,duiagalelei,DJ Uiagalelei,3,0
+LAC,RB,omarionhampton,ohampton,Omarion Hampton,1,1
+LAC,RB,kimanividal,kvidal,Kimani Vidal,2,0
+LAC,RB,keatonmitchell,kmitchell,Keaton Mitchell,3,0
+LAC,RB,jaleelmclaughlin,jmclaughlin,Jaleen McLaughlin,4,0
+LAC,RB,scottmatlock,smatlock,Scott Matlock,5,0
+LAC,WR,laddmcconkey,lmcconkey,Madd McConkey,1,1
+LAC,WR,quentinjohnston,qjohnston,Quentin Johnston,2,0
+LAC,WR,treharris,tharris,Tre Harris,3,0
+LAC,WR,deriusdavis,ddavis,Derius Davis,4,0
+LAC,WR,keandrelambertsmith,klambertsmith,KeAndre Lambert-Smith,5,0
+LAC,WR,garyjennings,gjennings,Gary Jennings,6,0
+LAC,WR,devonteross,dross,Devonte Ross,7,0
+LAC,TE,davidnjoku,dnjoku,David Njoku,1,1
+LAC,TE,orondegadsdenii,ogadsdenii,Oronde Gadsden II,2,0
+LAC,TE,charliekolar,ckolar,Charlie Kolar,3,0
+LAC,TE,evansvoboda,esvoboda,Evan Svoboda,4,0
+
+LAR,QB,matthewstafford,mstafford,Matthew Stafford,1,1
+LAR,QB,stetsonbennett,sbennett,Stetson Bennett,2,0
+LAR,QB,tysimpson,tsimpson,Ty Simpson,3,0
+LAR,RB,kyrenwilliams,kwilliams,Kyren Williams,1,1
+LAR,RB,blakecorum,bcorum,Blake Corum,2,0
+LAR,RB,ronnierivers,rrivers,Ronnie Rivers,3,0
+LAR,WR,pukanacua,pnacua,Puka Nacua,1,1
+LAR,WR,davanteadams,dadams,Davante Adams,2,0
+LAR,WR,jordanwhittington,jwhittington,Jordan Whittington,3,0
+LAR,WR,konatamumpfield,kmumpfield,Konata Mumpfield,4,0
+LAR,WR,cjdaniels,cdaniels,Cj Daniels,5,0
+LAR,WR,xaviersmith,xsmith,Xavier Smith,6,0
+LAR,WR,tutuatwell,tatwell,Tutu Atwell,7,0
+LAR,TE,tylerhigbee,thigbee,Tyler Higbee,1,1
+LAR,TE,colbyparkinson,cparkinson,Colby Parkinson,2,0
+LAR,TE,davisallen,dallen,Davis Allen,3,0
+LAR,TE,terranceferguson,tferguson,Terrance Ferguson,4,0
+LAR,TE,maxklare,mklare,Max Klare,5,0
+
+LV,QB,kirkcousins,kcousins,Kirk Cousins,1,1
+LV,QB,fernandomendoza,fmendoza,Fernando Mendoza,2,0
+LV,QB,aidenoconnell,aoconnell,Aiden O'Connell,3,0
+LV,RB,ashtonjeanty,ajeanty,Ashton Jeanty,1,1
+LV,RB,mikewashingtonjr,mwashingtonjr,Mike Washington Jr.,2,0
+LV,RB,dylanlaube,dlaube,Dylan Laube,3,0
+LV,RB,connorhetward,cheyward,Connor Heyward,4,0
+LV,WR,tretucker,ttucker,Tre Tucker,1,1
+LV,WR,jalennailor,jnailor,Jalen Nailor,2,0
+LV,WR,jackbech,jbech,Jack Bech,3,0
+LV,WR,malikbenson,mbenson,Malik Benson,4,0
+LV,WR,darekeyoung,dyoung,Dareke Young,5,0
+LV,TE,brockbowers,bbowers,Brock Bowers,1,1
+LV,TE,michaelmayer,mmayer,Michael Mayer,2,0
+LV,TE,ianthomas,ithomas,Ian Thomas,3,0
+
+MIA,QB,malikwillis,mwillis,Malik Willis,1,1
+MIA,QB,kylemccord,kmccord,Kyle McCord,2,0
+MIA,QB,cammiller,cmiller,Cam Miller,3,0
+MIA,RB,devonachane,dachane,De'Von Achane,1,1
+MIA,RB,olliegordonii,ogordonii,Ollie Gordon II,2,0
+MIA,RB,jaylenwright,jwright,Jaylen Wright,3,0
+MIA,RB,carloswashingtonjr,cwashingtonjr,Carlos Washington Jr.,4,0
+MIA,RB,donovanedwards,dedwards,Donovan Edwards,5,0
+MIA,WR,calebdouglas,cdouglas,Caleb Douglas,1,1
+MIA,WR,malikwashington,mwashington,Malik Washington,2,0
+MIA,WR,jalentolbert,jtolbert,Jalen Tolbert,3,0
+MIA,WR,kevincolemanjr,kcolemanjr,Kevin Coleman Jr.,4,0
+MIA,WR,chrisbell,cbell,Chris Bell,5,0
+MIA,WR,jalenreagor,jreagor,Jalen Reagor,6,0
+MIA,WR,terrancemarshalljr,tmarshalljr,Terrance Marshall Jr.,7,0
+MIA,WR,ajhenning,ahenning,AJ Henning,8,0
+MIA,WR,tahjwashington,twashington,Tahj Washington,9,0
+MIA,WR,theoweasejr,tweasejr,Theo Wease Jr.,10,0
+MIA,WR,donavenmcculley,dmcculley,Donaven McCulley,11,0
+MIA,TE,gregdulcich,gdulcich,Greg Dulcich,1,1
+MIA,TE,willkacmarek,wkacmarek,Will Kacmarek,2,0
+MIA,TE,seydoutraore,straoue,Seydou Traore,3,0
+MIA,TE,coleturner,cturner,Cole Turner,4,0
+MIA,TE,jeremiahfranklin,jfranklin,Jeremiah Franklin,5,0
+
+MIN,QB,kylermurray,kmurray,Kyler Murray,1,1
+MIN,QB,carsonwentz,cwentz,Carson Wentz,2,0
+MIN,QB,jjmccarthy,jmccarthy,J.J. McCarthy,3,0
+MIN,QB,maxbrosmer,mbrosmer,Max Brosmer,4,0
+MIN,RB,aaoronjones,ajones,Aaron Jones,1,1
+MIN,RB,jordanmason,jmason,Jordan Mason,2,0
+MIN,RB,demondclaiborne,dclaiborne,Demond Claiborne,3,0
+MIN,RB,jemarrjefferson,jjefferson,Jemarr Jefferson,4,0
+MIN,RB,maxbredeson,mbredeson,Max Bredeson,6,0
+MIN,WR,justinjefferson,jjeffeson,Justin Jefferson,1,1
+MIN,WR,jordanaddison,jaddison,Jordan Addison,2,0
+MIN,WR,jauanjennings,jjennings,Jauan Jennings,3,0
+MIN,WR,taifelton,tfelton,Tai Felton,4,0
+MIN,WR,jeshaunjones,jjones,Jeshaun Jones,5,0
+MIN,WR,mylesprice,mprice,Myles Price,6,0
+MIN,WR,dontaeflemming,dflemming,Dontae Flemming,7,0
+MIN,WR,dillonbell,dbell,Dillon Bell,8,0
+MIN,WR,michaelbriscoe,mbriscoe,Michael Briscoe,9,0
+MIN,WR,marcussandersjr,msandersjr,Marcis Sanders Jr.,10,0
+MIN,WR,trayvonrudlph,trudolph,Trayvon Rudolph,11,0
+MIN,WR,terrilldavis,tdavis,Terrill Davis,12,0
+MIN,TE,tjhockenson,thockenson,T.J. Hockenson,1,1
+MIN,TE,josholiver,joliver,Josh Oliver,2,0
+MIN,TE,benyurosek,byurosek,Ben Yurosek,3,0
+MIN,TE,gavinbartholomew,gbartholomew,Gavin Bartholomew,4,0
+MIN,TE,brysonnesbit,bnesbit,Bryson Nesbit,5,0
+MIN,TE,marshalllang,mlang,Marshall Lang,6,0
+
+NE,QB,drakemaye,dmaye,Drake Maye,1,1
+NE,QB,tommydevito,tdevito,Tommy DeVito,2,0
+NE,QB,behrenmorton,bmorton,Behren Morton,3,0
+NE,RB,rhamondrestevenson,rstevenson,Rhamondre Stevenson,1,1
+NE,RB,treveyonhenderson,thenderson,TreVeyon Henderson,2,0
+NE,RB,coreykiner,ckiner,Corey Kiner,3,0
+NE,RB,lanlarison,llarison,Lan Larison,4,0
+NE,RB,reggiegilliam,rgilliam,Reggie Gilliam,5,0
+NE,WR,ajbrown,abrown,A.J. Brown,1,1
+NE,WR,romeodoubs,rdoubs,Romeo Doubs,2,0
+NE,WR,demariodouglas,ddouglas,DeMario Douglas,3,0
+NE,WR,mackhollins,mhollins,Mack Hollins,4,0
+NE,WR,kylewilliams,kwilliams,Kyle Williams,5,0
+NE,WR,eftonchismiii,echismiii,Efton Chism III,6,0
+NE,TE,hunterhenry,hhenry,Hunter Henry,1,1
+NE,TE,eliraridon,eraridon,Eli Raridon,2,0
+NE,TE,cameronlatu,clatu,Cameron Laty,3,0
+NE,TE,tannerarkin,tarkin,Tanner Arkin,4,0
+
+NO,QB,tylershough,tshough,Tyler Shough,1,1
+NO,QB,spencerrattler,srattler,Spencer Rattler,2,0
+NO,QB,zachwilson,zwilson,Zach Wilson,3,0
+NO,RB,travisetiennejr,tetiennejr,Travis Etienne Jr.,1,1
+NO,RB,kendremiller,kmiller,Kendre Miller,2,0
+NO,RB,alvinkamara,akamara,Alvin Kamara,3,0
+NO,RB,devinneal,dneal,Devin Neal,4,0
+NO,RB,cjdonaldson,cdonaldson,CJ Donaldson,5,0
+NO,WR,chrisolave,colave,Chris Olave,1,1
+NO,WR,jordyntyson,jtyson,Jordyn Tyson,2,0
+NO,WR,devaughnvele,dvele,Devaughn Vele,3,0
+NO,WR,barionbrown,bbrown,Barion Brown,4,0
+NO,WR,cedrictillman,ctillman,Cedric Tillman,5,0
+NO,WR,brycelance,blance,Bryce Lance,6,0
+NO,WR,masontipton,mtipton,Mason Tipton,7,0
+NO,TE,juwanjohnson,jjohnson,Juwan Johnson,1,1
+NO,TE,noahfant,nfant,Noah Fant,2,0
+NO,TE,oscardelp,odelp,Oscar Delp,3,0
+NO,TE,molikimatavao,mmatavao,Moliki Matavao,4,0
+
+NYG,QB,jaxsondart,jdart,Jaxson Dart,1,1
+NYG,QB,jameisiwnston,jwinston,Jameis Winston,2,0
+NYG,RB,camskattebo,cskattebo,Cam Skattebo,1,1
+NYG,RB,tyronetracyjr,ttracyjr,Tyrone Tracy Jr.,2,0
+NYG,RB,najeeharris,nharris,Najee Harris,3,0
+NYG,RB,devinsigletary,dsingletary,Devin Singletary,4,0
+NYG,RB,gregorydesrosiers,gdesrosiers,Gregory Desrosiers,5,0
+NYG,WR,maliknabers,mnabers,Malik Nabers,1,1
+NYG,WR,malachifields,mfields,Malachi Fields,2,0
+NYG,WR,darnellmooney,dmooney,Darnell Mooney,3,0
+NYG,WR,odellbeckhamjr,obeckhamjr,Odell Beckham Jr.,4,0
+NYG,WR,calvinaustiniii,cauustiniii,Calvin Austin III,5,0
+NYG,WR,braxtonberrios,bberrios,Braxton Berrios,6,0
+NYG,WR,charliejones,cjones,Charlie Jones,7,0
+NYG,WR,jalinhyatt,jhyatt,Jalin Jyatt,8,0
+NYG,WR,gunnerolszewski,golszewski,Gunner Olszewski,9,0
+NYG,WR,dalencambre,dcambre,Dalen Cambre,10,0
+NYG,TE,isiahlikely,ilikely,Isiah Likely,1,1
+NYG,TE,theojohnson,tjohnson,Theo Johnson,2,0
+NYG,TE,chrismamhertz,cmanhertz,Chris Manhertz,3,0
+NYG,TE,thomasfidoneii,tfidoneii,Thomas Fidone II,4,0
+
+NYJ,QB,genosmith,gsmith,Geno Smith,1,1
+NYJ,QB,cadeklubnik,cklubnik,Cade Klubnik,2,0
+NYJ,RB,breecehall,bhall,Breece Hall,1,1
+NYJ,RB,braelonallen,ballen,Braelon Allen,2,0
+NYJ,RB,isaiahdavis,idavis,Isaiah Davis,3,0
+NYJ,RB,kenenwangwu,knwangwu,Kene Nwangwu,4,0
+NYJ,RB,andrewbeck,abeck,Andrew Beck,5,0
+NYJ,WR,garrettwilson,gwilson,Garrett Wilson,1,1
+NYJ,WR,adonaimitchell,amitchell,Adonai Mitchell,2,0
+NYJ,WR,omarcooperjr,ocooperjr,Omar Cooper Jr.,3,0
+NYJ,WR,ariansmith,asmith,Arian Smith,4,0
+NYJ,WR,timpatrick,tpatrick,Tim Patrick,5,0
+NYJ,TE,masontaylor,mtaylor,Mason Taylor,1,1
+NYJ,TE,kenyonsadiq,ksadiq,Kenyon Sadiq,2,0
+NYJ,TE,jeremyruckert,jruckert,Jeremey Ruckert,3,0
+NYJ,TE,jelaniwoods,jwoods,Jelani Woods,4,0
+
+PHI,QB,jalenhurts,jhurts,Jalen Hurts,1,1
+PHI,QB,andydalton,adalton,Andy Dalton,2,0
+PHI,QB,tannkermckee,tmckee,Tanner Mckee,3,0
+PHI,QB,colepayton,cpayton,Cole Payton,4,0
+PHI,RB,saquonbarkley,sbarkley,Saquon Barkley,1,1
+PHI,RB,tankbigsby,tbigsby,Tank Bigsby,2,0
+PHI,RB,willshipley,wshipley,Will Shipley,3,0
+PHI,RB,carsonsteele,csteele,Carson Steele,4,0
+PHI,WR,devontasmith,dsmith,Devonta Smith,1,1
+PHI,WR,dontayvionwicks,dwicks,Dontayvion Wicks,2,0
+PHI,WR,makailemon,mlemon,Makai Lemon,3,0
+PHI,WR,daruiscooper,dcooper,Darius Cooper,4,0
+PHI,WR,marquisebrown,mbrown,Marquise Brown,5,0
+PHI,WR,elijahmoore,emoore,Elijah Moore,6,0
+PHI,WR,britaincovey,bcovey,Britain Covey,7,0
+PHI,TE,dallasgoedert,dgoedert,Dallas Goedert,1,1
+PHI,TE,grantcalcatara,gcalcatara,Grant Calcartara,2,0
+PHI,TE,elistowers,estowers,Eli Stowers,3,0
+PHI,TE,johnnymundt,jmundt,Johnny Mundt,4,0
+PHI,TE,ejjenkins,ejenkins,E.J. Jenkins,5,0
+
+PIT,QB,aaronrodgers,arodgers,Aaron Rodgers,1,1
+PIT,QB,masonrudolph,mrudolph,Mason Rudolph,2,0
+PIT,QB,drewallar,dallar,Drew Allar,3,0
+PIT,QB,willhoward,whoward,Will Howard,4,0
+PIT,RB,jaylenwarren,jwarren,Jaylen Warren,1,1
+PIT,RB,ricodowdle,rdowdle,Rico Dowdle,2,0
+PIT,RB,eliheidenreich,eheidenreich,Eli Heidenreich,3,0
+PIT,WR,dkmetcalf,dmetcalf,DK Metcalf,1,1
+PIT,WR,michaelpittman,mpittman,Michael Pittman,2,0
+PIT,WR,romanwilson,rwilson,Roman Wilson,3,0
+PIT,WR,germiebernard,gbernard,Germie Bernard,4,0
+PIT,WR,benskowronek,bskowronek,Ben Skowronek,5,0
+PIT,WR,maxhurleman,mhurleman,Max Hurleman,6,0
+PIT,WR,kadenwetjen,kwetjen,Kaden Wetjen,7,0
+PIT,WR,adamthielen,athielen,Adam Thielen,8,0
+PIT,TE,patfreiermuth,pfreiermuth,Pat Freiermuth,1,1
+PIT,TE,darnellwashington,dwashington,Darnell Washington,2,0
+PIT,TE,roberttonyan,rtonyan,Robert Tonyan,3,0
+
+SF,QB,brockpurdy,bpurdy,Brock Purdy,1,1
+SF,QB,macjones,mjones,Mac Jones,2,0
+SF,QB,kurtisrourke,krourke,Kurtis Rourke,3,0
+SF,RB,christianmccaffrey,cmccaffrey,Christian McCaffrey,1,1
+SF,RB,kaelonblack,kblack,Kaelon Black,2,0
+SF,RB,jordanjames,jjames,Jordan James,3,0
+SF,RB,kylejuszczyk,kjuszczyk,Kyle Juszczyk,4,0
+SF,RB,isaacguerendo,iguerendo,Isaac Guerendo,5,0
+SF,WR,mikeevans,mevans,Mike Evans,1,1
+SF,WR,dezhaunstribling,dstribling,De'Zhaun Stribling,2,0
+SF,WR,deebosamuel,dsamuel,Deebo Samuel,3,0
+SF,WR,demarcusrobinson,drobinson,Demarcus Robinson,4,0
+SF,WR,jacobcowing,jcowing,Jacob Cowing,5,0
+SF,WR,christiankirk,ckirk,Christian Kirk,6,0
+SF,WR,jordanwatkins,jwatkins,Jordan Watkins,7,0
+SF,WR,rickypearsall,rpearsall,Ricky Pearsall,8,0
+SF,WR,brandonaiyuk,baiyuk,Brandon Aiyuk,9,0
+SF,TE,georgekittle,gkittle,George Kittle,1,1
+SF,TE,jaketonges,jtonges,Jake Tonges,2,0
+SF,TE,lukefarrell,lfarrell,Luke Farrell,3,0
+
+SEA,QB,samdarnold,sdarnold,Sam Darnold,1,1
+SEA,QB,drewlocke,dlocke,Drew Locke,2,0
+SEA,QB,jalenmilroe,jmilroe,Jalen Milroe,3,0
+SEA,RB,zachcharbonnet,zcharbonnet,Zach Charbonnet,1,1
+SEA,RB,jadarianprice,jprice,Jadarian Price,2,0
+SEA,RB,georgeholani,gholani,George Holani,3,0
+SEA,RB,emanuelwilson,ewilson,Emanuel Wilson,4,0
+SEA,RB,velusjonesjr,vjonesjr,Velus Jones Jr.,5,0
+SEA,RB,roberthenrysr,rhenrysr,Robert Henry Sr.,7,0
+SEA,RB,bradyrussell,brussell,Brady Russell,6,0
+SEA,WR,jaxonsmithnjigba,jsmithnjigba,Jaxon Smith-Njigba,1,1
+SEA,WR,cooperkupp,ckupp,Cooper Kupp,2,0
+SEA,WR,rashidshaheed,rshaheed,Rashid Shaheed,3,0
+SEA,WR,toryhorton,thorton,Tory Horton,4,0
+SEA,WR,montorieforsterjr,mforsterjr,Montorie Forster Jr.,5,0
+SEA,WR,jakebobo,jbobo,Jake Bobo,6,0
+SEA,TE,ajbarner,aberner,AJ Barner,1,1
+SEA,TE,ericstaubert,estaubert,Eric Staubert,2,0
+SEA,TE,elijaharroyo,earroyo,Elijah Arroyo,3,0
+
+TB,QB,bakermayfield,bmayfield,Baker Mayfield,1,1
+TB,QB,jalondaniels,jdaniels,Jalon Daniels,2,0
+TB,RB,buckyirving,birving,Bucky Irving,1,1
+TB,RB,kennygainwell,kgainwell,Kenny Gainwell,2,0
+TB,RB,seantucker,stucker,Sean Tucker,3,0
+TB,RB,joshwilliams,jwillimas,Josh Williams,4,0
+TB,WR,emekaegbuka,eegbuka,Emeka Egbuak,1,1
+TB,WR,chrisgodwin,cgodwin,Chris Godwin,2,0
+TB,WR,jalenmcmillan,jmcmillan,Jalen McMillan,3,0
+TB,WR,tezjohnson,tjohnson,Tez Johnson,4,0
+TB,WR,tedhurst,thurst,Ted Hurst,5,0
+TB,WR,kameronjohnson,kjohnson,Kameron Johnson,6,0
+TB,TE,cadeotton,cotton,Cade Otton,1,1
+TB,TE,paynedurham,pdurham,Payne Durham,2,0
+TB,TE,kokeift,kkeift,Ko Keift,3,0
+TB,TE,bauersharp,bsharp,Bauer Sharp,4,0
+
+TEN,QB,camward,cward,Cam Ward,1,1
+TEN,QB,mitchelltrubisky,mtrubisky,Mitchell Trubisky,2,0
+TEN,RB,tonypollard,tpollard,Tony Pollard,1,1
+TEN,RB,tajaespears,tspears,Tajae Spears,2,0
+TEN,RB,nicholassingleton,nsingleton,Nicholas Singleton,3,0
+TEN,RB,juliuschestnut,jchestnut,Julius Chestnut,4,0
+TEN,WR,carnelltate,ctate,Carnell Tate,1,1
+TEN,WR,wandalerobinson,wrobinson,Wan'Dale Robinson,2,0
+TEN,WR,calvinridley,cridley,Calvin Ridley,3,0
+TEN,WR,elicayomanor,eayomanor,Elic Ayomanor,4,0
+TEN,WR,chimeredike,cdike,Chimere Cike,5,0
+TEN,WR,xavierrestrepo,xrestrepo,Xavier Restrepo,6,0
+TEN,TE,gunnarhelm,ghelm,Gunnar Helm,1,1
+TEN,TE,danielbellinger,dbellinger,Daniel Bellinger,2,0
+TEN,TE,kylengranson,kgranson,Kylen Granson,3,0
+TEN,TE,davismartinrobinson,dmartinrobinon,Davis Martin-Robinson,4,0
+TEN,TE,jarenkanak,jkanak,Jaren Kanak,5,0
+
+WAS,QB,jaydendaniels,jdaniels,Jayden Daniels,1,1
+WAS,QB,marcusmariota,mmariota,Marcus Mariota,2,0
+WAS,QB,athankaliakmanis,akaliakmanis,Athan Kaliakmanis,3,0
+WAS,RB,jacorycroskeymerritt,jcroskeymerritt,Jacory Croskey-Merritt,1,1
+WAS,RB,rachaadwhite,rwhite,Rachaas White,2,0
+WAS,RB,kaytronallen,kallen,Kaytron Allen,3,0
+WAS,WR,terrymclaurin,tmclaurin,Terry McLaurin,1,1
+WAS,WR,stefondiggs,sdiggs,Stefon Diggs,2,0
+WAS,WR,treylonburks,tburks,Treylon Burks,3,0
+WAS,WR,dyamibrown,dbrown,Dyami Brown,4,0
+WAS,WR,jaylinlane,jlane,Jaylen Lane,5,0
+WAS,WR,antoinowilliams,awilliams,Antonio Williams,6,0
+WAS,WR,lukemccaffery,lmccaffery,Luke McCaffery,7,0
+WAS,TE,chigokonkwo,cokonkwo,Chig Okonkwo,1,1
+WAS,TE,johnbates,jbates,John Bates,2,0
+WAS,TE,bensinnott,bsinnott,Ben Sinnott,3,0
+WAS,TE,colsonyankoff,cyankoff,Colson Yankoff,4,0
