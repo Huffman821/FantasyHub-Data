@@ -1,0 +1,1782 @@
+```{r}
+#==================================================
+# 2026 STATLINE PROJECTIONS — REORGANIZED
+#==================================================
+
+# ---- 1. LIBRARIES (consolidated, no duplicates) ----
+library(nflreadr)
+library(cfbfastR)
+library(dplyr)
+library(randomForest)
+library(jsonlite)
+library(rvest)
+library(stringr)
+library(tidyr)
+library(mgcv)
+library(tibble)
+library(ggplot2)
+
+ASSUMED_GAMES <- 17
+
+#==================================================
+# 2. RAW DATA PULLS
+#==================================================
+
+#--------------------------------------------------
+# 2a. 2026 team depth chart (ESPN scrape)
+#--------------------------------------------------
+
+url <- "https://www.espn.com/fantasy/football/story/_/id/47879613/fantasy-football-2026-offensive-depth-charts"
+page <- read_html(url)
+tbl <- page |> html_element("table") |> html_table(fill = TRUE)
+tbl <- tbl[-(1:4), ]
+names(tbl) <- c("Position", "Player")
+
+tbl <- tbl %>%
+  mutate(Position = na_if(str_trim(Position), ""), Player = str_squish(Player))
+
+team_lookup <- c(
+  "ARIZONA CARDINALS" = "ARI", "ATLANTA FALCONS" = "ATL", "BALTIMORE RAVENS" = "BAL",
+  "BUFFALO BILLS" = "BUF", "CAROLINA PANTHERS" = "CAR", "CHICAGO BEARS" = "CHI",
+  "CINCINNATI BENGALS" = "CIN", "CLEVELAND BROWNS" = "CLE", "DALLAS COWBOYS" = "DAL",
+  "DENVER BRONCOS" = "DEN", "DETROIT LIONS" = "DET", "GREEN BAY PACKERS" = "GB",
+  "HOUSTON TEXANS" = "HOU", "INDIANAPOLIS COLTS" = "IND", "JACKSONVILLE JAGUARS" = "JAX",
+  "KANSAS CITY CHIEFS" = "KC", "LAS VEGAS RAIDERS" = "LV", "LOS ANGELES CHARGERS" = "LAC",
+  "LOS ANGELES RAMS" = "LA", "MIAMI DOLPHINS" = "MIA", "MINNESOTA VIKINGS" = "MIN",
+  "NEW ENGLAND PATRIOTS" = "NE", "NEW ORLEANS SAINTS" = "NO", "NEW YORK GIANTS" = "NYG",
+  "NEW YORK JETS" = "NYJ", "PHILADELPHIA EAGLES" = "PHI", "PITTSBURGH STEELERS" = "PIT",
+  "SAN FRANCISCO 49ERS" = "SF", "SEATTLE SEAHAWKS" = "SEA", "TAMPA BAY BUCCANEERS" = "TB",
+  "TENNESSEE TITANS" = "TEN", "WASHINGTON COMMANDERS" = "WAS"
+)
+
+tbl <- tbl %>%
+  mutate(
+    Team_Name = if_else(!is.na(Player) & str_to_upper(Player) %in% names(team_lookup), str_to_upper(Player), NA_character_)
+  ) %>%
+  fill(Team_Name) %>%
+  mutate(Team = unname(team_lookup[Team_Name]))
+
+tbl <- tbl %>%
+  mutate(Position = na_if(str_trim(Position), "")) %>%
+  tidyr::fill(Position, .direction = "down") %>%
+  filter(str_to_upper(str_trim(Position)) != "BACK TO TOP")
+
+tbl <- tbl %>%
+  group_by(Team, Position) %>%
+  mutate(Depth = row_number(), Depth_Position = paste0(Position, Depth)) %>%
+  ungroup()
+
+depth_chart_2026 <- tbl %>%
+  filter(!is.na(Team), !is.na(Position), !is.na(Player), Player != "") %>%
+  mutate(
+    player_key = gsub("[^a-z0-9]", "", tolower(Player)),
+    depthRank = as.numeric(str_extract(Depth_Position, "[0-9]+")),
+    isStarter = ifelse(depthRank == 1, 1, 0),
+    # positionDepthShare is currently computed but not yet consumed
+    # by any downstream multiplier — kept for future use.
+    positionDepthShare = case_when(
+      Position == "RB" & depthRank == 1 ~ 1.00,
+      Position == "RB" & depthRank == 2 ~ 0.65,
+      Position == "RB" & depthRank == 3 ~ 0.25,
+      Position == "RB" & depthRank == 4 ~ 0.15,
+      Position == "RB" & depthRank >= 5 ~ 0.05,
+      Position == "WR" & depthRank == 1 ~ 1.00,
+      Position == "WR" & depthRank == 2 ~ 0.80,
+      Position == "WR" & depthRank == 3 ~ 0.45,
+      Position == "WR" & depthRank == 4 ~ 0.35,
+      Position == "WR" & depthRank >= 5 ~ 0.15,
+      Position == "TE" & depthRank == 1 ~ 1.00,
+      Position == "TE" & depthRank == 2 ~ 0.50,
+      Position == "TE" & depthRank == 3 ~ 0.20,
+      Position == "TE" & depthRank >= 4 ~ 0.08,
+      Position == "QB" & depthRank == 1 ~ 1.00,
+      Position == "QB" & depthRank == 2 ~ 0.20,
+      Position == "QB" & depthRank >= 3 ~ 0.05,
+      TRUE ~ 0.05
+    )
+  ) %>%
+  select(Team, Position, Player, player_key, Depth_Position, depthRank, isStarter, positionDepthShare) %>%
+  distinct(Team, Position, player_key, .keep_all = TRUE)
+
+depth_chart_2026 <- depth_chart_2026 %>%
+  mutate(
+    player_key = case_when(
+      Player == "Travis Etienne Jr." ~ "travisetienne",
+      TRUE ~ player_key
+    )
+  )
+
+#--------------------------------------------------
+# 2b. Authoritative 2026 team lookup + apply function
+#--------------------------------------------------
+
+team_2026_lookup <- depth_chart_2026 %>%
+  select(player_key, Player, Team) %>%
+  filter(!is.na(player_key), player_key != "", !is.na(Team)) %>%
+  distinct(player_key, .keep_all = TRUE)
+
+depth_chart_2026 <- depth_chart_2026 %>%
+  select(-player_key) %>%
+  left_join(
+    team_2026_lookup %>%
+      select(Player, player_key),
+    by = "Player"
+  )
+
+apply_2026_teams <- function(df) {
+  df %>%
+    mutate(player_key = gsub("[^a-z0-9]", "", tolower(player_display_name))) %>%
+    select(-any_of(c("Team", "team_2026"))) %>%
+    left_join(team_2026_lookup %>% rename(team_2026 = Team), by = "player_key") %>%
+    mutate(team = coalesce(team_2026, team)) %>%
+    select(-team_2026)
+}
+
+#--------------------------------------------------
+# 2c. Team changes CSV + weekly/roster/pbp pulls
+#--------------------------------------------------
+
+team_changes_2026 <- read.csv("~/Downloads/2026_nfl_team_changes(1).csv", stringsAsFactors = FALSE, check.names = FALSE)
+
+weekly <- load_player_stats(seasons = 1999:2026, stat_type = "offense") %>%
+  filter(position %in% c("QB", "RB", "WR", "TE")) %>%
+  mutate(recent_team = clean_team_abbrs(team))
+
+rosters <- load_rosters(seasons = 1999:2026) %>%
+  select(gsis_id, season, birth_date) %>%
+  distinct(gsis_id, season, .keep_all = TRUE)
+
+pbp <- load_pbp(seasons = 1999:2026) %>%
+  mutate(posteam = clean_team_abbrs(posteam))
+```
+
+```{r}
+#==================================================
+# 3. TEAM-LEVEL CONTEXT FEATURES (from pbp)
+#==================================================
+
+team_context <- pbp %>%
+  filter(!is.na(posteam), play_type %in% c("pass", "run")) %>%
+  group_by(posteam, season) %>%
+  summarise(playsPerGame = n() / n_distinct(game_id), proe = mean(pass_oe, na.rm = TRUE), .groups = "drop")
+
+rz_pbp <- pbp %>% filter(yardline_100 <= 20, play_type %in% c("pass", "run"))
+
+rz_team_totals <- rz_pbp %>% group_by(posteam, season) %>% summarise(teamRzPlays = n(), .groups = "drop")
+
+rz_player <- rz_pbp %>%
+  mutate(player_id = coalesce(receiver_id, rusher_id)) %>%
+  filter(!is.na(player_id)) %>%
+  group_by(player_id, posteam, season) %>%
+  summarise(playerRzTouches = n(), .groups = "drop") %>%
+  left_join(rz_team_totals, by = c("posteam", "season")) %>%
+  mutate(redZoneShare = playerRzTouches / teamRzPlays) %>%
+  select(player_id, season, redZoneShare)
+
+qb_stats <- pbp %>%
+  filter(qb_dropback == 1, !is.na(passer_id)) %>%
+  group_by(passer_id, posteam, season) %>%
+  summarise(dropbacks = n(), qbEpaPerDropback = mean(epa, na.rm = TRUE), .groups = "drop")
+
+team_qb <- qb_stats %>%
+  group_by(posteam, season) %>%
+  slice_max(dropbacks, n = 1, with_ties = FALSE) %>%
+  ungroup() %>%
+  select(posteam, season, qbEpaPerDropback)
+
+#==================================================
+# 4. PLAYER-LEVEL PREP ON `weekly` — recency weighting finalized
+#    HERE, before season_stats is ever built. (This is the fix:
+#    previously the breakout-gated weight was computed AFTER
+#    season_stats already consumed a blanket, ungated weight.)
+#==================================================
+
+BREAKOUT_AGE_CUTOFF <- 26
+BREAKOUT_THRESHOLD <- 1.25
+MIN_EARLY_GAMES <- 3
+RECENT_WEEKS_COUNT <- 5
+RECENT_WEIGHT <- 2.5
+
+# 4a. Age per player-season, computed once — reused later in
+#     season_stats instead of being recomputed a second time.
+player_age_lookup <- weekly %>%
+  distinct(player_id, season) %>%
+  left_join(rosters, by = c("player_id" = "gsis_id", "season")) %>%
+  mutate(age = as.numeric(difftime(as.Date(paste0(season, "-09-01")), birth_date, units = "days")) / 365.25) %>%
+  select(player_id, season, age)
+
+# 4b. Tag each game as early vs. recent — done ONCE (previously duplicated)
+weekly <- weekly %>%
+  arrange(player_id, season, week) %>%
+  group_by(player_id, season) %>%
+  mutate(
+    gameNumber = row_number(),
+    totalGamesThisSeason = n(),
+    isRecentGame = gameNumber > (totalGamesThisSeason - RECENT_WEEKS_COUNT)
+  ) %>%
+  ungroup()
+
+# 4c. Breakout detection — recent PPG vs. early PPG, gated by age
+breakout_check <- weekly %>%
+  filter(season_type == "REG") %>%
+  group_by(player_id, season) %>%
+  summarise(
+    totalGames = n(),
+    earlyGames = sum(!isRecentGame),
+    earlyPPG = mean(fantasy_points_ppr[!isRecentGame], na.rm = TRUE),
+    recentPPG = mean(fantasy_points_ppr[isRecentGame], na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  left_join(player_age_lookup, by = c("player_id", "season")) %>%
+  mutate(
+    breakoutRatio = ifelse(earlyPPG > 0, recentPPG / earlyPPG, NA_real_),
+    isBreakoutCandidate = !is.na(breakoutRatio) &
+      earlyGames >= MIN_EARLY_GAMES &
+      totalGames > RECENT_WEEKS_COUNT &
+      breakoutRatio >= BREAKOUT_THRESHOLD &
+      !is.na(age) & age <= BREAKOUT_AGE_CUTOFF
+  ) %>%
+  select(player_id, season, isBreakoutCandidate, breakoutRatio)
+
+# Worth a look before proceeding
+breakout_check %>% filter(isBreakoutCandidate) %>% arrange(desc(breakoutRatio)) %>% print(n = 30)
+
+# 4d. Join the flag back and set the FINAL weight — this is what
+#     season_stats will actually be built from, right below.
+weekly <- weekly %>%
+  select(-any_of(c("isBreakoutCandidate", "recencyWeight"))) %>%
+  left_join(
+    breakout_check %>% select(player_id, season, isBreakoutCandidate) %>% distinct(player_id, season, .keep_all = TRUE),
+    by = c("player_id", "season")
+  ) %>%
+  mutate(
+    isBreakoutCandidate = if_else(is.na(isBreakoutCandidate), FALSE, isBreakoutCandidate),
+    recencyWeight = if_else(isBreakoutCandidate & isRecentGame, RECENT_WEIGHT, 1.0)
+  )
+
+#==================================================
+# 5. SEASON-LEVEL AGGREGATION
+#    FIX: `carries`/`targets` are renamed to *SeasonTotal so they
+#    no longer shadow the raw per-game columns of the same name —
+#    that collision was silently making carriesPG/targetsPG equal
+#    the season TOTAL instead of a weighted per-game average.
+#==================================================
+
+season_stats <- weekly %>%
+  filter(season_type == "REG") %>%
+  group_by(player_id, player_display_name, position, season) %>%
+  summarise(
+    team = dplyr::last(recent_team),
+    games = n(),
+    weightSum = sum(recencyWeight),
+
+    # Raw season totals
+    passAtt = sum(attempts, na.rm = TRUE),
+    passCmp = sum(completions, na.rm = TRUE),
+    passYds = sum(passing_yards, na.rm = TRUE),
+    passTd = sum(passing_tds, na.rm = TRUE),
+    passInt = sum(passing_interceptions, na.rm = TRUE),
+    carriesSeasonTotal = sum(carries, na.rm = TRUE),
+    rushYds = sum(rushing_yards, na.rm = TRUE),
+    rushTd = sum(rushing_tds, na.rm = TRUE),
+    targetsSeasonTotal = sum(targets, na.rm = TRUE),
+    rec = sum(receptions, na.rm = TRUE),
+    recYds = sum(receiving_yards, na.rm = TRUE),
+    recTd = sum(receiving_tds, na.rm = TRUE),
+    fantasyPtsPpr = sum(fantasy_points_ppr, na.rm = TRUE),
+    ppgSd = sd(fantasy_points_ppr, na.rm = TRUE),
+    totalEpa = sum(passing_epa, na.rm = TRUE) + sum(rushing_epa, na.rm = TRUE) + sum(receiving_epa, na.rm = TRUE),
+    firstDowns = sum(passing_first_downs, na.rm = TRUE) + sum(rushing_first_downs, na.rm = TRUE) + sum(receiving_first_downs, na.rm = TRUE),
+    passingEPA = sum(passing_epa, na.rm = TRUE),
+    rushingEPA = sum(rushing_epa, na.rm = TRUE),
+
+    # Recency-weighted per-game rates — now correctly reference the
+    # raw per-game `carries`/`targets` columns (no shadowing above)
+    ppg = sum(recencyWeight * fantasy_points_ppr, na.rm = TRUE) / weightSum,
+    passYdsPG = sum(recencyWeight * passing_yards, na.rm = TRUE) / weightSum,
+    passTdPG = sum(recencyWeight * passing_tds, na.rm = TRUE) / weightSum,
+    passAttPG = sum(recencyWeight * attempts, na.rm = TRUE) / weightSum,
+    passCmpPG = sum(recencyWeight * completions, na.rm = TRUE) / weightSum,
+    interceptionsPG = sum(recencyWeight * passing_interceptions, na.rm = TRUE) / weightSum,
+    cmpPct = sum(recencyWeight * completions, na.rm = TRUE) / pmax(sum(recencyWeight * attempts, na.rm = TRUE), 1),
+    passYdsPerAtt = sum(recencyWeight * passing_yards, na.rm = TRUE) / pmax(sum(recencyWeight * attempts, na.rm = TRUE), 1),
+    passTdPerAtt = sum(recencyWeight * passing_tds, na.rm = TRUE) / pmax(sum(recencyWeight * attempts, na.rm = TRUE), 1),
+
+    carriesPG = sum(recencyWeight * carries, na.rm = TRUE) / weightSum,
+    rushYdsPG = sum(recencyWeight * rushing_yards, na.rm = TRUE) / weightSum,
+    rushTdPG = sum(recencyWeight * rushing_tds, na.rm = TRUE) / weightSum,
+    rushYdsQbPG = rushYdsPG,
+    rushTdQbPG = rushTdPG,
+
+    targetsPG = sum(recencyWeight * targets, na.rm = TRUE) / weightSum,
+    recPG = sum(recencyWeight * receptions, na.rm = TRUE) / weightSum,
+    recYdsPG = sum(recencyWeight * receiving_yards, na.rm = TRUE) / weightSum,
+    recTdPG = sum(recencyWeight * receiving_tds, na.rm = TRUE) / weightSum,
+
+    epaPerTouch = sum(recencyWeight * (passing_epa + rushing_epa + receiving_epa), na.rm = TRUE) /
+      pmax(sum(recencyWeight * (attempts + carries + targets), na.rm = TRUE), 1),
+
+    avgTargetShare = sum(recencyWeight * target_share, na.rm = TRUE) / weightSum,
+    avgAirYardsShare = sum(recencyWeight * air_yards_share, na.rm = TRUE) / weightSum,
+    avgWopr = sum(recencyWeight * wopr, na.rm = TRUE) / weightSum,
+    avgAdot = sum(recencyWeight * receiving_air_yards, na.rm = TRUE) / pmax(sum(recencyWeight * targets, na.rm = TRUE), 1),
+
+    .groups = "drop"
+  ) %>%
+  mutate(intPerAtt = passInt / pmax(passAtt, 1), player_key = gsub("[^a-z0-9]", "", tolower(player_display_name)))
+
+season_stats <- season_stats %>%
+  mutate(
+    player_key = case_when(
+      player_display_name == "James Cook" ~ "jamescookiii",
+      TRUE ~ player_key
+    )
+  )
+
+# Join age (reusing player_age_lookup — no recomputation) + team context + rz + qb context
+season_stats <- season_stats %>%
+  left_join(player_age_lookup, by = c("player_id", "season")) %>%
+  left_join(team_context, by = c("team" = "posteam", "season")) %>%
+  left_join(rz_player, by = c("player_id", "season")) %>%
+  left_join(team_qb, by = c("team" = "posteam", "season")) %>%
+  mutate(age2 = age^2, redZoneShare = ifelse(is.na(redZoneShare), 0, redZoneShare)) %>%
+  arrange(player_id, season) %>%
+  group_by(player_id) %>%
+  mutate(
+    careerYear = row_number(),
+    epaPerTouchChange = epaPerTouch - lag(epaPerTouch),
+    ppgChange = ppg - lag(ppg),
+    targetShareChange = avgTargetShare - lag(avgTargetShare)
+  ) %>%
+  ungroup()
+
+#==================================================
+# 6. TARGET-SHARE VACANCY FOR 2026
+#==================================================
+
+vacancy_strength <- 0.50
+
+player_2025_share <- weekly %>%
+  filter(season == 2025, season_type == "REG", position %in% c("WR", "TE", "RB")) %>%
+  group_by(player_id, player_display_name, team = recent_team) %>%
+  summarise(targetShare2025 = mean(target_share, na.rm = TRUE), .groups = "drop")
+
+departing_players <- player_2025_share %>%
+  inner_join(team_changes_2026, by = c("player_display_name" = "Player")) %>%
+  filter(team != CurrentTeam) %>%
+  group_by(team) %>%
+  summarise(departingTargetShare = sum(targetShare2025, na.rm = TRUE), .groups = "drop")
+
+incoming_players <- player_2025_share %>%
+  inner_join(team_changes_2026, by = c("player_display_name" = "Player")) %>%
+  filter(team != CurrentTeam) %>%
+  group_by(CurrentTeam) %>%
+  summarise(incomingTargetShare = sum(targetShare2025, na.rm = TRUE), .groups = "drop") %>%
+  rename(team = CurrentTeam)
+
+team_target_change <- full_join(departing_players, incoming_players, by = "team") %>%
+  mutate(
+    departingTargetShare = ifelse(is.na(departingTargetShare), 0, departingTargetShare),
+    incomingTargetShare = ifelse(is.na(incomingTargetShare), 0, incomingTargetShare),
+    netTargetChange = departingTargetShare - incomingTargetShare
+  )
+
+remaining_2025 <- player_2025_share %>%
+  left_join(team_changes_2026 %>% select(Player, CurrentTeam), by = c("player_display_name" = "Player")) %>%
+  filter(is.na(CurrentTeam) | team == CurrentTeam)
+
+team_remaining_share <- remaining_2025 %>%
+  group_by(team) %>%
+  summarise(remainingTargetShare = sum(targetShare2025, na.rm = TRUE), .groups = "drop")
+
+season_stats <- season_stats %>%
+  left_join(team_target_change, by = "team") %>%
+  left_join(team_remaining_share, by = "team") %>%
+  mutate(
+    departingTargetShare = ifelse(is.na(departingTargetShare), 0, departingTargetShare),
+    incomingTargetShare = ifelse(is.na(incomingTargetShare), 0, incomingTargetShare),
+    netTargetChange = ifelse(is.na(netTargetChange), 0, netTargetChange),
+    remainingTargetShare = ifelse(is.na(remainingTargetShare) | remainingTargetShare <= 0, 1, remainingTargetShare),
+    targetShare2026 = pmax(avgTargetShare + vacancy_strength * netTargetChange * (avgTargetShare / remainingTargetShare), 0)
+  )
+
+# Next-season targets (lead) — PG rates themselves already computed
+# with recency weighting in step 5, so only lead() is needed here.
+season_stats <- season_stats %>%
+  arrange(player_id, season) %>%
+  group_by(player_id) %>%
+  mutate(
+    nextCarriesPG = lead(carriesPG), nextRushYdsPG = lead(rushYdsPG), nextRushTdPG = lead(rushTdPG),
+    nextTargetsPG = lead(targetsPG), nextRecPG = lead(recPG), nextRecYdsPG = lead(recYdsPG), nextRecTdPG = lead(recTdPG),
+    nextPassAttPG = lead(passAttPG), nextPassCmpPG = lead(passCmpPG), nextPassYdsPG = lead(passYdsPG),
+    nextPassTdPG = lead(passTdPG), nextInterceptionsPG = lead(interceptionsPG),
+    nextRushYdsQbPG = lead(rushYdsQbPG), nextRushTdQbPG = lead(rushTdQbPG)
+  ) %>%
+  ungroup()
+
+#==================================================
+# 7. FEATURE LISTS
+#==================================================
+
+FEATURES <- c(
+  "age", "age2", "careerYear",
+  "carriesPG", "rushYdsPG", "rushTdPG",
+  "targetsPG", "recPG", "recYdsPG", "recTdPG",
+  "ppg", "ppgSd", "epaPerTouch",
+  "avgTargetShare", "avgAirYardsShare", "avgWopr", "avgAdot",
+  "firstDowns", "ppgChange", "epaPerTouchChange",
+  "playsPerGame", "proe", "redZoneShare", "qbEpaPerDropback",
+  "historicalDepth", "historicalDepthShare"
+)
+
+DEPTH_FEATURES <- c("depthRank", "isStarter", "positionDepthShare")
+
+QB_FEATURES <- c(
+  "age", "age2", "careerYear",
+  "passAttPG", "passYdsPG", "passTdPG", "interceptionsPG",
+  "rushYdsQbPG", "rushTdQbPG",
+  "cmpPct", "passYdsPerAtt",
+  "ppg", "ppgSd", "passingEPA", "rushingEPA",
+  "playsPerGame", "proe", "qbEpaPerDropback",
+  "historicalDepth", "historicalDepthShare"
+)
+
+#==================================================
+# 8. AGING CURVES — Within-Player Peak-Relative Method
+#==================================================
+
+aging_data <- season_stats %>%
+  filter(
+    season <= 2025, position %in% c("RB", "WR", "TE", "QB"), !is.na(age), games >= 10, careerYear > 1,
+    case_when(
+      position == "RB" ~ carriesPG >= 6 | targetsPG >= 2,
+      position == "WR" ~ targetsPG >= 4,
+      position == "TE" ~ targetsPG >= 3,
+      position == "QB" ~ passAttPG >= 15,
+      TRUE ~ FALSE
+    )
+  ) %>%
+  mutate(ageRounded = round(age))
+
+player_counts <- aging_data %>% count(player_id, name = "qualifyingSeasons") %>% filter(qualifyingSeasons >= 4)
+aging_data <- aging_data %>% semi_join(player_counts, by = "player_id")
+
+z_score <- function(x) {
+  s <- sd(x, na.rm = TRUE); m <- mean(x, na.rm = TRUE)
+  if (is.na(s) || s == 0) return(rep(0, length(x)))
+  (x - m) / s
+}
+
+aging_data <- aging_data %>%
+  group_by(position, season) %>%
+  mutate(
+    rushYdsPG_z = z_score(rushYdsPG), recYdsPG_z = z_score(recYdsPG), carriesPG_z = z_score(carriesPG),
+    targetsPG_z = z_score(targetsPG), recPG_z = z_score(recPG), passYdsPG_z = z_score(passYdsPG),
+    rushYdsQbPG_z = z_score(rushYdsQbPG), passAttPG_z = z_score(passAttPG), epaPerTouch_z = z_score(epaPerTouch),
+    qbEpaPerDropback_z = z_score(qbEpaPerDropback), cmpPct_z = z_score(cmpPct)
+  ) %>%
+  ungroup() %>%
+  mutate(
+    production = case_when(
+      position == "RB" ~ 0.45 * rushYdsPG_z + 0.20 * recYdsPG_z + 0.20 * carriesPG_z + 0.15 * epaPerTouch_z,
+      position == "WR" ~ 0.45 * recYdsPG_z + 0.25 * targetsPG_z + 0.15 * recPG_z + 0.15 * epaPerTouch_z,
+      position == "TE" ~ 0.45 * recYdsPG_z + 0.25 * targetsPG_z + 0.15 * recPG_z + 0.15 * epaPerTouch_z,
+      position == "QB" ~ 0.35 * passYdsPG_z + 0.15 * rushYdsQbPG_z + 0.15 * passAttPG_z + 0.20 * qbEpaPerDropback_z + 0.15 * cmpPct_z,
+      TRUE ~ NA_real_
+    )
+  )
+
+player_peaks <- aging_data %>%
+  filter(!is.na(production)) %>%
+  group_by(player_id) %>%
+  summarise(careerPeak = max(production, na.rm = TRUE), .groups = "drop")
+
+aging_data <- aging_data %>%
+  left_join(player_peaks, by = "player_id") %>%
+  mutate(peakRelativeProduction = production / careerPeak) %>%
+  filter(is.finite(peakRelativeProduction), !is.na(ageRounded))
+
+age_summary <- aging_data %>%
+  group_by(position, ageRounded) %>%
+  summarise(
+    retention = median(peakRelativeProduction, na.rm = TRUE),
+    meanRetention = mean(peakRelativeProduction, na.rm = TRUE),
+    nPlayers = n_distinct(player_id), nSeasons = n(),
+    .groups = "drop"
+  )
+
+position_baseline <- aging_data %>%
+  group_by(position) %>%
+  summarise(baselineRetention = median(peakRelativeProduction, na.rm = TRUE), .groups = "drop")
+
+age_summary <- age_summary %>%
+  left_join(position_baseline, by = "position") %>%
+  mutate(
+    reliability = nPlayers / (nPlayers + 50),
+    adjustedRetention = reliability * retention + (1 - reliability) * baselineRetention
+  ) %>%
+  filter(nPlayers >= 8)
+
+fit_position_curve <- function(pos) {
+  pos_data <- age_summary %>% filter(position == pos)
+  if (nrow(pos_data) < 5 || n_distinct(pos_data$ageRounded) < 5) {
+    warning(paste("Not enough ages for", pos)); return(NULL)
+  }
+  pos_data <- pos_data %>% mutate(curveWeight = sqrt(nPlayers))
+  fit <- mgcv::gam(
+    adjustedRetention ~ s(ageRounded, bs = "cs", k = min(7, n_distinct(pos_data$ageRounded))),
+    data = pos_data, weights = curveWeight, method = "REML"
+  )
+  ages <- seq(min(pos_data$ageRounded), max(pos_data$ageRounded), by = 1)
+  predictions <- predict(fit, newdata = data.frame(ageRounded = ages), se.fit = TRUE)
+  data.frame(position = pos, ageRounded = ages, retention = as.numeric(predictions$fit), standardError = as.numeric(predictions$se.fit))
+}
+
+age_levels <- bind_rows(lapply(unique(age_summary$position), fit_position_curve))
+
+peak_ages <- age_levels %>%
+  group_by(position) %>%
+  slice_max(order_by = retention, n = 1, with_ties = FALSE) %>%
+  ungroup() %>%
+  select(position, peakAge = ageRounded, peakRetention = retention)
+
+age_curve <- age_levels %>%
+  left_join(peak_ages, by = "position") %>%
+  mutate(
+    relativeToPeak = retention / peakRetention,
+    agingMultiplier = 1 + 0.50 * (relativeToPeak - 1),
+    agingMultiplier = pmax(0.85, pmin(1.00, agingMultiplier))
+  ) %>%
+  left_join(
+    age_summary %>% select(position, ageRounded, nPlayers, nSeasons, retentionRaw = retention, reliability),
+    by = c("position", "ageRounded")
+  ) %>%
+  select(position, ageRounded, peakAge, nPlayers, nSeasons, reliability, retentionRaw, retention, relativeToPeak, agingMultiplier)
+
+age_curve %>%
+  group_by(position) %>%
+  summarise(
+    peakAge = first(peakAge),
+    peakRetention = round(max(retention, na.rm = TRUE), 3),
+    minMultiplier = round(min(agingMultiplier, na.rm = TRUE), 3),
+    maxMultiplier = round(max(agingMultiplier, na.rm = TRUE), 3),
+    .groups = "drop"
+  )
+
+#==================================================
+# 9. HISTORICAL DEPTH / ROLE
+#==================================================
+
+historical_depth_skill <- season_stats %>%
+  filter(position %in% c("RB", "WR", "TE")) %>%
+  group_by(team, season, position, player_id) %>%
+  summarise(opportunityPG = mean(targetsPG + carriesPG, na.rm = TRUE), .groups = "drop") %>%
+  group_by(team, season, position) %>%
+  arrange(desc(opportunityPG), .by_group = TRUE) %>%
+  mutate(
+    historicalDepth = row_number(),
+    historicalDepthShare = case_when(
+      historicalDepth == 1 ~ 1.00, historicalDepth == 2 ~ 0.65, historicalDepth == 3 ~ 0.35,
+      historicalDepth == 4 ~ 0.15, TRUE ~ 0.05
+    )
+  ) %>%
+  ungroup() %>%
+  select(player_id, season, historicalDepth, historicalDepthShare) %>%
+  distinct(player_id, season, .keep_all = TRUE)
+
+historical_depth_qb <- season_stats %>%
+  filter(position == "QB") %>%
+  group_by(team, season, player_id) %>%
+  summarise(opportunityPG = mean(passAttPG, na.rm = TRUE), .groups = "drop") %>%
+  group_by(team, season) %>%
+  arrange(desc(opportunityPG), .by_group = TRUE) %>%
+  mutate(
+    historicalDepth = row_number(),
+    historicalDepthShare = case_when(historicalDepth == 1 ~ 1.00, historicalDepth == 2 ~ 0.50, TRUE ~ 0.10)
+  ) %>%
+  ungroup() %>%
+  select(player_id, season, historicalDepth, historicalDepthShare) %>%
+  distinct(player_id, season, .keep_all = TRUE)
+
+season_stats <- season_stats %>%
+  select(-any_of(c("historicalDepth", "historicalDepthShare"))) %>%
+  left_join(historical_depth_skill, by = c("player_id", "season")) %>%
+  left_join(
+    historical_depth_qb %>% rename(qbHistoricalDepth = historicalDepth, qbHistoricalDepthShare = historicalDepthShare),
+    by = c("player_id", "season")
+  ) %>%
+  mutate(
+    historicalDepth = coalesce(historicalDepth, qbHistoricalDepth),
+    historicalDepthShare = coalesce(historicalDepthShare, qbHistoricalDepthShare)
+  ) %>%
+  select(-qbHistoricalDepth, -qbHistoricalDepthShare) %>%
+  mutate(
+    historicalDepth = ifelse(is.na(historicalDepth), 3, historicalDepth),
+    historicalDepthShare = ifelse(is.na(historicalDepthShare), 0.35, historicalDepthShare)
+  )
+
+#==================================================
+# 10. QUALITY FILTER — keep average-to-elite players only
+#==================================================
+
+season_stats_model <- season_stats %>%
+  mutate(
+    production_raw = case_when(
+      position == "RB" ~ 0.45 * rushYdsPG + 0.20 * recYdsPG + 0.20 * carriesPG + 0.15 * epaPerTouch,
+      position == "WR" ~ 0.45 * recYdsPG + 0.25 * targetsPG + 0.15 * recPG + 0.15 * epaPerTouch,
+      position == "TE" ~ 0.45 * recYdsPG + 0.25 * targetsPG + 0.15 * recPG + 0.15 * epaPerTouch,
+      position == "QB" ~ 0.35 * passYdsPG + 0.15 * rushYdsQbPG + 0.15 * passAttPG + 0.20 * qbEpaPerDropback + 0.15 * cmpPct,
+      TRUE ~ NA_real_
+    )
+  ) %>%
+  group_by(position, season) %>%
+  mutate(production_percentile = percent_rank(production_raw)) %>%
+  ungroup() %>%
+  filter(production_percentile >= 0.40)
+
+#==================================================
+# 11. MODEL FUNCTIONS
+#==================================================
+
+train_stat_model <- function(data_pos, target_col, min_games = 4) {
+  train <- data_pos %>%
+    filter(season <= 2024, games >= min_games, production_percentile >= 0.50,
+           !is.na(.data[[target_col]]), !is.na(historicalDepth), !is.na(historicalDepthShare)) %>%
+    select(all_of(FEATURES), all_of(target_col)) %>%
+    na.omit()
+  set.seed(123)
+  randomForest(as.formula(paste(target_col, "~ .")), data = train, ntree = 500, importance = TRUE)
+}
+
+project_position <- function(pos, min_games = 4) {
+  data_pos <- season_stats_model %>% filter(position == pos, games >= min_games)
+  targets <- c("nextCarriesPG", "nextRushYdsPG", "nextRushTdPG", "nextTargetsPG", "nextRecPG", "nextRecYdsPG", "nextRecTdPG")
+
+  models <- lapply(targets, function(t) train_stat_model(data_pos, t, min_games))
+  names(models) <- targets
+
+  current_veterans <- data_pos %>%
+    filter(season == 2025) %>%
+    select(player_id, player_display_name, team, all_of(FEATURES), targetShare2026) %>%
+    apply_2026_teams() %>%
+    left_join(
+      depth_chart_2026 %>% filter(Position == pos) %>%
+        select(player_key, depthRank, isStarter, positionDepthShare) %>%
+        distinct(player_key, .keep_all = TRUE),
+      by = "player_key"
+    )
+
+  current_rookies <- rookie_projections %>%
+  filter(position.x == pos) %>%
+  mutate(
+    #----------------------------------------------
+    # Player key
+    #----------------------------------------------
+    player_id = gsub(
+      "[^a-zA-Z0-9]",
+      "",
+      tolower(trimws(pfr_player_name))
+    ),
+
+    player_display_name = pfr_player_name,
+    team = team.x,
+
+    age2 = age^2,
+    careerYear = 1,
+    games = 17,
+
+    carriesPG = rushing_car / 17,
+    rushYdsPG = projRushYds / 17,
+    rushTdPG = projRushTD / 17,
+
+    recPG = projRec / 17,
+    recYdsPG = projRecYds / 17,
+    recTdPG = projRecTD / 17,
+
+    targetsPG = projRec / 0.65,
+
+    ppg = 0,
+    ppgSd = 0,
+    epaPerTouch = 0,
+
+    avgTargetShare = 0,
+    avgAirYardsShare = 0,
+    avgWopr = 0,
+    avgAdot = 0,
+
+    firstDowns = 0,
+    ppgChange = 0,
+    epaPerTouchChange = 0,
+
+    playsPerGame = 0,
+    proe = 0,
+    redZoneShare = 0,
+    qbEpaPerDropback = 0,
+
+    historicalDepth = NA_real_,
+    historicalDepthShare = NA_real_,
+    targetShare2026 = NA_real_
+  ) %>%
+
+  select(
+    player_id,
+    player_display_name,
+    team,
+    all_of(FEATURES),
+    targetShare2026
+  )
+
+
+#==================================================
+# JOIN ROOKIES TO 2026 DEPTH CHART
+#==================================================
+
+current_rookies <- current_rookies %>%
+  mutate(
+    player_key = player_id
+  ) %>%
+  left_join(
+    depth_chart_2026 %>%
+      filter(Position == pos) %>%
+      select(
+        player_key,
+        depthRank,
+        isStarter,
+        positionDepthShare
+      ) %>%
+      distinct(player_key, .keep_all = TRUE),
+    by = "player_key"
+  ) %>%
+  mutate(
+    historicalDepth = depthRank,
+    historicalDepthShare = positionDepthShare
+  )
+
+#==================================================
+# COMBINE VETERANS + ROOKIES
+#==================================================
+
+current <- bind_rows(
+  current_veterans,
+  current_rookies
+) %>%
+  mutate(
+    depthRank = ifelse(
+      is.na(depthRank),
+      3,
+      depthRank
+    ),
+
+    isStarter = ifelse(
+      is.na(isStarter),
+      0,
+      isStarter
+    ),
+
+    positionDepthShare = ifelse(
+      is.na(positionDepthShare),
+      0.35,
+      positionDepthShare
+    ),
+
+    historicalDepth = ifelse(
+      is.na(historicalDepth),
+      depthRank,
+      historicalDepth
+    ),
+
+    historicalDepthShare = ifelse(
+      is.na(historicalDepthShare),
+      positionDepthShare,
+      historicalDepthShare
+    )
+  )
+
+  for (col in FEATURES) {
+    if (col %in% c("depthRank", "isStarter", "positionDepthShare")) next
+    median_value <- median(data_pos %>% filter(season <= 2024) %>% pull(.data[[col]]), na.rm = TRUE)
+    if (is.na(median_value)) median_value <- 0
+    current[[col]][is.na(current[[col]])] <- median_value
+  }
+
+  for (t in targets) current[[t]] <- pmax(0, predict(models[[t]], newdata = current))
+
+  # Age adjustment — single layer, straight from the curve
+  current <- current %>%
+    mutate(
+      ageRounded = round(age),
+      ageMultiplier = age_curve$agingMultiplier[match(paste(pos, ageRounded), paste(age_curve$position, age_curve$ageRounded))],
+      ageMultiplier = ifelse(is.na(ageMultiplier), 1.00, ageMultiplier),
+      effectiveAgeMultiplier = ageMultiplier
+    ) %>%
+    mutate(
+      nextCarriesPG = nextCarriesPG * effectiveAgeMultiplier,
+      nextRushYdsPG = nextRushYdsPG * effectiveAgeMultiplier,
+      nextRushTdPG = nextRushTdPG * effectiveAgeMultiplier,
+      nextTargetsPG = nextTargetsPG * effectiveAgeMultiplier,
+      nextRecPG = nextRecPG * effectiveAgeMultiplier,
+      nextRecYdsPG = nextRecYdsPG * effectiveAgeMultiplier,
+      nextRecTdPG = nextRecTdPG * effectiveAgeMultiplier
+    )
+
+  # Depth-chart role adjustment (your current values, unchanged)
+  current <- current %>%
+    mutate(
+      depthMultiplierRB = case_when(
+        isStarter == 1 & depthRank == 1 ~ 1.25, depthRank == 2 ~ 0.65,
+        depthRank == 3 ~ 0.30, depthRank >= 4 ~ 0.10, TRUE ~ 1.00
+      )
+    ) %>%
+    mutate(
+      nextCarriesPG = nextCarriesPG * depthMultiplierRB,
+      nextRushYdsPG = nextRushYdsPG * depthMultiplierRB,
+      nextRushTdPG = nextRushTdPG * depthMultiplierRB
+    ) %>%
+    mutate(
+      depthMultiplierWR = case_when(
+        isStarter == 1 & depthRank == 1 ~ 1.10, depthRank == 2 ~ 0.90,
+        depthRank == 3 ~ 0.65, depthRank >= 4 ~ 0.40, TRUE ~ 1.00
+      )
+    ) %>%
+    mutate(
+      nextTargetsPG = nextTargetsPG * depthMultiplierWR,
+      nextRecPG = nextRecPG * depthMultiplierWR,
+      nextRecYdsPG = nextRecYdsPG * depthMultiplierWR,
+      nextRecTdPG = nextRecTdPG * depthMultiplierWR
+    )
+
+  # Target-share vacancy
+  current <- current %>%
+    mutate(
+      targetShareMultiplier = ifelse(avgTargetShare > 0, targetShare2026 / avgTargetShare, 1),
+      nextTargetsPG = nextTargetsPG * targetShareMultiplier,
+      nextRecPG = nextRecPG * targetShareMultiplier,
+      nextRecYdsPG = nextRecYdsPG * targetShareMultiplier,
+      nextRecTdPG = nextRecTdPG * targetShareMultiplier
+    )
+
+  attr(current, "models") <- models
+  current
+}
+
+train_qb_model <- function(data, target_col, min_games = 4) {
+  train <- data %>%
+    filter(season <= 2024, games >= min_games, production_percentile >= 0.50, !is.na(.data[[target_col]])) %>%
+    select(all_of(QB_FEATURES), all_of(target_col)) %>%
+    na.omit()
+  set.seed(123)
+  randomForest(as.formula(paste(target_col, "~ .")), data = train, ntree = 500, importance = TRUE)
+}
+
+project_qb <- function(min_games = 4) {
+  data_qb <- season_stats_model %>% filter(position == "QB", games >= min_games)
+  targets <- c("nextPassAttPG", "nextPassCmpPG", "nextPassYdsPG", "nextPassTdPG", "nextInterceptionsPG", "nextRushYdsQbPG", "nextRushTdQbPG")
+
+  models <- lapply(targets, function(t) train_qb_model(data_qb, t, min_games))
+  names(models) <- targets
+
+  current_veterans <- data_qb %>%
+    filter(season == 2025) %>%
+    select(player_id, player_display_name, team, all_of(QB_FEATURES)) %>%
+    apply_2026_teams() %>%
+    left_join(
+      depth_chart_2026 %>% filter(Position == "QB") %>%
+        select(player_key, depthRank, isStarter, positionDepthShare) %>%
+        distinct(player_key, .keep_all = TRUE),
+      by = "player_key"
+    )
+
+  # FIX: names now match QB_FEATURES exactly (previously used
+  # passAtt/completions/cmpPct/passYPA/rushAtt, none of which
+  # matched QB_FEATURES — every rookie QB was silently getting
+  # 100% league-median-filled features as a result).
+  current_rookies <- rookie_projections %>%
+  filter(position.x == "QB") %>%
+  mutate(
+    player_id = as.character(athlete_id),
+    player_key = gsub("[^a-z0-9]", "", tolower(pfr_player_name)),  # NEW — same format as depth_chart_2026
+    player_display_name = pfr_player_name,
+    team = team.x,
+    age2 = age^2, careerYear = 1, games = 17,
+    passAttPG = passing_att / 17,
+    passCmpPG = passing_completions / 17,
+    passYdsPG = projPassYds / 17,
+    passTdPG = projPassTD / 17,
+    interceptionsPG = passing_int / 17,
+    rushYdsQbPG = projRushYds / 17,
+    rushTdQbPG = projRushTD / 17,
+    cmpPct = passing_pct,
+    passYdsPerAtt = passing_ypa,
+    ppg = 0, ppgSd = 0, passingEPA = 0, rushingEPA = 0,
+    playsPerGame = 0, proe = 0, qbEpaPerDropback = 0,
+    historicalDepth = NA_real_, historicalDepthShare = NA_real_
+  ) %>%
+  select(player_id, player_key, player_display_name, team, all_of(QB_FEATURES))  # player_key added here
+
+  current <- bind_rows(current_veterans, current_rookies) %>%
+    mutate(
+      depthRank = ifelse(is.na(depthRank), 3, depthRank),
+      isStarter = ifelse(is.na(isStarter), 0, isStarter),
+      positionDepthShare = ifelse(is.na(positionDepthShare), 0.10, positionDepthShare)
+    )
+
+  for (col in QB_FEATURES) {
+    if (col %in% c("depthRank", "isStarter", "positionDepthShare")) next
+    median_value <- median(data_qb %>% filter(season <= 2024) %>% pull(.data[[col]]), na.rm = TRUE)
+    if (is.na(median_value)) median_value <- 0
+    current[[col]][is.na(current[[col]])] <- median_value
+  }
+
+  for (t in targets) current[[t]] <- pmax(0, predict(models[[t]], newdata = current))
+
+  qbAgeCurveStrength <- 0.5
+  current <- current %>%
+    mutate(
+      ageRounded = round(age),
+      ageMultiplier = age_curve$agingMultiplier[match(paste("QB", ageRounded), paste(age_curve$position, age_curve$ageRounded))],
+      ageMultiplier = ifelse(is.na(ageMultiplier), 1.00, ageMultiplier),
+      effectiveAgeMultiplier = 1 + qbAgeCurveStrength * (ageMultiplier - 1)
+    ) %>%
+    mutate(
+      nextPassAttPG = nextPassAttPG * effectiveAgeMultiplier,
+      nextPassCmpPG = nextPassCmpPG * effectiveAgeMultiplier,
+      nextPassYdsPG = nextPassYdsPG * effectiveAgeMultiplier,
+      nextPassTdPG = nextPassTdPG * effectiveAgeMultiplier,
+      nextInterceptionsPG = nextInterceptionsPG * effectiveAgeMultiplier,
+      nextRushYdsQbPG = nextRushYdsQbPG * effectiveAgeMultiplier,
+      nextRushTdQbPG = nextRushTdQbPG * effectiveAgeMultiplier
+    )
+  
+  qb_depth_chart_keys <- depth_chart_2026 %>%
+  filter(Position == "QB") %>%
+  pull(player_key)
+ 
+current <- current %>%
+  mutate(
+    depthMultiplierQB = case_when(
+      isStarter == 1 & depthRank == 1 ~ 1.00,                    # the starter — no penalty
+      !(player_key %in% qb_depth_chart_keys) ~ 0.03,              # not on the depth chart at all
+      depthRank == 2 ~ 0.12,                                       # confirmed backup
+      depthRank >= 3 ~ 0.05,                                       # confirmed QB3+
+      TRUE ~ 1.00
+    )
+  ) %>%
+  mutate(
+    nextPassAttPG = nextPassAttPG * depthMultiplierQB,
+    nextPassCmpPG = nextPassCmpPG * depthMultiplierQB,
+    nextPassYdsPG = nextPassYdsPG * depthMultiplierQB,
+    nextPassTdPG = nextPassTdPG * depthMultiplierQB,
+    nextInterceptionsPG = nextInterceptionsPG * depthMultiplierQB,
+    nextRushYdsQbPG = nextRushYdsQbPG * depthMultiplierQB,
+    nextRushTdQbPG = nextRushTdQbPG * depthMultiplierQB
+  )
+
+  attr(current, "models") <- models
+  current
+}
+
+#==================================================
+# 12. RUN PROJECTIONS
+#==================================================
+
+rb <- project_position("RB")
+wr <- project_position("WR")
+te <- project_position("TE")
+qb <- project_qb()
+
+# importance(attr(rb, "models")$nextRushYdsPG)  # check feature importance if curious
+
+#==================================================
+# 13. CROSS-POSITION RECONCILIATION
+#     (team receiving-yard caps vs. QB passing-yard totals)
+#==================================================
+
+QB_RECEIVING_CAP <- 0.95
+
+qb_team <- qb %>%
+  mutate(teamPassYds = nextPassYdsPG * ASSUMED_GAMES) %>%
+  group_by(team) %>%
+  arrange(desc(teamPassYds), .by_group = TRUE) %>%
+  slice(1) %>%
+  ungroup() %>%
+  select(team, teamPassYds)
+
+pass_catchers <- bind_rows(
+  rb %>% mutate(position = "RB"),
+  wr %>% mutate(position = "WR"),
+  te %>% mutate(position = "TE")
+) %>%
+  mutate(player_key = gsub("[^a-zA-Z0-9]", "", tolower(player_display_name))) %>%
+  left_join(
+    depth_chart_2026 %>%
+      select(Team, player_key, Depth_Position, depthRank, isStarter, positionDepthShare) %>%
+      distinct(Team, player_key, .keep_all = TRUE),
+    by = c("team" = "Team", "player_key" = "player_key")
+  ) %>%
+  mutate(
+    rawRecYds = nextRecYdsPG * ASSUMED_GAMES,
+    depthRank = depthRank.x, isStarter = isStarter.x, positionDepthShare = positionDepthShare.x,
+    maxReceivingShare = case_when(
+      position == "WR" & depthRank == 1 ~ 0.50, position == "WR" & depthRank == 2 ~ 0.33,
+      position == "WR" & depthRank == 3 ~ 0.12, position == "WR" & depthRank == 4 ~ 0.08,
+      position == "WR" & depthRank >= 5 ~ 0.04,
+      position == "TE" & depthRank == 1 ~ 0.20, position == "TE" & depthRank == 2 ~ 0.08,
+      position == "TE" & depthRank >= 3 ~ 0.03,
+      position == "RB" & depthRank == 1 ~ 0.18, position == "RB" & depthRank == 2 ~ 0.07,
+      position == "RB" & depthRank >= 3 ~ 0.03,
+      TRUE ~ 0.02
+    )
+  ) %>%
+  left_join(qb_team, by = "team") %>%
+  mutate(maxReceivingYds = teamPassYds * QB_RECEIVING_CAP * maxReceivingShare) %>%
+  left_join(
+    season_stats %>%
+      filter(season == 2025, position %in% c("WR", "TE", "RB")) %>%
+      select(player_id, recYds2025 = recYds) %>%
+      distinct(player_id, .keep_all = TRUE),
+    by = "player_id"
+  ) %>%
+  mutate(
+    recYds2025 = coalesce(recYds2025, 0),
+    # Renamed from `recencyWeight` (a different concept from the
+    # weekly breakout weighting above) to avoid confusion.
+    capBlendWeight = case_when(
+      recYds2025 >= 1000 ~ 0.80, recYds2025 >= 750 ~ 0.70, recYds2025 >= 500 ~ 0.60,
+      recYds2025 >= 300 ~ 0.45, recYds2025 >= 150 ~ 0.30, recYds2025 > 0 ~ 0.20, TRUE ~ 0.10
+    ),
+    finalRecYds = ifelse(
+      rawRecYds > maxReceivingYds,
+      rawRecYds * capBlendWeight + maxReceivingYds * (1 - capBlendWeight),
+      rawRecYds
+    ),
+    nextRecYdsPG = finalRecYds / ASSUMED_GAMES
+  )
+
+# Check the biggest projections before moving on
+pass_catchers %>%
+  select(player_display_name, team, position, Depth_Position, depthRank, rawRecYds, maxReceivingYds, finalRecYds) %>%
+  arrange(desc(finalRecYds)) %>%
+  print(n = 50)
+
+pass_catchers <- pass_catchers %>%
+  select(-player_key, -Depth_Position, -depthRank, -isStarter, -positionDepthShare,
+         -rawRecYds, -teamPassYds, -maxReceivingShare, -maxReceivingYds, -finalRecYds)
+
+rb <- pass_catchers %>% filter(position == "RB") %>% select(-position)
+wr <- pass_catchers %>% filter(position == "WR") %>% select(-position)
+te <- pass_catchers %>% filter(position == "TE") %>% select(-position)
+
+#==================================================
+# 14. BUILD STATLINES + EXPORT
+#==================================================
+
+build_statline <- function(df, pos) {
+  df %>%
+    transmute(
+      id = gsub("[^a-zA-Z0-9]", "", tolower(player_display_name)),
+      name = player_display_name, team, pos = pos,
+      projCarries = round(nextCarriesPG * ASSUMED_GAMES),
+      projRushYds = round(nextRushYdsPG * ASSUMED_GAMES),
+      projRushTd = round(nextRushTdPG * ASSUMED_GAMES),
+      projTargets = round(nextTargetsPG * ASSUMED_GAMES),
+      projRec = round(nextRecPG * ASSUMED_GAMES),
+      projRecYds = round(nextRecYdsPG * ASSUMED_GAMES),
+      projRecTd = round(nextRecTdPG * ASSUMED_GAMES),
+      projFantasyPtsPpr = round(projRushYds * 0.1 + projRecYds * 0.1 + projRec * 1 + (projRushTd + projRecTd) * 6, 1),
+      projPpg = round(projFantasyPtsPpr / ASSUMED_GAMES, 1)
+    ) %>%
+    arrange(desc(projFantasyPtsPpr))
+}
+
+build_qb_statline <- function(df) {
+  df %>%
+    transmute(
+      id = gsub("[^a-zA-Z0-9]", "", tolower(player_display_name)),
+      name = player_display_name, team = team, pos = "QB",
+      projPassAtt = round(nextPassAttPG * ASSUMED_GAMES),
+      projPassCmp = round(nextPassCmpPG * ASSUMED_GAMES),
+      projPassYds = round(nextPassYdsPG * ASSUMED_GAMES),
+      projPassTd = round(nextPassTdPG * ASSUMED_GAMES),
+      projInterceptions = round(nextInterceptionsPG * ASSUMED_GAMES),
+      projRushYds = round(nextRushYdsQbPG * ASSUMED_GAMES),
+      projRushTd = round(nextRushTdQbPG * ASSUMED_GAMES),
+      projFantasyPtsPpr = round(
+        projPassYds * 0.05 + projPassTd * 5 - projInterceptions * 2 + projRushYds * 0.1 + projRushTd * 6, 1
+      ),
+      projPpg = round(projFantasyPtsPpr / ASSUMED_GAMES, 1)
+    ) %>%
+    arrange(desc(projFantasyPtsPpr))
+}
+
+all_statlines <- bind_rows(
+  build_qb_statline(qb),
+  build_statline(rb, "RB"),
+  build_statline(wr, "WR"),
+  build_statline(te, "TE")
+) %>%
+  group_by(pos) %>%
+  mutate(positionFantasyPct = percent_rank(projPpg) * 100) %>%
+  arrange(desc(projFantasyPtsPpr)) %>%
+  ungroup()
+```
+
+To Add: Strength of Schedule, Teams positional rankings, injury history (?), coaching tendencies, QB tendencies
+
+2025 offensive depth chart to elevate players that elevated or dropped on the depth chart
+https://www.espn.com/fantasy/football/story/_/id/43809872/fantasy-football-2025-offensive-depth-charts
+
+
+
+```{r}
+qb_statlines <- all_statlines %>%
+  filter(
+    pos == "QB"
+  )
+
+rb_statlines <- all_statlines %>%
+  filter(
+    pos == "RB"
+  )
+
+wr_statlines <- all_statlines %>%
+  filter(
+    pos == "WR"
+  )
+
+te_statlines <- all_statlines %>%
+  filter(
+    pos == "TE"
+  )
+```
+
+# Average Draft Position Calculation
+
+```{r}
+#==================================================
+# 15. MONTE CARLO VOR DRAFT SIMULATION
+#==================================================
+
+library(dplyr)
+library(tidyr)
+library(purrr)
+library(tibble)
+library(stringr)
+
+#==================================================
+# SETTINGS
+#==================================================
+
+TEAMS_IN_LEAGUE <- 12
+ROUNDS <- 13
+N_SIMULATIONS <- 1000
+
+STARTERS <- c(
+  QB = 1,
+  RB = 2,
+  WR = 2,
+  TE = 1
+)
+
+FLEX_SLOTS <- 1
+BENCH_SLOTS <- 6
+
+ROSTER_SIZE <-
+  sum(STARTERS) +
+  FLEX_SLOTS +
+  BENCH_SLOTS
+
+TOTAL_PICKS <-
+  TEAMS_IN_LEAGUE * ROUNDS
+
+
+#==================================================
+# 15a. BUILD POSITIONAL DRAFT BOARD
+#==================================================
+
+draft_board <- all_statlines %>%
+  filter(
+    pos %in% c("QB", "RB", "WR", "TE"),
+    is.finite(projFantasyPtsPpr),
+    projFantasyPtsPpr > 0
+  ) %>%
+  group_by(pos) %>%
+  arrange(
+    desc(projFantasyPtsPpr),
+    .by_group = TRUE
+  ) %>%
+  mutate(
+    positionalRank = row_number()
+  ) %>%
+  ungroup()
+
+
+#==================================================
+# 15b. REPLACEMENT LEVEL
+#==================================================
+
+baseline_rank <- c(
+  QB = 13,
+  RB = 36,
+  WR = 42,
+  TE = 15
+)
+
+replacement_values <- draft_board %>%
+  inner_join(
+    tibble(
+      pos = names(baseline_rank),
+      replacementRank = as.numeric(baseline_rank)
+    ),
+    by = "pos"
+  ) %>%
+  filter(
+    positionalRank == replacementRank
+  ) %>%
+  select(
+    pos,
+    replacementRank,
+    replacementPoints = projFantasyPtsPpr
+  )
+
+
+#==================================================
+# 15c. CALCULATE VOR
+#==================================================
+
+draft_board <- draft_board %>%
+  left_join(
+    replacement_values,
+    by = "pos"
+  ) %>%
+  mutate(
+    VOR =
+      projFantasyPtsPpr -
+      replacementPoints
+  )
+
+
+#==================================================
+# 15d. KEEP POSITIVE-VOR PLAYERS
+#==================================================
+
+positive_players <- draft_board %>%
+  filter(VOR > 0)
+
+if (nrow(positive_players) < TOTAL_PICKS) {
+
+  warning(
+    "Fewer than ",
+    TOTAL_PICKS,
+    " positive-VOR players. ",
+    "Using the full player pool."
+  )
+
+  draft_board_sim <- draft_board
+
+} else {
+
+  draft_board_sim <- positive_players
+}
+
+
+#==================================================
+# 15e. VOR BOARD RANK
+#==================================================
+
+draft_board_sim <- draft_board_sim %>%
+  arrange(desc(VOR)) %>%
+  mutate(
+    VOR_rank = row_number()
+  )
+
+
+#==================================================
+# 15f. PLAYER SELECTION FUNCTION
+#==================================================
+#
+# The draft board is fundamentally ordered by VOR.
+#
+# However, we introduce human-like variance.
+#
+# Higher VOR = higher probability.
+#
+# The parameter HUMAN_VARIANCE controls how much
+# randomness exists.
+#
+# Lower value = more deterministic
+# Higher value = more unpredictable
+#
+# Recommended:
+#
+#  4  = very chalky
+#  6  = fairly chalky
+#  8  = realistic
+# 10  = fairly volatile
+# 12  = very volatile
+#
+# We use 8 as the default.
+
+HUMAN_VARIANCE <- 8
+
+
+choose_player <- function(
+    available,
+    roster,
+    current_pick
+) {
+
+  #----------------------------------------------
+  # Nothing available
+  #----------------------------------------------
+
+  if (nrow(available) == 0) {
+    return(NULL)
+  }
+
+  #----------------------------------------------
+  # Normalize VOR
+  #----------------------------------------------
+  #
+  # Only compare players currently available.
+  #
+  # This is important because once elite players
+  # are removed, the remaining VOR distribution
+  # changes.
+
+  available <- available %>%
+    mutate(
+      vor_max =
+        max(VOR, na.rm = TRUE),
+
+      vor_gap =
+        vor_max - VOR
+    )
+
+  #----------------------------------------------
+  # Human variance
+  #----------------------------------------------
+  #
+  # Convert VOR differences into probabilities.
+  #
+  # A player with VOR close to the best player
+  # remains highly selectable.
+  #
+  # Players far below the best player become
+  # increasingly unlikely.
+
+  available <- available %>%
+    mutate(
+      selection_weight =
+        exp(
+          -vor_gap / HUMAN_VARIANCE
+        )
+    )
+
+  #----------------------------------------------
+  # Normalize to probabilities
+  #----------------------------------------------
+
+  available <- available %>%
+    mutate(
+      selection_probability =
+        selection_weight /
+        sum(selection_weight)
+    )
+
+  #----------------------------------------------
+  # Select one player
+  #----------------------------------------------
+
+  selected_index <-
+    sample(
+      seq_len(nrow(available)),
+      size = 1,
+      prob = available$selection_probability
+    )
+
+  available[selected_index, ]
+}
+
+
+#==================================================
+# 15g. CREATE EMPTY ROSTER
+#==================================================
+
+create_roster <- function() {
+
+  tibble(
+    name = character(),
+    pos = character(),
+    projFantasyPtsPpr = numeric(),
+    VOR = numeric()
+  )
+}
+
+
+#==================================================
+# 15h. SIMULATE ONE DRAFT
+#==================================================
+
+simulate_draft <- function(
+    draft_board,
+    simulation_id) {
+
+  #----------------------------------------------
+  # Create teams
+  #----------------------------------------------
+
+  rosters <- map(
+    1:TEAMS_IN_LEAGUE,
+    ~ create_roster()
+  )
+
+  names(rosters) <-
+    paste0(
+      "Team_",
+      1:TEAMS_IN_LEAGUE
+    )
+
+  available <-
+    draft_board
+
+  draft_results <-
+    vector(
+      "list",
+      TOTAL_PICKS
+    )
+
+  result_index <- 1
+
+
+  #================================================
+  # SNAKE DRAFT
+  #================================================
+
+  for (round in 1:ROUNDS) {
+
+    if (round %% 2 == 1) {
+
+      draft_order <-
+        1:TEAMS_IN_LEAGUE
+
+    } else {
+
+      draft_order <-
+        TEAMS_IN_LEAGUE:1
+    }
+
+
+    #----------------------------------------------
+    # Each team picks
+    #----------------------------------------------
+
+    for (team_id in draft_order) {
+
+      current_pick <-
+        result_index
+
+      if (nrow(available) == 0) {
+        break
+      }
+
+
+      #--------------------------------------------
+      # Select player
+      #--------------------------------------------
+
+      selected <-
+        choose_player(
+          available =
+            available,
+
+          roster =
+            rosters[[team_id]],
+
+          current_pick =
+            current_pick
+        )
+
+
+      #--------------------------------------------
+      # Store pick
+      #--------------------------------------------
+
+      draft_results[[result_index]] <-
+        tibble(
+
+          simulation =
+            simulation_id,
+
+          round =
+            round,
+
+          pick =
+            current_pick,
+
+          team =
+            team_id,
+
+          name =
+            selected$name,
+
+          pos =
+            selected$pos,
+
+          VOR =
+            selected$VOR,
+
+          VOR_rank =
+            selected$VOR_rank,
+
+          projFantasyPtsPpr =
+            selected$projFantasyPtsPpr
+        )
+
+
+      #--------------------------------------------
+      # Add to roster
+      #--------------------------------------------
+
+      rosters[[team_id]] <-
+        bind_rows(
+          rosters[[team_id]],
+          selected %>%
+            select(
+              name,
+              pos,
+              projFantasyPtsPpr,
+              VOR
+            )
+        )
+
+
+      #--------------------------------------------
+      # Remove player
+      #--------------------------------------------
+
+      available <-
+        available %>%
+        filter(
+          name != selected$name
+        )
+
+      result_index <-
+        result_index + 1
+    }
+  }
+
+
+  bind_rows(
+    draft_results
+  )
+}
+
+
+#==================================================
+# 15i. TEST ONE DRAFT
+#==================================================
+
+set.seed(2026)
+
+test_draft <-
+  simulate_draft(
+    draft_board =
+      draft_board_sim,
+
+    simulation_id =
+      1
+  )
+
+
+test_draft %>%
+  arrange(pick) %>%
+  print(n = TOTAL_PICKS)
+
+
+#==================================================
+# 15j. RUN MONTE CARLO
+#==================================================
+
+set.seed(2026)
+
+draft_simulations <-
+  map_dfr(
+    1:N_SIMULATIONS,
+    function(sim_id) {
+
+      if (sim_id %% 100 == 0) {
+
+        cat(
+          "Completed",
+          sim_id,
+          "of",
+          N_SIMULATIONS,
+          "simulations\n"
+        )
+      }
+
+      simulate_draft(
+        draft_board =
+          draft_board_sim,
+
+        simulation_id =
+          sim_id
+      )
+    }
+  )
+
+
+#==================================================
+# 15k. CALCULATE SIMULATED ADP
+#==================================================
+
+simulated_adp <-
+  draft_simulations %>%
+  group_by(name) %>%
+  summarise(
+
+    ADP =
+      mean(pick),
+
+    medianPick =
+      median(pick),
+
+    minPick =
+      min(pick),
+
+    maxPick =
+      max(pick),
+
+    draftCount =
+      n(),
+
+    draftRate =
+      n() / N_SIMULATIONS,
+
+    avgVOR =
+      mean(VOR),
+
+    VOR_rank =
+      first(VOR_rank),
+
+    pos =
+      first(pos),
+
+    team =
+      first(team),
+
+    projFantasyPtsPpr =
+      first(projFantasyPtsPpr),
+
+    .groups = "drop"
+  ) %>%
+  arrange(ADP) %>%
+  mutate(
+    ADP_Rank = row_number()
+  )
+
+
+#==================================================
+# 15l. FINAL ADP BOARD
+#==================================================
+
+adp_rankings <-
+  draft_board_sim %>%
+  select(
+    name,
+    team,
+    pos,
+    positionalRank,
+    projFantasyPtsPpr,
+    projPpg,
+    VOR,
+    VOR_rank
+  ) %>%
+  left_join(
+    simulated_adp %>%
+      select(
+        name,
+        ADP,
+        ADP_Rank,
+        medianPick,
+        minPick,
+        maxPick,
+        draftRate
+      ),
+    by = "name"
+  ) %>%
+  arrange(ADP)
+
+
+#==================================================
+# 15m. ADP BOARD
+#==================================================
+
+adp_rankings %>%
+  select(
+    ADP_Rank,
+    name,
+    team,
+    pos,
+    ADP,
+    medianPick,
+    VOR,
+    VOR_rank,
+    projFantasyPtsPpr,
+    draftRate
+  ) %>%
+  head(100) %>%
+  print(n = 100)
+
+
+#==================================================
+# 15n. VOR BOARD
+#==================================================
+
+adp_rankings %>%
+  arrange(desc(VOR)) %>%
+  select(
+    VOR_rank,
+    name,
+    team,
+    pos,
+    VOR,
+    ADP,
+    projFantasyPtsPpr,
+    draftRate
+  ) %>%
+  head(100) %>%
+  print(n = 100)
+
+
+#==================================================
+# 15o. VOR VS SIMULATED ADP
+#==================================================
+
+vor_vs_adp <-
+  adp_rankings %>%
+  mutate(
+    VOR_ADP_Gap =
+      ADP_Rank - VOR_rank
+  ) %>%
+  arrange(desc(-ADP))
+
+```
+
+```{r}
+#--------------------------------------------------
+# 15o. EXPORT
+#--------------------------------------------------
+
+write_json(
+  adp_rankings,
+  "adp_rankings_2026.json",
+  auto_unbox = TRUE,
+  pretty = TRUE
+)
+
+```
+
+```{r}
+write_json(all_statlines, "projections_2026.json", auto_unbox = TRUE, pretty = TRUE)
+```
