@@ -1,0 +1,929 @@
+```{r}
+#==================================================
+# NFL AGING CURVES
+# Within-Player Peak-Relative Method
+#==================================================
+
+library(dplyr)
+library(tibble)
+library(ggplot2)
+library(mgcv)
+
+
+#--------------------------------------------------
+# 1. BASE DATA
+#--------------------------------------------------
+#
+# Keep only meaningful player-seasons.
+#
+# Require multiple seasons later so that the aging
+# curve is based on players whose careers can actually
+# be followed across ages.
+#--------------------------------------------------
+
+aging_data <- season_stats %>%
+  filter(
+    season <= 2025,
+
+    position %in% c(
+      "RB",
+      "WR",
+      "TE",
+      "QB"
+    ),
+
+    !is.na(age),
+
+    games >= 10,
+
+    careerYear > 1,
+
+    case_when(
+
+      position == "RB" ~
+        carriesPG >= 6 |
+        targetsPG >= 2,
+
+      position == "WR" ~
+        targetsPG >= 4,
+
+      position == "TE" ~
+        targetsPG >= 3,
+
+      position == "QB" ~
+        passAttPG >= 15,
+
+      TRUE ~ FALSE
+
+    )
+  ) %>%
+  mutate(
+
+    ageRounded =
+      round(age)
+
+  )
+
+
+#--------------------------------------------------
+# 2. KEEP PLAYERS WITH MULTIPLE QUALIFYING SEASONS
+#--------------------------------------------------
+#
+# This is important.
+#
+# We want to study how players change with age,
+# not simply compare different players at different
+# ages.
+#
+# Minimum = 4 qualifying seasons.
+#--------------------------------------------------
+
+player_counts <- aging_data %>%
+
+  count(
+    player_id,
+    name = "qualifyingSeasons"
+  ) %>%
+
+  filter(
+    qualifyingSeasons >= 4
+  )
+
+
+aging_data <- aging_data %>%
+
+  semi_join(
+    player_counts,
+    by = "player_id"
+  )
+
+
+#--------------------------------------------------
+# 3. STANDARDIZE PRODUCTION COMPONENTS
+#--------------------------------------------------
+#
+# Standardize within POSITION + SEASON.
+#
+# This controls for changes in NFL environment.
+#--------------------------------------------------
+
+z_score <- function(x) {
+
+  s <- sd(
+    x,
+    na.rm = TRUE
+  )
+
+  m <- mean(
+    x,
+    na.rm = TRUE
+  )
+
+  if (
+    is.na(s) ||
+    s == 0
+  ) {
+
+    return(
+      rep(
+        0,
+        length(x)
+      )
+    )
+
+  }
+
+  (x - m) / s
+}
+
+
+aging_data <- aging_data %>%
+
+  group_by(
+    position,
+    season
+  ) %>%
+
+  mutate(
+
+    rushYdsPG_z =
+      z_score(rushYdsPG),
+
+    recYdsPG_z =
+      z_score(recYdsPG),
+
+    carriesPG_z =
+      z_score(carriesPG),
+
+    targetsPG_z =
+      z_score(targetsPG),
+
+    recPG_z =
+      z_score(recPG),
+
+    passYdsPG_z =
+      z_score(passYdsPG),
+
+    rushYdsQbPG_z =
+      z_score(rushYdsQbPG),
+
+    passAttPG_z =
+      z_score(passAttPG),
+
+    epaPerTouch_z =
+      z_score(epaPerTouch),
+
+    qbEpaPerDropback_z =
+      z_score(qbEpaPerDropback),
+
+    cmpPct_z =
+      z_score(cmpPct)
+
+  ) %>%
+
+  ungroup()
+
+
+#--------------------------------------------------
+# 4. POSITION-SPECIFIC PRODUCTION SCORE
+#--------------------------------------------------
+
+aging_data <- aging_data %>%
+
+  mutate(
+
+    production = case_when(
+
+      position == "RB" ~
+
+        0.45 * rushYdsPG_z +
+        0.20 * recYdsPG_z +
+        0.20 * carriesPG_z +
+        0.15 * epaPerTouch_z,
+
+
+      position == "WR" ~
+
+        0.45 * recYdsPG_z +
+        0.25 * targetsPG_z +
+        0.15 * recPG_z +
+        0.15 * epaPerTouch_z,
+
+
+      position == "TE" ~
+
+        0.45 * recYdsPG_z +
+        0.25 * targetsPG_z +
+        0.15 * recPG_z +
+        0.15 * epaPerTouch_z,
+
+
+      position == "QB" ~
+
+        0.35 * passYdsPG_z +
+        0.15 * rushYdsQbPG_z +
+        0.15 * passAttPG_z +
+        0.20 * qbEpaPerDropback_z +
+        0.15 * cmpPct_z,
+
+
+      TRUE ~ NA_real_
+
+    )
+
+  )
+
+
+#--------------------------------------------------
+# 5. FIND EACH PLAYER'S CAREER PEAK
+#--------------------------------------------------
+#
+# Every player's seasons are compared against
+# THEIR OWN best season.
+#
+# This is the key change.
+#
+# Example:
+#
+# Player A:
+#  Age 23 = .80
+#  Age 24 = .95
+#  Age 25 = 1.00
+#  Age 26 = .91
+#
+# Player B:
+#  Age 24 = .75
+#  Age 25 = .88
+#  Age 26 = 1.00
+#  Age 27 = .94
+#
+# Both contribute to the aging curve based on
+# their own career trajectory.
+#--------------------------------------------------
+
+player_peaks <- aging_data %>%
+
+  filter(
+    !is.na(production)
+  ) %>%
+
+  group_by(
+    player_id
+  ) %>%
+
+  summarise(
+
+    careerPeak =
+      max(
+        production,
+        na.rm = TRUE
+      ),
+
+    .groups = "drop"
+
+  )
+
+
+#--------------------------------------------------
+# 6. CONVERT EACH SEASON TO % OF PLAYER'S PEAK
+#--------------------------------------------------
+
+aging_data <- aging_data %>%
+
+  left_join(
+    player_peaks,
+    by = "player_id"
+  ) %>%
+
+  mutate(
+
+    peakRelativeProduction =
+
+      production /
+      careerPeak
+
+  )
+
+
+#--------------------------------------------------
+# 7. REMOVE PROBLEMATIC OBSERVATIONS
+#--------------------------------------------------
+
+aging_data <- aging_data %>%
+
+  filter(
+
+    is.finite(
+      peakRelativeProduction
+    ),
+
+    !is.na(
+      ageRounded
+    )
+
+  )
+
+
+#--------------------------------------------------
+# 8. CALCULATE AGE-LEVEL RETENTION
+#--------------------------------------------------
+#
+# Median is preferred to mean because a few unusual
+# careers should not determine the curve.
+#
+# n = number of UNIQUE PLAYERS at that age.
+#
+# This is important:
+# We count players, NOT player-seasons.
+#--------------------------------------------------
+
+age_summary <- aging_data %>%
+
+  group_by(
+    position,
+    ageRounded
+  ) %>%
+
+  summarise(
+
+    retention =
+      median(
+        peakRelativeProduction,
+        na.rm = TRUE
+      ),
+
+    meanRetention =
+      mean(
+        peakRelativeProduction,
+        na.rm = TRUE
+      ),
+
+    nPlayers =
+      n_distinct(
+        player_id
+      ),
+
+    nSeasons =
+      n(),
+
+    .groups = "drop"
+
+  )
+
+
+#--------------------------------------------------
+# 9. POSITION-LEVEL BASELINE
+#--------------------------------------------------
+#
+# Used to shrink thin age groups toward the overall
+# positional aging level.
+#--------------------------------------------------
+
+position_baseline <- aging_data %>%
+
+  group_by(
+    position
+  ) %>%
+
+  summarise(
+
+    baselineRetention =
+      median(
+        peakRelativeProduction,
+        na.rm = TRUE
+      ),
+
+    .groups = "drop"
+
+  )
+
+
+#--------------------------------------------------
+# 10. SAMPLE-SIZE SHRINKAGE
+#--------------------------------------------------
+#
+# This is where the number of players at each age
+# affects the value.
+#
+# Reliability:
+#
+# 10 players  = 16.7%
+# 20 players  = 28.6%
+# 40 players  = 44.4%
+# 60 players  = 54.5%
+# 100 players = 66.7%
+# 200 players = 80.0%
+#
+# Thin ages get pulled toward the position baseline.
+#--------------------------------------------------
+
+age_summary <- age_summary %>%
+
+  left_join(
+    position_baseline,
+    by = "position"
+  ) %>%
+
+  mutate(
+
+    reliability =
+
+      nPlayers /
+      (
+        nPlayers + 50
+      ),
+
+    adjustedRetention =
+
+      reliability *
+        retention +
+
+      (1 - reliability) *
+        baselineRetention
+
+  )
+
+
+#--------------------------------------------------
+# 11. ONLY USE AGES WITH ENOUGH PLAYERS
+#--------------------------------------------------
+#
+# We don't completely delete small samples from
+# the underlying data, but we don't let extremely
+# tiny groups define the curve.
+#--------------------------------------------------
+
+age_summary <- age_summary %>%
+
+  filter(
+    nPlayers >= 8
+  )
+
+
+#--------------------------------------------------
+# 12. FIT SMOOTH POSITION-SPECIFIC CURVES
+#--------------------------------------------------
+#
+# GAM allows a nonlinear aging pattern.
+#
+# Sample size affects the influence of each age.
+# sqrt(nPlayers) gives diminishing returns.
+#--------------------------------------------------
+
+fit_position_curve <- function(pos) {
+
+  pos_data <- age_summary %>%
+
+    filter(
+      position == pos
+    )
+
+  if (
+    nrow(pos_data) < 5 ||
+    n_distinct(
+      pos_data$ageRounded
+    ) < 5
+  ) {
+
+    warning(
+      paste(
+        "Not enough ages for",
+        pos
+      )
+    )
+
+    return(NULL)
+
+  }
+
+
+  #----------------------------------------------
+  # Sample-size weight
+  #----------------------------------------------
+
+  pos_data <- pos_data %>%
+
+    mutate(
+
+      curveWeight =
+        sqrt(
+          nPlayers
+        )
+
+    )
+
+
+  #----------------------------------------------
+  # GAM
+  #----------------------------------------------
+
+  fit <- mgcv::gam(
+
+    adjustedRetention ~
+
+      s(
+        ageRounded,
+        bs = "cs",
+        k =
+          min(
+            7,
+            n_distinct(
+              pos_data$ageRounded
+            )
+          )
+      ),
+
+    data =
+      pos_data,
+
+    weights =
+      curveWeight,
+
+    method =
+      "REML"
+
+  )
+
+
+  #----------------------------------------------
+  # Predict across supported ages
+  #----------------------------------------------
+
+  ages <- seq(
+
+    min(
+      pos_data$ageRounded
+    ),
+
+    max(
+      pos_data$ageRounded
+    ),
+
+    by = 1
+
+  )
+
+
+  predictions <- predict(
+
+    fit,
+
+    newdata =
+      data.frame(
+        ageRounded = ages
+      ),
+
+    se.fit = TRUE
+
+  )
+
+
+  data.frame(
+
+    position =
+      pos,
+
+    ageRounded =
+      ages,
+
+    retention =
+      as.numeric(
+        predictions$fit
+      ),
+
+    standardError =
+      as.numeric(
+        predictions$se.fit
+      )
+
+  )
+
+}
+
+
+#--------------------------------------------------
+# 13. FIT ALL POSITIONS
+#--------------------------------------------------
+
+age_levels <- bind_rows(
+
+  lapply(
+
+    unique(
+      age_summary$position
+    ),
+
+    fit_position_curve
+
+  )
+
+)
+
+
+#--------------------------------------------------
+# 14. IDENTIFY PEAK AGE
+#--------------------------------------------------
+#
+# The peak comes from the SMOOTHED curve.
+#
+# We don't hard-code prime ages.
+#--------------------------------------------------
+
+peak_ages <- age_levels %>%
+
+  group_by(
+    position
+  ) %>%
+
+  slice_max(
+
+    order_by =
+      retention,
+
+    n = 1,
+
+    with_ties =
+      FALSE
+
+  ) %>%
+
+  ungroup() %>%
+
+  select(
+
+    position,
+
+    peakAge =
+      ageRounded,
+
+    peakRetention =
+      retention
+
+  )
+
+
+#--------------------------------------------------
+# 15. CONVERT TO AGING MULTIPLIER
+#--------------------------------------------------
+#
+# Peak = 1.00
+#
+# Historical retention is shrunk 50% toward 1.00.
+#
+# Example:
+#
+# Historical retention = .80
+#
+# Multiplier =
+#
+# 1 + .50(.80 - 1)
+#
+# = .90
+#--------------------------------------------------
+
+age_curve <- age_levels %>%
+
+  left_join(
+
+    peak_ages,
+
+    by =
+      "position"
+
+  ) %>%
+
+  mutate(
+
+    relativeToPeak =
+
+      retention /
+      peakRetention,
+
+    agingMultiplier =
+
+      1 +
+      0.50 *
+      (
+        relativeToPeak - 1
+      ),
+
+    agingMultiplier =
+
+      pmax(
+        0.85,
+        pmin(
+          1.00,
+          agingMultiplier
+        )
+      )
+
+  )
+
+
+#--------------------------------------------------
+# 16. ADD SAMPLE SIZE INFORMATION
+#--------------------------------------------------
+
+age_curve <- age_curve %>%
+
+  left_join(
+
+    age_summary %>%
+
+      select(
+
+        position,
+
+        ageRounded,
+
+        nPlayers,
+
+        nSeasons,
+
+        retentionRaw =
+          retention,
+
+        reliability
+
+      ),
+
+    by = c(
+      "position",
+      "ageRounded"
+    )
+
+  )
+
+
+#--------------------------------------------------
+# 17. FINAL TABLE
+#--------------------------------------------------
+
+age_curve <- age_curve %>%
+
+  select(
+
+    position,
+
+    ageRounded,
+
+    peakAge,
+
+    nPlayers,
+
+    nSeasons,
+
+    reliability,
+
+    retentionRaw,
+
+    retention,
+
+    relativeToPeak,
+
+    agingMultiplier
+
+  )
+
+
+#--------------------------------------------------
+# 18. SUMMARY
+#--------------------------------------------------
+
+age_curve %>%
+
+  group_by(
+    position
+  ) %>%
+
+  summarise(
+
+    peakAge =
+      first(
+        peakAge
+      ),
+
+    peakRetention =
+      round(
+        max(
+          retention,
+          na.rm = TRUE
+        ),
+        3
+      ),
+
+    minMultiplier =
+      round(
+        min(
+          agingMultiplier,
+          na.rm = TRUE
+        ),
+        3
+      ),
+
+    maxMultiplier =
+      round(
+        max(
+          agingMultiplier,
+          na.rm = TRUE
+        ),
+        3
+      ),
+
+    .groups = "drop"
+
+  )
+
+
+#--------------------------------------------------
+# 19. VISUALIZE AGING CURVE
+#--------------------------------------------------
+
+ggplot(
+
+  age_curve,
+
+  aes(
+    x = ageRounded,
+    y = agingMultiplier
+  )
+
+) +
+
+  geom_hline(
+
+    yintercept =
+      1,
+
+    linetype =
+      "dashed"
+
+  ) +
+
+  geom_line(
+
+    linewidth =
+      1.2
+
+  ) +
+
+  geom_point(
+
+    aes(
+      size =
+        nPlayers
+    )
+
+  ) +
+
+  facet_wrap(
+
+    ~ position,
+
+    scales =
+      "free_y"
+
+  ) +
+
+  labs(
+
+    title =
+      "NFL Aging Curves",
+
+    subtitle =
+      "Within-player peak-relative production with sample-size weighting",
+
+    x =
+      "Age",
+
+    y =
+      "Aging Multiplier",
+
+    size =
+      "Players at Age"
+
+  ) +
+
+  theme_minimal()
+```
+
+```{r}
+#--------------------------------------------------
+# AGE CURVE WITH SAMPLE SIZE
+#--------------------------------------------------
+
+ggplot(
+  age_curve,
+  aes(
+    x = ageRounded,
+    y = agingMultiplier
+  )
+) + 
+  geom_line() + 
+  facet_wrap(
+    ~ position,
+    scales = "free_y",
+    ncol = 2
+  )  
+
+```
