@@ -1,0 +1,8391 @@
+---
+title: "weekly_projection_model"
+output: html_document
+date: "2026-09-18"
+---
+
+```{r}
+# ============================================================
+# LIBRARIES
+# ============================================================
+
+library(dplyr)
+library(tidyr)
+library(purrr)
+library(jsonlite)
+library(tibble)
+# ============================================================
+# SETTINGS
+# ============================================================
+
+CURRENT_SEASON <- 2026
+
+DECAY <- 0.85
+
+# Regression strength
+REGRESSION_GAMES <- 4
+
+# Minimum historical sample
+MIN_HISTORY_GAMES <- 3
+
+# SOS regression
+SOS_REGRESSION_GAMES <- 4
+
+# Maximum matchup adjustment
+SOS_MIN <- 0.90
+SOS_MAX <- 1.10
+
+# Fantasy scoring
+PPR_RECEPTION_POINTS <- 1
+RUSH_REC_YARD_POINTS <- 0.1
+PASS_YARD_POINTS <- 0.04
+PASS_TD_POINTS <- 4
+INT_POINTS <- -2
+RUSH_REC_TD_POINTS <- 6
+FUMBLE_POINTS <- -2
+
+# ============================================================
+# MODEL SETTINGS
+# ============================================================
+
+# Default efficiencies when insufficient history exists
+DEFAULT_CATCH_RATE <- 0.65
+DEFAULT_YPR <- 10.0
+DEFAULT_YPC <- 4.2
+
+# QB defaults
+DEFAULT_COMPLETION_RATE <- 0.65
+DEFAULT_PASS_YPC <- 7.0
+DEFAULT_QB_RUSH_YPC <- 5.0
+
+# Touchdown regression
+TD_PLAYER_WEIGHT <- 0.35
+TD_POSITION_WEIGHT <- 0.65
+
+# Minimum historical games before trusting current efficiency
+EFFICIENCY_REGRESSION_GAMES <- 12
+
+# Upcoming week
+UPCOMING_WEEK <- max(
+  weekly$week[
+    weekly$season == CURRENT_SEASON
+  ],
+  na.rm = TRUE
+) + 1
+```
+
+I am intentionally keeping position rather than converting it to position, because your projection functions consistently use position.
+
+============================================================
+CALCULATE FANTASY POINTS
+============================================================
+```{r}
+# ============================================================
+# FANTASY POINT CALCULATOR
+# ============================================================
+
+calculate_fantasy_points <- function(
+    pass_yds = 0,
+    pass_td = 0,
+    passing_interceptions = 0,
+    rush_yds = 0,
+    rush_td = 0,
+    receptions = 0,
+    rec_yds = 0,
+    rec_td = 0,
+    fumbles = 0
+) {
+
+  pass_yds * PASS_YARD_POINTS +
+    pass_td * PASS_TD_POINTS +
+    passing_interceptions * INT_POINTS +
+    rush_yds * RUSH_REC_YARD_POINTS +
+    rush_td * RUSH_REC_TD_POINTS +
+    receptions * PPR_RECEPTION_POINTS +
+    rec_yds * RUSH_REC_YARD_POINTS +
+    rec_td * RUSH_REC_TD_POINTS +
+    fumbles * FUMBLE_POINTS
+}
+```
+If fantasyPointsPpr from the source data is reliable, we will use it for historical baselines. We will use the calculator for projected statistics.
+
+============================================================
+EXPONENTIAL WEIGHTED BASELINE
+============================================================
+```{r}
+# ============================================================
+# EXPONENTIAL WEIGHTED BASELINE
+# ============================================================
+
+weighted_mean_decay <- function(
+    values,
+    weeks,
+    current_week,
+    decay = DECAY
+) {
+
+  valid <- !is.na(values) & !is.na(weeks)
+
+  values <- values[valid]
+  weeks <- weeks[valid]
+
+  if (length(values) == 0) {
+    return(NA_real_)
+  }
+
+  weeks_ago <- current_week - weeks
+
+  weights <- decay ^ weeks_ago
+
+  weighted_sum <-
+    sum(
+      values * weights,
+      na.rm = TRUE
+    )
+
+  weight_sum <-
+    sum(
+      weights,
+      na.rm = TRUE
+    )
+
+  if (weight_sum <= 0) {
+    return(NA_real_)
+  }
+
+  weighted_sum / weight_sum
+}
+```
+============================================================
+CAREER BASELINE
+============================================================
+
+The previous version filtered:
+
+fantasyPointsPpr >= 0
+
+That removes bad games from the player's career history, which artificially raises the baseline.
+
+Instead, keep all valid games.
+```{r}
+# ============================================================
+# CAREER BASELINE
+# ============================================================
+
+career_baselines <- weekly %>%
+  filter(
+    season < CURRENT_SEASON,
+    !is.na(fantasy_points_ppr)
+  ) %>%
+  group_by(
+    player_id,
+    position
+  ) %>%
+  summarise(
+
+    career_mean_ppg =
+      mean(
+        fantasy_points_ppr,
+        na.rm = TRUE
+      ),
+
+    career_games =
+      n_distinct(
+        paste(
+          season,
+          week
+        )
+      ),
+
+    .groups = "drop"
+  )
+```
+
+============================================================
+REGRESSION TO MEAN
+============================================================
+
+```{r}
+# ============================================================
+# REGRESSION TO MEAN
+# ============================================================
+
+regress_baseline <- function(
+    current_baseline,
+    career_mean,
+    games_played,
+    regression_games = REGRESSION_GAMES
+) {
+
+  if (is.na(current_baseline)) {
+    return(career_mean)
+  }
+
+  if (is.na(career_mean)) {
+    return(current_baseline)
+  }
+
+  reliability <-
+    games_played /
+    (
+      games_played +
+        regression_games
+    )
+
+  reliability * current_baseline +
+    (1 - reliability) * career_mean
+}
+```
+============================================================
+PLAYER BASELINES
+============================================================
+
+This fixes the map2_dbl() error from your previous version.
+```{r}
+# ============================================================
+# PLAYER BASELINES
+# ============================================================
+
+player_baselines <- weekly %>%
+  filter(
+    season == CURRENT_SEASON,
+    week < UPCOMING_WEEK
+  ) %>%
+  group_by(
+    player_id,
+    player_display_name,
+    position,
+    team
+  ) %>%
+  summarise(
+
+    games_played =
+      n_distinct(week),
+
+    current_baseline =
+      weighted_mean_decay(
+        fantasy_points_ppr,
+        week,
+        UPCOMING_WEEK
+      ),
+
+    .groups = "drop"
+  ) %>%
+  left_join(
+    career_baselines,
+    by = c(
+      "player_id",
+      "position"
+    )
+  ) %>%
+  mutate(
+
+    career_mean_ppg =
+      coalesce(
+        career_mean_ppg,
+        current_baseline
+      ),
+
+    career_games =
+      coalesce(
+        career_games,
+        0
+      ),
+
+    reliability =
+      games_played /
+      (
+        games_played +
+          REGRESSION_GAMES
+      ),
+
+    regressed_baseline =
+      reliability *
+        current_baseline +
+      (1 - reliability) *
+        career_mean_ppg
+  )
+```
+============================================================
+PLAYER ROLE
+============================================================
+
+Rather than calculate roles from all 2026 games, we only use games through the latest completed week.
+```{r}
+# ============================================================
+# CURRENT PLAYER ROLE
+# ============================================================
+
+player_roles <- weekly %>%
+  filter(
+    season == CURRENT_SEASON,
+    week < UPCOMING_WEEK
+  ) %>%
+  group_by(
+    player_id,
+    player_display_name,
+    position,
+    team
+  ) %>%
+  summarise(
+
+    games =
+      n_distinct(week),
+
+    targets =
+      sum(
+        targets,
+        na.rm = TRUE
+      ),
+
+    carries =
+      sum(
+        carries,
+        na.rm = TRUE
+      ),
+
+    attempts =
+      sum(
+        attempts,
+        na.rm = TRUE
+      ),
+
+    completions =
+      sum(
+        completions,
+        na.rm = TRUE
+      ),
+
+    passing_yards =
+      sum(
+        passing_yards,
+        na.rm = TRUE
+      ),
+
+    rushing_yards =
+      sum(
+        rushing_yards,
+        na.rm = TRUE
+      ),
+
+    receiving_yards =
+      sum(
+        receiving_yards,
+        na.rm = TRUE
+      ),
+
+    receptions =
+      sum(
+        receptions,
+        na.rm = TRUE
+      ),
+
+    .groups = "drop"
+  )
+```
+============================================================
+TEAM ENVIRONMENT
+============================================================
+```{r}
+# ============================================================
+# CURRENT TEAM ENVIRONMENT
+# ============================================================
+
+team_context_current <- weekly %>%
+  filter(
+    season == CURRENT_SEASON,
+    week < UPCOMING_WEEK
+  ) %>%
+  group_by(
+    team,
+    week
+  ) %>%
+  summarise(
+
+    attempts =
+      sum(
+        attempts,
+        na.rm = TRUE
+      ),
+
+    rushAttempts =
+      sum(
+        carries,
+        na.rm = TRUE
+      ),
+
+    plays =
+      attempts +
+      rushAttempts,
+
+    .groups = "drop"
+  ) %>%
+  group_by(team) %>%
+  summarise(
+
+    games =
+      n_distinct(week),
+
+    pass_attempts_pg =
+      mean(
+        attempts,
+        na.rm = TRUE
+      ),
+
+    rush_attempts_pg =
+      mean(
+        rushAttempts,
+        na.rm = TRUE
+      ),
+
+    plays_pg =
+      mean(
+        plays,
+        na.rm = TRUE
+      ),
+
+    pass_rate =
+      sum(
+        attempts,
+        na.rm = TRUE
+      ) /
+      max(
+        sum(
+          plays,
+          na.rm = TRUE
+        ),
+        1
+      ),
+
+    .groups = "drop"
+  )
+```
+============================================================
+HISTORICAL TEAM ENVIRONMENT
+============================================================
+```{r}
+# ============================================================
+# HISTORICAL TEAM ENVIRONMENT
+# ============================================================
+
+historical_team_context <- weekly %>%
+  filter(
+    season < CURRENT_SEASON
+  ) %>%
+  group_by(
+    team,
+    season
+  ) %>%
+  summarise(
+
+    pass_attempts_pg =
+      sum(
+        attempts,
+        na.rm = TRUE
+      ) /
+      max(
+        n_distinct(week),
+        1
+      ),
+
+    rush_attempts_pg =
+      sum(
+        carries,
+        na.rm = TRUE
+      ) /
+      max(
+        n_distinct(week),
+        1
+      ),
+
+    plays_pg =
+      (
+        sum(
+          attempts,
+          na.rm = TRUE
+        ) +
+        sum(
+          carries,
+          na.rm = TRUE
+        )
+      ) /
+      max(
+        n_distinct(week),
+        1
+      ),
+
+    .groups = "drop"
+  ) %>%
+  group_by(team) %>%
+  summarise(
+
+    historical_pass_attempts_pg =
+      mean(
+        pass_attempts_pg,
+        na.rm = TRUE
+      ),
+
+    historical_rush_attempts_pg =
+      mean(
+        rush_attempts_pg,
+        na.rm = TRUE
+      ),
+
+    historical_plays_pg =
+      mean(
+        plays_pg,
+        na.rm = TRUE
+      ),
+
+    .groups = "drop"
+  )
+```
+============================================================
+TEAM ENVIRONMENT BLENDING
+============================================================
+```{r}
+# ============================================================
+# TEAM ENVIRONMENT BLENDING
+# ============================================================
+
+blend_team_environment <- function(
+    current_value,
+    historical_value,
+    games_played
+) {
+
+  if (is.na(current_value)) {
+    return(historical_value)
+  }
+
+  if (is.na(historical_value)) {
+    return(current_value)
+  }
+
+  reliability <-
+    games_played /
+    (
+      games_played +
+        4
+    )
+
+  reliability * current_value +
+    (1 - reliability) * historical_value
+}
+```
+============================================================
+PROJECT TEAM ENVIRONMENT
+============================================================
+```{r}
+# ============================================================
+# TARGET SHARE
+# ============================================================
+
+player_roles <- player_roles %>%
+  left_join(
+    team_context_current %>%
+      select(
+        team,
+        pass_attempts_pg,
+        rush_attempts_pg
+      ),
+    by = "team"
+  ) %>%
+  mutate(
+
+    target_share =
+      if_else(
+        pass_attempts_pg > 0,
+        targets /
+          (
+            pass_attempts_pg *
+              games
+          ),
+        0
+      ),
+
+    rush_share =
+      if_else(
+        rush_attempts_pg > 0,
+        carries /
+          (
+            rush_attempts_pg *
+              games
+          ),
+        0
+      )
+  )
+```
+
+============================================================
+EFFICIENCY
+============================================================
+
+```{r}
+# ============================================================
+# HISTORICAL RECEIVING EFFICIENCY
+# ============================================================
+
+receiving_efficiency <- weekly %>%
+  filter(
+    season < CURRENT_SEASON
+  ) %>%
+  group_by(
+    player_id
+  ) %>%
+  summarise(
+
+    career_targets =
+      sum(
+        targets,
+        na.rm = TRUE
+      ),
+
+    career_receptions =
+      sum(
+        receptions,
+        na.rm = TRUE
+      ),
+
+    career_receiving_yards =
+      sum(
+        receiving_yards,
+        na.rm = TRUE
+      ),
+
+    career_catch_rate =
+      career_receptions /
+      max(
+        career_targets,
+        1
+      ),
+
+    career_ypr =
+      career_receiving_yards /
+      max(
+        career_receptions,
+        1
+      ),
+
+    .groups = "drop"
+  )
+
+# ============================================================
+# CURRENT RECEIVING EFFICIENCY
+# ============================================================
+
+current_receiving_efficiency <- weekly %>%
+  filter(
+    season == CURRENT_SEASON,
+    week < UPCOMING_WEEK
+  ) %>%
+  group_by(
+    player_id
+  ) %>%
+  summarise(
+
+    current_targets =
+      sum(
+        targets,
+        na.rm = TRUE
+      ),
+
+    current_receptions =
+      sum(
+        receptions,
+        na.rm = TRUE
+      ),
+
+    current_receiving_yards =
+      sum(
+        receiving_yards,
+        na.rm = TRUE
+      ),
+
+    current_catch_rate =
+      current_receptions /
+      max(
+        current_targets,
+        1
+      ),
+
+    current_ypr =
+      current_receiving_yards /
+      max(
+        current_receptions,
+        1
+      ),
+
+    .groups = "drop"
+  )
+```
+
+============================================================
+RUSHING EFFICIENCY
+============================================================
+
+```{r}
+# ============================================================
+# HISTORICAL RUSHING EFFICIENCY
+# ============================================================
+
+rushing_efficiency <- weekly %>%
+  filter(
+    season < CURRENT_SEASON
+  ) %>%
+  group_by(
+    player_id
+  ) %>%
+  summarise(
+
+    career_carries =
+      sum(
+        carries,
+        na.rm = TRUE
+      ),
+
+    career_rushing_yards =
+      sum(
+        rushing_yards,
+        na.rm = TRUE
+      ),
+
+    career_ypc =
+      career_rushing_yards /
+      max(
+        career_carries,
+        1
+      ),
+
+    .groups = "drop"
+  )
+
+# ============================================================
+# CURRENT RUSHING EFFICIENCY
+# ============================================================
+
+current_rushing_efficiency <- weekly %>%
+  filter(
+    season == CURRENT_SEASON,
+    week < UPCOMING_WEEK
+  ) %>%
+  group_by(
+    player_id
+  ) %>%
+  summarise(
+
+    current_carries =
+      sum(
+        carries,
+        na.rm = TRUE
+      ),
+
+    current_rushing_yards =
+      sum(
+        rushing_yards,
+        na.rm = TRUE
+      ),
+
+    current_ypc =
+      current_rushing_yards /
+      max(
+        current_carries,
+        1
+      ),
+
+    .groups = "drop"
+  )
+```
+============================================================
+QB EFFICIENCY
+============================================================
+
+Your original model didn't actually project QBs. We need to add them.
+```{r}
+# ============================================================
+# HISTORICAL QB EFFICIENCY
+# ============================================================
+
+qb_efficiency <- weekly %>%
+  filter(
+    season < CURRENT_SEASON,
+    position == "QB"
+  ) %>%
+  group_by(
+    player_id
+  ) %>%
+  summarise(
+
+    career_pass_attempts =
+      sum(
+        attempts,
+        na.rm = TRUE
+      ),
+
+    career_completions =
+      sum(
+        completions,
+        na.rm = TRUE
+      ),
+
+    career_pass_yards =
+      sum(
+        passing_yards,
+        na.rm = TRUE
+      ),
+
+    career_pass_td =
+      sum(
+        passing_tds,
+        na.rm = TRUE
+      ),
+
+    career_interceptions =
+      sum(
+        passing_interceptions,
+        na.rm = TRUE
+      ),
+
+    career_rush_attempts =
+      sum(
+        carries,
+        na.rm = TRUE
+      ),
+
+    career_rush_yards =
+      sum(
+        rushing_yards,
+        na.rm = TRUE
+      ),
+
+    completion_rate =
+      career_completions /
+      max(
+        career_pass_attempts,
+        1
+      ),
+
+    pass_yards_per_attempt =
+      career_pass_yards /
+      max(
+        career_pass_attempts,
+        1
+      ),
+
+    pass_td_rate =
+      career_pass_td /
+      max(
+        career_pass_attempts,
+        1
+      ),
+
+    interception_rate =
+      career_interceptions /
+      max(
+        career_pass_attempts,
+        1
+      ),
+
+    rush_ypc =
+      career_rush_yards /
+      max(
+        career_rush_attempts,
+        1
+      ),
+
+    .groups = "drop"
+  )
+
+# ============================================================
+# CURRENT QB EFFICIENCY
+# ============================================================
+
+current_qb_efficiency <- weekly %>%
+  filter(
+    season == CURRENT_SEASON,
+    week < UPCOMING_WEEK,
+    position == "QB"
+  ) %>%
+  group_by(
+    player_id
+  ) %>%
+  summarise(
+
+    current_pass_attempts =
+      sum(
+        attempts,
+        na.rm = TRUE
+      ),
+
+    current_completions =
+      sum(
+        completions,
+        na.rm = TRUE
+      ),
+
+    current_pass_yards =
+      sum(
+        passing_yards,
+        na.rm = TRUE
+      ),
+
+    current_pass_td =
+      sum(
+        passing_tds,
+        na.rm = TRUE
+      ),
+
+    current_interceptions =
+      sum(
+        passing_interceptions,
+        na.rm = TRUE
+      ),
+
+    current_rush_attempts =
+      sum(
+        carries,
+        na.rm = TRUE
+      ),
+
+    current_rush_yards =
+      sum(
+        rushing_yards,
+        na.rm = TRUE
+      ),
+
+    current_completion_rate =
+      current_completions /
+      max(
+        current_pass_attempts,
+        1
+      ),
+
+    current_pass_yards_per_attempt =
+      current_pass_yards /
+      max(
+        current_pass_attempts,
+        1
+      ),
+
+    current_pass_td_rate =
+      current_pass_td /
+      max(
+        current_pass_attempts,
+        1
+      ),
+
+    current_interception_rate =
+      current_interceptions /
+      max(
+        current_pass_attempts,
+        1
+      ),
+
+    current_rush_ypc =
+      current_rush_yards /
+      max(
+        current_rush_attempts,
+        1
+      ),
+
+    .groups = "drop"
+  )
+```
+============================================================
+DEFENSE VS POSITION
+============================================================
+
+We calculate the amount of fantasy production allowed to each position by defense.
+```{r}
+# ============================================================
+# DEFENSE VS POSITION
+# ============================================================
+
+def_vs_position <- weekly %>%
+  filter(
+    season == CURRENT_SEASON,
+    week < UPCOMING_WEEK
+  ) %>%
+  group_by(
+    opponent_team,
+    position,
+    week
+  ) %>%
+  summarise(
+
+    fantasy_points =
+      sum(
+        fantasy_points_ppr,
+        na.rm = TRUE
+      ),
+
+    .groups = "drop"
+  )
+
+# ============================================================
+# DEFENSE POSITION AVERAGE
+# ============================================================
+
+defense_position_avg <- def_vs_position %>%
+  group_by(
+    opponent_team,
+    position
+  ) %>%
+  summarise(
+
+    fp_allowed_pg =
+      mean(
+        fantasy_points,
+        na.rm = TRUE
+      ),
+
+    games =
+      n(),
+
+    .groups = "drop"
+  )
+
+# ============================================================
+# LEAGUE POSITION AVERAGE
+# ============================================================
+
+position_league_avg <- defense_position_avg %>%
+  group_by(position) %>%
+  summarise(
+
+    league_fp_allowed =
+      mean(
+        fp_allowed_pg,
+        na.rm = TRUE
+      ),
+
+    .groups = "drop"
+  )
+
+# ============================================================
+# SOS TABLE
+# ============================================================
+
+sos_table <- defense_position_avg %>%
+  left_join(
+    position_league_avg,
+    by = "position"
+  ) %>%
+  mutate(
+
+    raw_sos =
+      fp_allowed_pg /
+      pmax(
+        league_fp_allowed,
+        0.01
+      ),
+
+    reliability =
+      games /
+      (
+        games +
+          SOS_REGRESSION_GAMES
+      ),
+
+    sosMultiplier =
+      reliability *
+        raw_sos +
+      (1 - reliability) *
+        1,
+
+    sosMultiplier =
+      pmin(
+        pmax(
+          sosMultiplier,
+          SOS_MIN
+        ),
+        SOS_MAX
+      )
+  )
+```
+============================================================
+AGE CURVE
+============================================================
+
+This is the important correction for your actual age curve.
+
+Your age_curve does not contain player_id.
+
+It contains:
+
+position
+ageRounded
+agingMultiplier
+
+Therefore this is wrong:
+
+left_join(age_curve, by = "player_id")
+
+Instead we get each player's age and join on position + age.
+```{r}
+# ============================================================
+# PLAYER AGE
+# ============================================================
+
+player_age <- season_stats %>%
+  filter(
+    season == CURRENT_SEASON
+  ) %>%
+  select(
+    player_id,
+    age
+  ) %>%
+  distinct(
+    player_id,
+    .keep_all = TRUE
+  ) %>%
+  mutate(
+    ageRounded =
+      round(age)
+  )
+# ============================================================
+# AGE CURVE JOIN
+# ============================================================
+
+player_baselines <- player_baselines %>%
+  left_join(
+    player_age,
+    by = "player_id"
+  ) %>%
+  left_join(
+    age_curve %>%
+      mutate(
+        position = position
+      ) %>%
+      select(
+        position,
+        ageRounded,
+        agingMultiplier
+      ),
+    by = c(
+      "position",
+      "ageRounded"
+    )
+  ) %>%
+  mutate(
+
+    agingMultiplier =
+      coalesce(
+        agingMultiplier,
+        1
+      )
+  )
+```
+
+Notice that we do not multiply final fantasy points by agingMultiplier.
+
+Instead, we use the age curve on the player's baseline.
+```{r}
+# ============================================================
+# AGE-ADJUSTED BASELINE
+# ============================================================
+
+player_baselines <- player_baselines %>%
+  mutate(
+
+    age_adjusted_baseline =
+      regressed_baseline *
+      agingMultiplier
+  )
+```
+
+This matches the structure of your age curve much better.
+
+============================================================
+TOUCHDOWN BASELINE
+============================================================
+```{r}
+# ----------------------------------------------------------
+# TOUCHDOWN RATES
+# ----------------------------------------------------------
+
+td_rates <- weekly %>%
+  filter(
+    season < CURRENT_SEASON,
+    season_type == "REG"
+  ) %>%
+  group_by(player_id, position) %>%
+  summarise(
+    rec_td = sum(receiving_tds, na.rm = TRUE),
+    targets = sum(targets, na.rm = TRUE),
+
+    rush_td = sum(rushing_tds, na.rm = TRUE),
+    carries = sum(carries, na.rm = TRUE),
+
+    pass_td = sum(passing_tds, na.rm = TRUE),
+    pass_attempts = sum(attempts, na.rm = TRUE),
+
+    career_games = n_distinct(paste(season, week)),
+
+    .groups = "drop"
+  ) %>%
+  mutate(
+    rec_td_rate = if_else(
+      targets > 0,
+      rec_td / targets,
+      NA_real_
+    ),
+
+    rush_td_rate = if_else(
+      carries > 0,
+      rush_td / carries,
+      NA_real_
+    ),
+
+    pass_td_rate = if_else(
+      pass_attempts > 0,
+      pass_td / pass_attempts,
+      NA_real_
+    )
+  )
+
+td_position_rates <- weekly %>%
+  filter(
+    season < CURRENT_SEASON,
+    season_type == "REG"
+  ) %>%
+  group_by(position) %>%
+  summarise(
+    position_rec_td_rate =
+      sum(receiving_tds, na.rm = TRUE) /
+      sum(targets, na.rm = TRUE),
+
+    position_rush_td_rate =
+      sum(rushing_tds, na.rm = TRUE) /
+      sum(carries, na.rm = TRUE),
+
+    position_pass_td_rate =
+      sum(passing_tds, na.rm = TRUE) /
+      sum(attempts, na.rm = TRUE),
+
+    .groups = "drop"
+  )
+
+td_rates <- td_rates %>%
+  left_join(
+    td_position_rates,
+    by = "position"
+  ) %>%
+  mutate(
+    td_reliability =
+      career_games / (career_games + 20),
+
+    rec_td_rate_regressed =
+      td_reliability * rec_td_rate +
+      (1 - td_reliability) * position_rec_td_rate,
+
+    rush_td_rate_regressed =
+      td_reliability * rush_td_rate +
+      (1 - td_reliability) * position_rush_td_rate,
+
+    pass_td_rate_regressed =
+      td_reliability * pass_td_rate +
+      (1 - td_reliability) * position_pass_td_rate,
+
+    rec_td_rate_regressed =
+      coalesce(
+        rec_td_rate_regressed,
+        position_rec_td_rate
+      ),
+
+    rush_td_rate_regressed =
+      coalesce(
+        rush_td_rate_regressed,
+        position_rush_td_rate
+      ),
+
+    pass_td_rate_regressed =
+      coalesce(
+        pass_td_rate_regressed,
+        position_pass_td_rate
+      )
+  )
+```
+============================================================
+BUILD PROJECTION
+============================================================
+
+Now we build the actual upcoming-week projection.
+```{r}
+# ============================================================
+# BUILD WEEKLY PROJECTION
+# ============================================================
+
+build_weekly_projection <- function(
+    upcoming_week,
+    player_baselines,
+    player_roles,
+    current_player_roles,  # NEW
+    team_context,
+    receiving_efficiency,
+    current_receiving_efficiency,
+    rushing_efficiency,
+    current_rushing_efficiency,
+    qb_efficiency,
+    current_qb_efficiency,
+    sos_table,
+    td_rates
+) {
+
+  roles <- player_baselines %>%
+    left_join(
+      player_roles,
+      by = c(
+        "player_id",
+        "player_name",
+        "position",
+        "team"
+      ),
+      suffix = c(
+        "",
+        "_role"
+      )
+    )
+  
+  # ----------------------------------------------------------
+# CURRENT-SEASON ROLE
+# ----------------------------------------------------------
+
+roles <- roles %>%
+  left_join(
+    current_player_roles,
+    by = "player_id"
+  )
+
+  # ----------------------------------------------------------
+  # TEAM ENVIRONMENT
+  # ----------------------------------------------------------
+
+  roles <- roles %>%
+    left_join(
+      team_context %>%
+        select(
+          team,
+          projected_pass_attempts,
+          projected_rush_attempts
+        ),
+      by = "team"
+    )
+
+  # ----------------------------------------------------------
+  # EFFICIENCY
+  # ----------------------------------------------------------
+
+  roles <- roles %>%
+    left_join(
+      receiving_efficiency,
+      by = "player_id"
+    ) %>%
+    left_join(
+      current_receiving_efficiency,
+      by = "player_id"
+    ) %>%
+    left_join(
+      rushing_efficiency,
+      by = "player_id"
+    ) %>%
+    left_join(
+      current_rushing_efficiency,
+      by = "player_id"
+    ) %>%
+    left_join(
+      qb_efficiency,
+      by = "player_id"
+    ) %>%
+    left_join(
+      current_qb_efficiency,
+      by = "player_id"
+    )
+
+  # ----------------------------------------------------------
+  # EFFICIENCY REGRESSION
+  # ----------------------------------------------------------
+
+  roles <- roles %>%
+    mutate(
+
+      efficiency_reliability =
+        pmin(
+          1,
+          games_played /
+            EFFICIENCY_REGRESSION_GAMES
+        ),
+
+      catch_rate =
+        case_when(
+
+          position %in%
+            c("WR", "TE", "RB") ~
+            coalesce(
+              efficiency_reliability *
+                current_catch_rate +
+                (1 - efficiency_reliability) *
+                career_catch_rate,
+
+              career_catch_rate,
+
+              DEFAULT_CATCH_RATE
+            ),
+
+          TRUE ~ 0
+        ),
+
+      ypr =
+        case_when(
+
+          position %in%
+            c("WR", "TE", "RB") ~
+            coalesce(
+              efficiency_reliability *
+                current_ypr +
+                (1 - efficiency_reliability) *
+                career_ypr,
+
+              career_ypr,
+
+              DEFAULT_YPR
+            ),
+
+          TRUE ~ 0
+        ),
+
+      ypc =
+        case_when(
+
+          position %in%
+            c("RB", "QB") ~
+            coalesce(
+              efficiency_reliability *
+                current_ypc +
+                (1 - efficiency_reliability) *
+                career_ypc,
+
+              career_ypc,
+
+              DEFAULT_YPC
+            ),
+
+          TRUE ~ 0
+        ),
+
+      qb_completion_rate =
+        case_when(
+
+          position == "QB" ~
+            coalesce(
+              efficiency_reliability *
+                current_completion_rate +
+                (1 - efficiency_reliability) *
+                completion_rate,
+
+              completion_rate,
+
+              DEFAULT_COMPLETION_RATE
+            ),
+
+          TRUE ~ 0
+        ),
+
+      qb_pass_yards_per_attempt =
+        case_when(
+
+          position == "QB" ~
+            coalesce(
+              efficiency_reliability *
+                current_pass_yards_per_attempt +
+                (1 - efficiency_reliability) *
+                pass_yards_per_attempt,
+
+              pass_yards_per_attempt,
+
+              DEFAULT_PASS_YPC
+            ),
+
+          TRUE ~ 0
+        ),
+
+      qb_pass_td_rate =
+        case_when(
+
+          position == "QB" ~
+            coalesce(
+              efficiency_reliability *
+                current_pass_td_rate +
+                (1 - efficiency_reliability) *
+                pass_td_rate,
+
+              pass_td_rate,
+
+              0.04
+            ),
+
+          TRUE ~ 0
+        ),
+
+      qb_interception_rate =
+        case_when(
+
+          position == "QB" ~
+            coalesce(
+              efficiency_reliability *
+                current_interception_rate +
+                (1 - efficiency_reliability) *
+                interception_rate,
+
+              interception_rate,
+
+              0.025
+            ),
+
+          TRUE ~ 0
+        ),
+
+      qb_rush_ypc =
+        case_when(
+
+          position == "QB" ~
+            coalesce(
+              efficiency_reliability *
+                current_rush_ypc +
+                (1 - efficiency_reliability) *
+                rush_ypc,
+
+              rush_ypc,
+
+              DEFAULT_QB_RUSH_YPC
+            ),
+
+          TRUE ~ 0
+        )
+    )
+
+  # ----------------------------------------------------------
+# OPPORTUNITY: HISTORICAL ROLE + CURRENT-SEASON ROLE
+# ----------------------------------------------------------
+
+roles <- roles %>%
+  mutate(
+
+    # Gradually increase the influence of current-season usage
+    role_reliability = case_when(
+      is.na(current_games_played) ~ 0,
+      current_games_played == 0 ~ 0,
+      current_games_played == 1 ~ 0.20,
+      current_games_played == 2 ~ 0.35,
+      current_games_played == 3 ~ 0.45,
+      current_games_played == 4 ~ 0.55,
+      current_games_played >= 5 ~ 0.65
+    ),
+
+    # Blend historical and current target share
+    adjusted_target_share = case_when(
+      position %in% c("WR", "TE", "RB") ~
+        coalesce(
+          (1 - role_reliability) * target_share +
+            role_reliability * current_target_share,
+          target_share,
+          current_target_share,
+          0
+        ),
+      TRUE ~ 0
+    ),
+
+    # Blend historical and current rushing share
+    adjusted_rush_share = case_when(
+      position == "RB" ~
+        coalesce(
+          (1 - role_reliability) * rush_share +
+            role_reliability * current_rush_share,
+          rush_share,
+          current_rush_share,
+          0
+        ),
+      TRUE ~ 0
+    ),
+
+    # Calculate projected targets
+    projected_targets = case_when(
+      position %in% c("WR", "TE", "RB") ~
+        projected_pass_attempts *
+        adjusted_target_share,
+      TRUE ~ 0
+    ),
+
+    # Calculate projected carries
+    projected_carries = case_when(
+      position == "RB" ~
+        projected_rush_attempts *
+        adjusted_rush_share,
+
+      position == "QB" ~
+        coalesce(
+          current_rush_attempts,
+          carries / pmax(games, 1),
+          0
+        ),
+
+      TRUE ~ 0
+    )
+  )
+
+# ----------------------------------------------------------
+# SOS / MATCHUP
+# ----------------------------------------------------------
+
+roles <- roles %>%
+  left_join(
+    sos_table %>%
+      select(
+        opponent_team,
+        position,
+        sosMultiplier
+      ),
+    by = c(
+      "opponent_team",
+      "position"
+    )
+  ) %>%
+  mutate(
+
+    sosMultiplier =
+      coalesce(
+        sosMultiplier,
+        1
+      ),
+
+    # Keep matchup effects controlled
+    sosMultiplier =
+      pmin(
+        pmax(
+          sosMultiplier,
+          SOS_MIN
+        ),
+        SOS_MAX
+      )
+  )
+
+# ----------------------------------------------------------
+# RECEIVING PROJECTION
+# ----------------------------------------------------------
+
+roles <- roles %>%
+  mutate(
+
+    projected_receptions =
+      case_when(
+
+        position %in%
+          c("WR", "TE", "RB") ~
+          projected_targets *
+          catch_rate,
+
+        TRUE ~ 0
+      ),
+
+    projected_rec_yards =
+      case_when(
+
+        position %in%
+          c("WR", "TE", "RB") ~
+          projected_receptions *
+          ypr *
+          sosMultiplier,
+
+        TRUE ~ 0
+      )
+  )
+
+# ----------------------------------------------------------
+# RUSHING PROJECTION
+# ----------------------------------------------------------
+
+roles <- roles %>%
+  mutate(
+
+    projected_rush_yards =
+      case_when(
+
+        position == "RB" ~
+          projected_carries *
+          ypc *
+          sosMultiplier,
+
+        TRUE ~ 0
+      )
+  )
+
+  # ----------------------------------------------------------
+  # QB PROJECTION
+  # ----------------------------------------------------------
+
+  roles <- roles %>%
+    mutate(
+
+      projected_qb_completions =
+        case_when(
+
+          position == "QB" ~
+            projected_pass_attempts *
+              qb_completion_rate,
+
+          TRUE ~ 0
+        ),
+
+     projected_pass_yards =
+  case_when(
+
+    position == "QB" ~
+      projected_pass_attempts *
+      qb_pass_yards_per_attempt *
+      sosMultiplier,
+
+    TRUE ~ 0
+  ),
+
+      projected_pass_td =
+        case_when(
+
+          position == "QB" ~
+            projected_pass_attempts *
+              qb_pass_td_rate,
+
+          TRUE ~ 0
+        ),
+
+      projected_interceptions =
+        case_when(
+
+          position == "QB" ~
+            projected_pass_attempts *
+              qb_interception_rate,
+
+          TRUE ~ 0
+        ),
+
+      projected_qb_rush_yards =
+  case_when(
+
+    position == "QB" ~
+      projected_carries *
+        qb_rush_ypc,
+
+    TRUE ~ 0
+  )
+    )
+
+  
+# ----------------------------------------------------------
+# TOUCHDOWNS
+# ----------------------------------------------------------
+
+roles <- roles %>%
+  left_join(
+    td_rates %>%
+      select(
+        player_id,
+        position,
+        rec_td_rate_regressed,
+        rush_td_rate_regressed,
+        pass_td_rate_regressed
+      ),
+    by = c("player_id", "position")
+  ) %>%
+  mutate(
+
+    # Receiving TD
+    projected_rec_td =
+      case_when(
+        position %in% c("WR", "TE", "RB") ~
+          projected_targets *
+          rec_td_rate_regressed,
+
+        TRUE ~ 0
+      ),
+
+    # Rushing TD
+    projected_rush_td =
+      case_when(
+        position %in% c("RB", "QB") ~
+          projected_carries *
+          rush_td_rate_regressed,
+
+        TRUE ~ 0
+      ),
+
+    # Passing TD
+    projected_qb_pass_td =
+      case_when(
+        position == "QB" ~
+          projected_pass_attempts *
+          pass_td_rate_regressed,
+
+        TRUE ~ 0
+      )
+  )
+  
+  # ----------------------------------------------------------
+  # FINAL FANTASY POINTS
+  # ----------------------------------------------------------
+
+  roles <- roles %>%
+    mutate(
+
+      projected_fantasy_points =
+        calculate_fantasy_points(
+
+          pass_yds =
+            projected_pass_yards,
+
+          pass_td =
+            projected_qb_pass_td,
+
+          passing_interceptions =
+            projected_interceptions,
+
+          rush_yds =
+            case_when(
+
+              position == "QB" ~
+                projected_qb_rush_yards,
+
+              TRUE ~
+                projected_rush_yards
+            ),
+
+          rush_td =
+            projected_rush_td,
+
+          receptions =
+            projected_receptions,
+
+          rec_yds =
+            projected_rec_yards,
+
+          rec_td =
+            projected_rec_td,
+
+          fumbles = 0
+        )
+    )
+
+  roles
+}
+```
+============================================================
+UPCOMING opponent_team
+============================================================
+
+This is one area where your original code had a structural problem.
+
+The model needs an opponent_team for the upcoming week. If your weekly data already contains the upcoming matchup, we can use it. If it only contains completed games, the model cannot magically know the future opponent_team.
+
+For the current dataset:
+
+```{r}
+# ============================================================
+# 2026 NFL SCHEDULE
+# ============================================================
+
+schedule_2026 <- tribble(
+  ~team, ~week, ~opponent_team,
+
+  # ARI
+  "ARI", 1, "LAC",
+  "ARI", 2, "SEA",
+  "ARI", 3, "SF",
+  "ARI", 4, "NYG",
+  "ARI", 5, "DET",
+  "ARI", 6, "LAR",
+  "ARI", 7, "DEN",
+  "ARI", 8, "DAL",
+  "ARI", 9, "SEA",
+  "ARI", 10, "LAR",
+  "ARI", 11, "KC",
+  "ARI", 12, "WSH",
+  "ARI", 13, "PHI",
+  "ARI", 15, "NYJ",
+  "ARI", 16, "NO",
+  "ARI", 17, "LV",
+  "ARI", 18, "SF",
+
+  # ATL
+  "ATL", 1, "PIT",
+  "ATL", 2, "CAR",
+  "ATL", 3, "GB",
+  "ATL", 4, "NO",
+  "ATL", 5, "BAL",
+  "ATL", 6, "CHI",
+  "ATL", 7, "SF",
+  "ATL", 8, "TB",
+  "ATL", 9, "CIN",
+  "ATL", 10, "KC",
+  "ATL", 12, "MIN",
+  "ATL", 13, "DET",
+  "ATL", 14, "CLE",
+  "ATL", 15, "WSH",
+  "ATL", 16, "TB",
+  "ATL", 17, "NO",
+  "ATL", 18, "CAR",
+
+  # BAL
+  "BAL", 1, "IND",
+  "BAL", 2, "NO",
+  "BAL", 3, "DAL",
+  "BAL", 4, "TEN",
+  "BAL", 5, "ATL",
+  "BAL", 6, "CLE",
+  "BAL", 7, "CIN",
+  "BAL", 8, "BUF",
+  "BAL", 9, "JAX",
+  "BAL", 10, "LAC",
+  "BAL", 11, "CAR",
+  "BAL", 12, "HOU",
+  "BAL", 14, "TB",
+  "BAL", 15, "PIT",
+  "BAL", 16, "CLE",
+  "BAL", 17, "CIN",
+  "BAL", 18, "PIT",
+
+  # BUF
+  "BUF", 1, "HOU",
+  "BUF", 2, "DET",
+  "BUF", 3, "LAC",
+  "BUF", 4, "NE",
+  "BUF", 5, "LAR",
+  "BUF", 6, "LV",
+  "BUF", 8, "BAL",
+  "BUF", 9, "MIN",
+  "BUF", 10, "NYJ",
+  "BUF", 11, "MIA",
+  "BUF", 12, "KC",
+  "BUF", 13, "NE",
+  "BUF", 14, "GB",
+  "BUF", 15, "CHI",
+  "BUF", 16, "DEN",
+  "BUF", 17, "MIA",
+  "BUF", 18, "NYJ",
+
+  # CAR
+  "CAR", 1, "CHI",
+  "CAR", 2, "ATL",
+  "CAR", 3, "CLE",
+  "CAR", 4, "DET",
+  "CAR", 6, "PHI",
+  "CAR", 7, "TB",
+  "CAR", 8, "GB",
+  "CAR", 9, "DEN",
+  "CAR", 10, "NO",
+  "CAR", 11, "BAL",
+  "CAR", 12, "TB",
+  "CAR", 13, "MIN",
+  "CAR", 14, "NO",
+  "CAR", 15, "CIN",
+  "CAR", 16, "PIT",
+  "CAR", 17, "SEA",
+  "CAR", 18, "ATL",
+
+  # CHI
+  "CHI", 1, "CAR",
+  "CHI", 2, "MIN",
+  "CHI", 3, "PHI",
+  "CHI", 4, "NYJ",
+  "CHI", 5, "GB",
+  "CHI", 6, "ATL",
+  "CHI", 7, "NE",
+  "CHI", 8, "SEA",
+  "CHI", 9, "TB",
+  "CHI", 11, "NO",
+  "CHI", 12, "DET",
+  "CHI", 13, "JAX",
+  "CHI", 14, "MIA",
+  "CHI", 15, "BUF",
+  "CHI", 16, "GB",
+  "CHI", 17, "DET",
+  "CHI", 18, "MIN",
+
+  # CIN
+  "CIN", 1, "TB",
+  "CIN", 2, "HOU",
+  "CIN", 3, "PIT",
+  "CIN", 4, "JAX",
+  "CIN", 5, "MIA",
+  "CIN", 7, "BAL",
+  "CIN", 8, "TEN",
+  "CIN", 9, "ATL",
+  "CIN", 10, "PIT",
+  "CIN", 11, "WSH",
+  "CIN", 12, "NO",
+  "CIN", 13, "CLE",
+  "CIN", 14, "KC",
+  "CIN", 15, "CAR",
+  "CIN", 16, "IND",
+  "CIN", 17, "BAL",
+  "CIN", 18, "CLE",
+
+  # CLE
+  "CLE", 1, "JAX",
+  "CLE", 2, "TB",
+  "CLE", 3, "CAR",
+  "CLE", 4, "PIT",
+  "CLE", 5, "NYJ",
+  "CLE", 6, "BAL",
+  "CLE", 7, "TEN",
+  "CLE", 8, "PIT",
+  "CLE", 9, "NO",
+  "CLE", 10, "HOU",
+  "CLE", 12, "LV",
+  "CLE", 13, "CIN",
+  "CLE", 14, "ATL",
+  "CLE", 15, "NYG",
+  "CLE", 16, "BAL",
+  "CLE", 17, "IND",
+  "CLE", 18, "CIN",
+
+  # DAL
+  "DAL", 1, "NYG",
+  "DAL", 2, "WSH",
+  "DAL", 3, "BAL",
+  "DAL", 4, "HOU",
+  "DAL", 5, "TB",
+  "DAL", 6, "GB",
+  "DAL", 7, "PHI",
+  "DAL", 8, "ARI",
+  "DAL", 9, "IND",
+  "DAL", 10, "SF",
+  "DAL", 11, "TEN",
+  "DAL", 12, "PHI",
+  "DAL", 13, "SEA",
+  "DAL", 15, "LAR",
+  "DAL", 16, "JAX",
+  "DAL", 17, "NYG",
+  "DAL", 18, "WSH",
+
+  # DEN
+  "DEN", 1, "KC",
+  "DEN", 2, "JAX",
+  "DEN", 3, "LAR",
+  "DEN", 4, "SF",
+  "DEN", 5, "LAC",
+  "DEN", 6, "SEA",
+  "DEN", 7, "ARI",
+  "DEN", 8, "KC",
+  "DEN", 9, "CAR",
+  "DEN", 11, "LV",
+  "DEN", 12, "PIT",
+  "DEN", 13, "MIA",
+  "DEN", 14, "NYJ",
+  "DEN", 15, "LV",
+  "DEN", 16, "BUF",
+  "DEN", 17, "NE",
+  "DEN", 18, "LAC",
+
+  # DET
+  "DET", 1, "NO",
+  "DET", 2, "BUF",
+  "DET", 3, "NYJ",
+  "DET", 4, "CAR",
+  "DET", 5, "ARI",
+  "DET", 7, "GB",
+  "DET", 8, "MIN",
+  "DET", 9, "MIA",
+  "DET", 10, "NE",
+  "DET", 11, "TB",
+  "DET", 12, "CHI",
+  "DET", 13, "ATL",
+  "DET", 14, "TEN",
+  "DET", 15, "MIN",
+  "DET", 16, "NYG",
+  "DET", 17, "CHI",
+  "DET", 18, "GB",
+
+  # GB
+  "GB", 1, "MIN",
+  "GB", 2, "NYJ",
+  "GB", 3, "ATL",
+  "GB", 4, "TB",
+  "GB", 5, "CHI",
+  "GB", 6, "DAL",
+  "GB", 7, "DET",
+  "GB", 8, "CAR",
+  "GB", 9, "NE",
+  "GB", 10, "MIN",
+  "GB", 12, "LAR",
+  "GB", 13, "NO",
+  "GB", 14, "BUF",
+  "GB", 15, "MIA",
+  "GB", 16, "CHI",
+  "GB", 17, "HOU",
+  "GB", 18, "DET",
+
+  # HOU
+  "HOU", 1, "BUF",
+  "HOU", 2, "CIN",
+  "HOU", 3, "IND",
+  "HOU", 4, "DAL",
+  "HOU", 5, "TEN",
+  "HOU", 6, "JAX",
+  "HOU", 7, "NYG",
+  "HOU", 9, "LAC",
+  "HOU", 10, "CLE",
+  "HOU", 11, "IND",
+  "HOU", 12, "BAL",
+  "HOU", 13, "PIT",
+  "HOU", 14, "WSH",
+  "HOU", 15, "JAX",
+  "HOU", 16, "PHI",
+  "HOU", 17, "GB",
+  "HOU", 18, "TEN",
+
+  # IND
+  "IND", 1, "BAL",
+  "IND", 2, "KC",
+  "IND", 3, "HOU",
+  "IND", 4, "WSH",
+  "IND", 5, "PIT",
+  "IND", 6, "TEN",
+  "IND", 7, "MIN",
+  "IND", 8, "JAX",
+  "IND", 9, "DAL",
+  "IND", 10, "MIA",
+  "IND", 11, "HOU",
+  "IND", 12, "NYG",
+  "IND", 14, "PHI",
+  "IND", 15, "TEN",
+  "IND", 16, "CIN",
+  "IND", 17, "CLE",
+  "IND", 18, "JAX",
+
+  # JAX
+  "JAX", 1, "CLE",
+  "JAX", 2, "DEN",
+  "JAX", 3, "NE",
+  "JAX", 4, "CIN",
+  "JAX", 5, "PHI",
+  "JAX", 6, "HOU",
+  "JAX", 8, "IND",
+  "JAX", 9, "BAL",
+  "JAX", 10, "TEN",
+  "JAX", 11, "NYG",
+  "JAX", 12, "TEN",
+  "JAX", 13, "CHI",
+  "JAX", 14, "PIT",
+  "JAX", 15, "HOU",
+  "JAX", 16, "DAL",
+  "JAX", 17, "WSH",
+  "JAX", 18, "IND",
+
+  # KC
+  "KC", 1, "DEN",
+  "KC", 2, "IND",
+  "KC", 3, "MIA",
+  "KC", 4, "LV",
+  "KC", 6, "LAC",
+  "KC", 7, "SEA",
+  "KC", 8, "DEN",
+  "KC", 9, "NYJ",
+  "KC", 10, "ATL",
+  "KC", 11, "ARI",
+  "KC", 12, "BUF",
+  "KC", 13, "LAR",
+  "KC", 14, "CIN",
+  "KC", 15, "NE",
+  "KC", 16, "SF",
+  "KC", 17, "LAC",
+  "KC", 18, "LV",
+
+  # LV
+  "LV", 1, "MIA",
+  "LV", 2, "LAC",
+  "LV", 3, "NO",
+  "LV", 4, "KC",
+  "LV", 5, "NE",
+  "LV", 6, "BUF",
+  "LV", 7, "LAR",
+  "LV", 8, "NYJ",
+  "LV", 9, "SF",
+  "LV", 10, "SEA",
+  "LV", 11, "DEN",
+  "LV", 12, "CLE",
+  "LV", 14, "LAC",
+  "LV", 15, "DEN",
+  "LV", 16, "TEN",
+  "LV", 17, "ARI",
+  "LV", 18, "KC",
+
+  # LAR
+  "LA", 1, "SF",
+  "LA", 2, "NYG",
+  "LA", 3, "DEN",
+  "LA", 4, "PHI",
+  "LA", 5, "BUF",
+  "LA", 6, "ARI",
+  "LA", 7, "LV",
+  "LA", 8, "LAC",
+  "LA", 9, "WSH",
+  "LA", 10, "ARI",
+  "LA", 12, "GB",
+  "LA", 13, "KC",
+  "LA", 14, "SF",
+  "LA", 15, "DAL",
+  "LA", 16, "SEA",
+  "LA", 17, "TB",
+  "LA", 18, "SEA",
+
+  # LAC
+  "LAC", 1, "ARI",
+  "LAC", 2, "LV",
+  "LAC", 3, "BUF",
+  "LAC", 4, "SEA",
+  "LAC", 5, "DEN",
+  "LAC", 6, "KC",
+  "LAC", 8, "LAR",
+  "LAC", 9, "HOU",
+  "LAC", 10, "BAL",
+  "LAC", 11, "NYJ",
+  "LAC", 12, "NE",
+  "LAC", 13, "TB",
+  "LAC", 14, "LV",
+  "LAC", 15, "SF",
+  "LAC", 16, "MIA",
+  "LAC", 17, "KC",
+  "LAC", 18, "DEN",
+
+  # MIA
+  "MIA", 1, "LV",
+  "MIA", 2, "SF",
+  "MIA", 3, "KC",
+  "MIA", 4, "MIN",
+  "MIA", 5, "CIN",
+  "MIA", 7, "NYJ",
+  "MIA", 8, "NE",
+  "MIA", 9, "DET",
+  "MIA", 10, "IND",
+  "MIA", 11, "BUF",
+  "MIA", 12, "NYJ",
+  "MIA", 13, "DEN",
+  "MIA", 14, "CHI",
+  "MIA", 15, "GB",
+  "MIA", 16, "LAC",
+  "MIA", 17, "BUF",
+  "MIA", 18, "NE",
+
+  # MIN
+  "MIN", 1, "GB",
+  "MIN", 2, "CHI",
+  "MIN", 3, "TB",
+  "MIN", 4, "MIA",
+  "MIN", 5, "NO",
+  "MIN", 7, "IND",
+  "MIN", 8, "DET",
+  "MIN", 9, "BUF",
+  "MIN", 10, "GB",
+  "MIN", 11, "SF",
+  "MIN", 12, "ATL",
+  "MIN", 13, "CAR",
+  "MIN", 14, "NE",
+  "MIN", 15, "DET",
+  "MIN", 16, "WSH",
+  "MIN", 17, "NYJ",
+  "MIN", 18, "CHI",
+
+  # NE
+  "NE", 1, "SEA",
+  "NE", 2, "PIT",
+  "NE", 3, "JAX",
+  "NE", 4, "BUF",
+  "NE", 5, "LV",
+  "NE", 6, "NYJ",
+  "NE", 7, "CHI",
+  "NE", 8, "MIA",
+  "NE", 9, "GB",
+  "NE", 10, "DET",
+  "NE", 12, "LAC",
+  "NE", 13, "BUF",
+  "NE", 14, "MIN",
+  "NE", 15, "KC",
+  "NE", 16, "NYJ",
+  "NE", 17, "DEN",
+  "NE", 18, "MIA",
+
+  # NO
+  "NO", 1, "DET",
+  "NO", 2, "BAL",
+  "NO", 3, "LV",
+  "NO", 4, "ATL",
+  "NO", 5, "MIN",
+  "NO", 6, "NYG",
+  "NO", 7, "PIT",
+  "NO", 9, "CLE",
+  "NO", 10, "CAR",
+  "NO", 11, "CHI",
+  "NO", 12, "CIN",
+  "NO", 13, "GB",
+  "NO", 14, "CAR",
+  "NO", 15, "TB",
+  "NO", 16, "ARI",
+  "NO", 17, "ATL",
+  "NO", 18, "TB",
+
+  # NYG
+  "NYG", 1, "DAL",
+  "NYG", 2, "LAR",
+  "NYG", 3, "TEN",
+  "NYG", 4, "ARI",
+  "NYG", 5, "WSH",
+  "NYG", 6, "NO",
+  "NYG", 7, "HOU",
+  "NYG", 9, "PHI",
+  "NYG", 10, "WSH",
+  "NYG", 11, "JAX",
+  "NYG", 12, "IND",
+  "NYG", 13, "SF",
+  "NYG", 14, "SEA",
+  "NYG", 15, "CLE",
+  "NYG", 16, "DET",
+  "NYG", 17, "DAL",
+  "NYG", 18, "PHI",
+
+  # NYJ
+  "NYJ", 1, "TEN",
+  "NYJ", 2, "GB",
+  "NYJ", 3, "DET",
+  "NYJ", 4, "CHI",
+  "NYJ", 5, "CLE",
+  "NYJ", 6, "NE",
+  "NYJ", 7, "MIA",
+  "NYJ", 8, "LV",
+  "NYJ", 9, "KC",
+  "NYJ", 10, "BUF",
+  "NYJ", 11, "LAC",
+  "NYJ", 12, "MIA",
+  "NYJ", 14, "DEN",
+  "NYJ", 15, "ARI",
+  "NYJ", 16, "NE",
+  "NYJ", 17, "MIN",
+  "NYJ", 18, "BUF",
+
+  # PHI
+  "PHI", 1, "WSH",
+  "PHI", 2, "TEN",
+  "PHI", 3, "CHI",
+  "PHI", 4, "LAR",
+  "PHI", 5, "JAX",
+  "PHI", 6, "CAR",
+  "PHI", 7, "DAL",
+  "PHI", 8, "WSH",
+  "PHI", 9, "NYG",
+  "PHI", 11, "PIT",
+  "PHI", 12, "DAL",
+  "PHI", 13, "ARI",
+  "PHI", 14, "IND",
+  "PHI", 15, "SEA",
+  "PHI", 16, "HOU",
+  "PHI", 17, "SF",
+  "PHI", 18, "NYG",
+
+  # PIT
+  "PIT", 1, "ATL",
+  "PIT", 2, "NE",
+  "PIT", 3, "CIN",
+  "PIT", 4, "CLE",
+  "PIT", 5, "IND",
+  "PIT", 6, "TB",
+  "PIT", 7, "NO",
+  "PIT", 8, "CLE",
+  "PIT", 10, "CIN",
+  "PIT", 11, "PHI",
+  "PIT", 12, "DEN",
+  "PIT", 13, "HOU",
+  "PIT", 14, "JAX",
+  "PIT", 15, "BAL",
+  "PIT", 16, "CAR",
+  "PIT", 17, "TEN",
+  "PIT", 18, "BAL",
+
+  # SF
+  "SF", 1, "LAR",
+  "SF", 2, "MIA",
+  "SF", 3, "ARI",
+  "SF", 4, "DEN",
+  "SF", 5, "SEA",
+  "SF", 6, "WSH",
+  "SF", 7, "ATL",
+  "SF", 9, "LV",
+  "SF", 10, "DAL",
+  "SF", 11, "MIN",
+  "SF", 12, "SEA",
+  "SF", 13, "NYG",
+  "SF", 14, "LAR",
+  "SF", 15, "LAC",
+  "SF", 16, "KC",
+  "SF", 17, "PHI",
+  "SF", 18, "ARI",
+
+  # SEA
+  "SEA", 1, "NE",
+  "SEA", 2, "ARI",
+  "SEA", 3, "WSH",
+  "SEA", 4, "LAC",
+  "SEA", 5, "SF",
+  "SEA", 6, "DEN",
+  "SEA", 7, "KC",
+  "SEA", 8, "CHI",
+  "SEA", 9, "ARI",
+  "SEA", 10, "LV",
+  "SEA", 12, "SF",
+  "SEA", 13, "DAL",
+  "SEA", 14, "NYG",
+  "SEA", 15, "PHI",
+  "SEA", 16, "LAR",
+  "SEA", 17, "CAR",
+  "SEA", 18, "LAR",
+
+  # TB
+  "TB", 1, "CIN",
+  "TB", 2, "CLE",
+  "TB", 3, "MIN",
+  "TB", 4, "GB",
+  "TB", 5, "DAL",
+  "TB", 6, "PIT",
+  "TB", 7, "CAR",
+  "TB", 8, "ATL",
+  "TB", 9, "CHI",
+  "TB", 11, "DET",
+  "TB", 12, "CAR",
+  "TB", 13, "LAC",
+  "TB", 14, "BAL",
+  "TB", 15, "NO",
+  "TB", 16, "ATL",
+  "TB", 17, "LAR",
+  "TB", 18, "NO",
+
+  # TEN
+  "TEN", 1, "NYJ",
+  "TEN", 2, "PHI",
+  "TEN", 3, "NYG",
+  "TEN", 4, "BAL",
+  "TEN", 5, "HOU",
+  "TEN", 6, "IND",
+  "TEN", 7, "CLE",
+  "TEN", 8, "CIN",
+  "TEN", 10, "JAX",
+  "TEN", 11, "DAL",
+  "TEN", 12, "JAX",
+  "TEN", 13, "WSH",
+  "TEN", 14, "DET",
+  "TEN", 15, "IND",
+  "TEN", 16, "LV",
+  "TEN", 17, "PIT",
+  "TEN", 18, "HOU",
+
+  # WSH
+  "WAS", 1, "PHI",
+  "WAS", 2, "DAL",
+  "WAS", 3, "SEA",
+  "WAS", 4, "IND",
+  "WAS", 5, "NYG",
+  "WAS", 6, "SF",
+  "WAS", 8, "PHI",
+  "WAS", 9, "LAR",
+  "WAS", 10, "NYG",
+  "WAS", 11, "CIN",
+  "WAS", 12, "ARI",
+  "WAS", 13, "TEN",
+  "WAS", 14, "HOU",
+  "WAS", 15, "ATL",
+  "WAS", 16, "MIN",
+  "WAS", 17, "JAX",
+  "WAS", 18, "DAL"
+)
+```
+
+```{r}
+# ============================================================
+# UPCOMING PLAYER MATCHUPS
+# ============================================================
+
+player_matchups <- player_baselines %>%
+  select(
+    player_id,
+    team
+  ) %>%
+  distinct() %>%
+  left_join(
+    schedule_2026 %>%
+      filter(
+        week == UPCOMING_WEEK
+      ),
+    by = "team"
+  ) %>%
+  select(
+    player_id,
+    team,
+    opponent_team
+  )
+```
+
+If this returns zero rows because your data only contains completed games, you will need to supply your 2026 schedule/matchup data separately.
+
+============================================================
+ADD MATCHUPS
+============================================================
+```{r}
+# ============================================================
+# ADD UPCOMING MATCHUPS
+# ============================================================
+
+player_baselines <- player_baselines %>%
+  left_join(
+    player_matchups %>%
+      select(
+        player_id,
+        opponent_team
+      ),
+    by = "player_id"
+  )
+```
+
+============================================================
+ADD INJURY HISTORY
+============================================================
+```{r}
+library(readr)
+make_player_key <- function(x) {
+  x <- tolower(as.character(x))
+  gsub("[^a-z0-9]", "", x)
+}
+
+injury_data <- read_csv(
+  "Downloads/player_injuries_2026.csv",
+  show_col_types = FALSE
+)
+
+injury_data <- injury_data %>%
+  mutate(
+    player_key = make_player_key(player_key)
+  )
+
+injury_status_long <- injury_data %>%
+  select(
+    player_name,
+    player_key,
+    starts_with("week")
+  ) %>%
+  pivot_longer(
+    cols = starts_with("week"),
+    names_to = "week",
+    names_pattern = "week(\\d+)",
+    values_to = "injury_status"
+  ) %>%
+  mutate(
+    week = as.integer(week),
+    injury_status = coalesce(
+      as.integer(injury_status),
+      0L
+    )
+  )
+
+```
+============================================================
+BUILD PROJECTION
+============================================================
+```{r}
+# ============================================================
+# FULL NFL FANTASY PROJECTION ENGINE
+#
+# PROGRESSIVE WEEK-BY-WEEK PROJECTIONS
+# WITH INJURY ADJUSTMENTS
+#
+# INJURY DATA:
+#   0 = healthy / no injury adjustment
+#   1 = unavailable for entire week
+#   2 = played but injured during game
+#
+# IMPORTANT:
+# The injury CSV ONLY contains players who have sustained injuries.
+# Any player not present in the CSV is automatically treated as
+# healthy.
+#
+# HARD RULE:
+# If injury_status == 1 for a player/week:
+#     projected_fantasy_points = 0
+#
+# Status 2:
+#     Player played that week and remains projected normally.
+# ============================================================
+
+
+# ============================================================
+# LIBRARIES
+# ============================================================
+
+library(dplyr)
+library(tidyr)
+library(purrr)
+library(readr)
+library(tibble)
+
+
+# ============================================================
+# SETTINGS
+# ============================================================
+
+RECENCY_DECAY <- 0.70
+
+BASELINE_RAMP_GAMES <- 5
+MAX_CURRENT_WEIGHT <- 0.95
+
+ROLE_RECENT_GAMES <- 3
+ROLE_RECENT_WEIGHT <- 0.70
+
+EFFICIENCY_REGRESSION_GAMES <- 12
+TEAM_REGRESSION_GAMES <- 4
+SOS_REGRESSION_GAMES <- 4
+
+
+# ============================================================
+# INJURY SETTINGS
+# ============================================================
+
+INJURY_TARGET_CAPTURE <- 0.85
+INJURY_RUSH_CAPTURE <- 0.90
+
+SAME_POSITION_TARGET_WEIGHT <- 2.50
+
+DEPTH_CHART_WEIGHT <- 1.00
+
+BACKUP_QB_PASS_VOLUME_FACTOR <- 1.00
+BACKUP_QB_PASS_EFFICIENCY_FACTOR <- 0.93
+BACKUP_QB_PASS_TD_FACTOR <- 0.92
+
+BACKUP_QB_RECEIVING_FACTOR <- 0.96
+BACKUP_QB_RB_FACTOR <- 1.03
+BACKUP_QB_RUSH_FACTOR <- 1.05
+
+
+# ============================================================
+# STANDARDIZE PLAYER KEYS
+# ============================================================
+#
+# IMPORTANT FIX:
+# The old function converted NA into the literal string "na".
+# That prevented fallback matching by player name.
+#
+# This version preserves missing values as NA.
+# ============================================================
+
+make_player_key <- function(x) {
+
+  x <- as.character(x)
+
+  missing_value <-
+    is.na(x) |
+    trimws(x) == ""
+
+  result <-
+    tolower(x)
+
+  result <-
+    gsub(
+      "[^a-z0-9]",
+      "",
+      result
+    )
+
+  result[missing_value] <- NA_character_
+
+  result
+}
+
+
+# ============================================================
+# READ INJURY DATA
+# ============================================================
+
+injury_data <- read_csv(
+  "Downloads/player_injuries_2026.csv",
+  show_col_types = FALSE
+)
+
+
+# ============================================================
+# NORMALIZE INJURY PLAYER KEYS
+# ============================================================
+
+if (!"player_name" %in% names(injury_data)) {
+
+  stop(
+    "The injury CSV must contain a 'player_name' column."
+  )
+}
+
+
+if (!"player_key" %in% names(injury_data)) {
+
+  injury_data <-
+    injury_data %>%
+
+    mutate(
+      player_key =
+        make_player_key(
+          player_name
+        )
+    )
+
+} else {
+
+  injury_data <-
+    injury_data %>%
+
+    mutate(
+
+      player_key_from_file =
+        make_player_key(
+          player_key
+        ),
+
+      player_key_from_name =
+        make_player_key(
+          player_name
+        ),
+
+      player_key =
+        coalesce(
+          player_key_from_file,
+          player_key_from_name
+        )
+    ) %>%
+
+    select(
+      -player_key_from_file,
+      -player_key_from_name
+    )
+}
+
+
+# ============================================================
+# MAKE SURE ALL 18 WEEK COLUMNS EXIST
+# ============================================================
+
+for (w in 1:18) {
+
+  week_col <-
+    paste0(
+      "week",
+      w
+    )
+
+  if (!week_col %in% names(injury_data)) {
+
+    injury_data[[week_col]] <- 0L
+  }
+}
+
+
+# ============================================================
+# LONG-FORM INJURY DATA
+# ============================================================
+
+injury_status_long <-
+  injury_data %>%
+
+  select(
+    player_name,
+    player_key,
+    starts_with("week")
+  ) %>%
+
+  pivot_longer(
+
+    cols =
+      starts_with("week"),
+
+    names_to =
+      "week",
+
+    names_pattern =
+      "week(\\d+)",
+
+    values_to =
+      "injury_status"
+  ) %>%
+
+  mutate(
+
+    season =
+      CURRENT_SEASON,
+
+    week =
+      as.integer(week),
+
+    injury_status =
+      suppressWarnings(
+        as.integer(injury_status)
+      ),
+
+    injury_status =
+      coalesce(
+        injury_status,
+        0L
+      ),
+
+    injury_status =
+      case_when(
+
+        injury_status == 1 ~
+          1,
+
+        injury_status == 2 ~
+          2,
+
+        TRUE ~
+          0L
+      )
+  ) %>%
+
+  filter(
+    !is.na(player_key),
+    player_key != ""
+  ) %>%
+
+  group_by(
+    player_key,
+    season,
+    week
+  ) %>%
+
+  summarise(
+
+    # --------------------------------------------------------
+    # Status 1 always takes precedence.
+    #
+    # This protects against duplicate injury rows where one
+    # record says 1 and another says 2.
+    # --------------------------------------------------------
+
+    injury_status =
+      case_when(
+
+        any(
+          injury_status == 1,
+          na.rm = TRUE
+        ) ~
+          1,
+
+        any(
+          injury_status == 2,
+          na.rm = TRUE
+        ) ~
+          2,
+
+        TRUE ~
+          0L
+      ),
+
+    .groups =
+      "drop"
+  )
+
+
+# ============================================================
+# DEPTH CHART MODEL
+# ============================================================
+
+if (exists("depth_chart_2026")) {
+
+  depth_chart_model <-
+    depth_chart_2026 %>%
+
+    mutate(
+
+      player_key_from_file =
+
+        if (
+          "player_key" %in%
+            names(.)
+        ) {
+
+          make_player_key(
+            player_key
+          )
+
+        } else {
+
+          rep(
+            NA_character_,
+            n()
+          )
+        },
+
+      player_key_from_name =
+        make_player_key(
+          Player
+        ),
+
+      player_key =
+        coalesce(
+          player_key_from_file,
+          player_key_from_name
+        )
+    ) %>%
+
+    transmute(
+
+      player_key,
+
+      depth_team =
+        recode(
+
+          as.character(Team),
+
+          "LAR" = "LA",
+          "WSH" = "WAS",
+
+          .default =
+            as.character(Team)
+        ),
+
+      depth_position =
+        as.character(Position),
+
+      depth_rank =
+        suppressWarnings(
+          as.numeric(depthRank)
+        ),
+
+      is_starter =
+        suppressWarnings(
+          as.numeric(isStarter)
+        ),
+
+      position_depth_share =
+        suppressWarnings(
+          as.numeric(positionDepthShare)
+        )
+    ) %>%
+
+    filter(
+
+      !is.na(player_key),
+
+      player_key != ""
+    ) %>%
+
+    arrange(
+
+      player_key,
+
+      depth_rank
+    ) %>%
+
+    group_by(
+      player_key
+    ) %>%
+
+    slice_head(
+      n = 1
+    ) %>%
+
+    ungroup() %>%
+
+    mutate(
+
+      position_depth_share =
+        pmin(
+
+          pmax(
+
+            coalesce(
+              position_depth_share,
+              1
+            ),
+
+            0
+          ),
+
+          1
+        ),
+
+      depth_rank =
+        coalesce(
+          depth_rank,
+          99
+        ),
+
+      is_starter =
+        coalesce(
+          is_starter,
+          0
+        )
+    )
+
+} else {
+
+  depth_chart_model <-
+    tibble(
+
+      player_key =
+        character(),
+
+      depth_team =
+        character(),
+
+      depth_position =
+        character(),
+
+      depth_rank =
+        numeric(),
+
+      is_starter =
+        numeric(),
+
+      position_depth_share =
+        numeric()
+    )
+}
+
+
+# ============================================================
+# STANDARDIZE WEEKLY DATA
+# ============================================================
+
+weekly_original <-
+  weekly %>%
+
+  mutate(
+
+    player_name =
+      coalesce(
+
+        as.character(player_name),
+
+        as.character(
+          player_display_name
+        )
+      ),
+
+    player_display_name =
+      coalesce(
+
+        as.character(
+          player_display_name
+        ),
+
+        as.character(
+          player_name
+        )
+      ),
+
+    season =
+      as.integer(season),
+
+    week =
+      as.integer(week)
+  )
+
+
+# ============================================================
+# PLAYER KEY
+# ============================================================
+
+if (!"player_key" %in% names(weekly_original)) {
+
+  weekly_original <-
+    weekly_original %>%
+
+    mutate(
+
+      player_key =
+        make_player_key(
+          player_name
+        )
+    )
+
+} else {
+
+  weekly_original <-
+    weekly_original %>%
+
+    mutate(
+
+      player_key_from_file =
+        make_player_key(
+          player_key
+        ),
+
+      player_key_from_name =
+        make_player_key(
+          player_name
+        ),
+
+      player_key =
+        coalesce(
+
+          player_key_from_file,
+
+          player_key_from_name
+        )
+    ) %>%
+
+    select(
+      -player_key_from_file,
+      -player_key_from_name
+    )
+}
+
+
+# ============================================================
+# REQUIRED NUMERIC COLUMNS
+# ============================================================
+
+required_numeric <- c(
+
+  "fantasy_points_ppr",
+
+  "targets",
+
+  "carries",
+
+  "attempts",
+
+  "completions",
+
+  "passing_yards",
+
+  "rushing_yards",
+
+  "receiving_yards",
+
+  "receptions",
+
+  "passing_tds",
+
+  "passing_interceptions",
+
+  "receiving_tds",
+
+  "rushing_tds"
+)
+
+
+for (nm in required_numeric) {
+
+  if (!nm %in% names(weekly_original)) {
+
+    weekly_original[[nm]] <- 0
+  }
+}
+
+
+# ============================================================
+# REGULAR SEASON ONLY
+# ============================================================
+
+if (
+  "season_type" %in%
+  names(weekly_original)
+) {
+
+  weekly_original <-
+    weekly_original %>%
+
+    filter(
+
+      is.na(season_type) |
+        season_type == "REG"
+    )
+}
+
+
+# ============================================================
+# PLAYER KEY LOOKUP
+# ============================================================
+
+player_key_lookup <-
+  weekly_original %>%
+
+  select(
+    player_id,
+    player_key
+  ) %>%
+
+  filter(
+    !is.na(player_id)
+  ) %>%
+
+  arrange(
+    player_id,
+    is.na(player_key)
+  ) %>%
+
+  distinct(
+    player_id,
+    .keep_all = TRUE
+  )
+
+
+# ============================================================
+# HELPERS
+# ============================================================
+
+safe_divide <- function(
+    x,
+    y,
+    default = 0
+) {
+
+  ifelse(
+
+    is.na(y) |
+      y <= 0 |
+      is.na(x),
+
+    default,
+
+    x / y
+  )
+}
+
+
+weighted_mean_safe <- function(
+    values,
+    weights,
+    fallback = NA_real_
+) {
+
+  ok <-
+    is.finite(values) &
+    is.finite(weights) &
+    weights > 0
+
+  if (!any(ok)) {
+
+    return(
+      fallback
+    )
+  }
+
+  weighted.mean(
+    values[ok],
+    weights[ok]
+  )
+}
+
+
+blend_rate <- function(
+    current,
+    historical,
+    sample_size,
+    prior_weight =
+      EFFICIENCY_REGRESSION_GAMES,
+    default = 0
+) {
+
+  current[
+    !is.finite(current)
+  ] <- NA_real_
+
+  historical[
+    !is.finite(historical)
+  ] <- NA_real_
+
+  reliability <-
+    sample_size /
+    (
+      sample_size +
+        prior_weight
+    )
+
+  result <-
+    reliability *
+      current +
+
+    (
+      1 -
+        reliability
+    ) *
+      historical
+
+  result <-
+    ifelse(
+      is.na(current),
+      historical,
+      result
+    )
+
+  result <-
+    ifelse(
+      is.na(historical),
+      current,
+      result
+    )
+
+  result[
+    !is.finite(result)
+  ] <- default
+
+  result
+}
+
+
+# ============================================================
+# SCHEDULE
+# ============================================================
+
+schedule_model <-
+  schedule_2026 %>%
+
+  mutate(
+
+    team =
+      recode(
+
+        team,
+
+        "LAR" = "LA",
+        "WSH" = "WAS",
+
+        .default =
+          team
+      ),
+
+    opponent_team =
+      recode(
+
+        opponent_team,
+
+        "LAR" = "LA",
+        "WSH" = "WAS",
+
+        .default =
+          opponent_team
+      ),
+
+    week =
+      as.integer(week)
+  ) %>%
+
+  distinct(
+    team,
+    week,
+    .keep_all = TRUE
+  )
+
+
+# ============================================================
+# 2026 TEAM LOOKUP
+# ============================================================
+
+overrides_model <-
+  weekly_original %>%
+
+  filter(
+
+    season ==
+      CURRENT_SEASON,
+
+    !is.na(player_id),
+
+    !is.na(team),
+
+    team != ""
+  ) %>%
+
+  mutate(
+
+    team =
+      recode(
+
+        team,
+
+        "LAR" = "LA",
+        "WSH" = "WAS",
+
+        .default =
+          team
+      )
+  ) %>%
+
+  arrange(
+
+    player_id,
+
+    desc(week)
+  ) %>%
+
+  group_by(
+    player_id
+  ) %>%
+
+  slice_head(
+    n = 1
+  ) %>%
+
+  ungroup() %>%
+
+  select(
+
+    player_id,
+
+    override_team =
+      team
+  ) %>%
+
+  distinct(
+    player_id,
+    .keep_all = TRUE
+  )
+
+
+# ============================================================
+# CAREER BASELINES
+# ============================================================
+
+career_baselines_model <-
+  weekly_original %>%
+
+  filter(
+
+    season <
+      CURRENT_SEASON,
+
+    !is.na(
+      fantasy_points_ppr
+    )
+  ) %>%
+
+  group_by(
+
+    player_id,
+
+    position
+  ) %>%
+
+  summarise(
+
+    career_mean_ppg =
+      mean(
+        fantasy_points_ppr,
+        na.rm = TRUE
+      ),
+
+    career_games =
+      n_distinct(
+        paste(
+          season,
+          week
+        )
+      ),
+
+    .groups =
+      "drop"
+  )
+
+
+# ============================================================
+# HISTORICAL TEAM ENVIRONMENT
+# ============================================================
+
+historical_team_games <-
+  weekly_original %>%
+
+  filter(
+    season <
+      CURRENT_SEASON
+  ) %>%
+
+  group_by(
+
+    team,
+    season,
+    week
+  ) %>%
+
+  summarise(
+
+    pass_attempts =
+      sum(
+        attempts,
+        na.rm = TRUE
+      ),
+
+    rush_attempts =
+      sum(
+        carries,
+        na.rm = TRUE
+      ),
+
+    .groups =
+      "drop"
+  )
+
+
+historical_team_context_model <-
+  historical_team_games %>%
+
+  group_by(
+    team,
+    season
+  ) %>%
+
+  summarise(
+
+    pass_attempts_pg =
+      mean(
+        pass_attempts,
+        na.rm = TRUE
+      ),
+
+    rush_attempts_pg =
+      mean(
+        rush_attempts,
+        na.rm = TRUE
+      ),
+
+    plays_pg =
+      mean(
+        pass_attempts +
+          rush_attempts,
+        na.rm = TRUE
+      ),
+
+    .groups =
+      "drop"
+  ) %>%
+
+  group_by(
+    team
+  ) %>%
+
+  summarise(
+
+    historical_pass_attempts_pg =
+      mean(
+        pass_attempts_pg,
+        na.rm = TRUE
+      ),
+
+    historical_rush_attempts_pg =
+      mean(
+        rush_attempts_pg,
+        na.rm = TRUE
+      ),
+
+    historical_plays_pg =
+      mean(
+        plays_pg,
+        na.rm = TRUE
+      ),
+
+    .groups =
+      "drop"
+  )
+
+
+# ============================================================
+# HISTORICAL TD RATES
+# ============================================================
+
+td_position_rates_model <-
+  weekly_original %>%
+
+  filter(
+    season <
+      CURRENT_SEASON
+  ) %>%
+
+  group_by(
+    position
+  ) %>%
+
+  summarise(
+
+    position_rec_td_rate =
+      safe_divide(
+
+        sum(
+          receiving_tds,
+          na.rm = TRUE
+        ),
+
+        sum(
+          targets,
+          na.rm = TRUE
+        ),
+
+        0
+      ),
+
+    position_rush_td_rate =
+      safe_divide(
+
+        sum(
+          rushing_tds,
+          na.rm = TRUE
+        ),
+
+        sum(
+          carries,
+          na.rm = TRUE
+        ),
+
+        0
+      ),
+
+    position_pass_td_rate =
+      safe_divide(
+
+        sum(
+          passing_tds,
+          na.rm = TRUE
+        ),
+
+        sum(
+          attempts,
+          na.rm = TRUE
+        ),
+
+        0
+      ),
+
+    .groups =
+      "drop"
+  )
+
+
+td_rates_model <-
+  weekly_original %>%
+
+  filter(
+    season <
+      CURRENT_SEASON
+  ) %>%
+
+  group_by(
+
+    player_id,
+
+    position
+  ) %>%
+
+  summarise(
+
+    rec_td =
+      sum(
+        receiving_tds,
+        na.rm = TRUE
+      ),
+
+    targets =
+      sum(
+        targets,
+        na.rm = TRUE
+      ),
+
+    rush_td =
+      sum(
+        rushing_tds,
+        na.rm = TRUE
+      ),
+
+    carries =
+      sum(
+        carries,
+        na.rm = TRUE
+      ),
+
+    pass_td =
+      sum(
+        passing_tds,
+        na.rm = TRUE
+      ),
+
+    pass_attempts =
+      sum(
+        attempts,
+        na.rm = TRUE
+      ),
+
+    career_games =
+      n_distinct(
+        paste(
+          season,
+          week
+        )
+      ),
+
+    .groups =
+      "drop"
+  ) %>%
+
+  left_join(
+
+    td_position_rates_model,
+
+    by = "position",
+
+    relationship =
+      "many-to-one"
+  ) %>%
+
+  mutate(
+
+    rec_td_rate =
+      safe_divide(
+        rec_td,
+        targets,
+        NA_real_
+      ),
+
+    rush_td_rate =
+      safe_divide(
+        rush_td,
+        carries,
+        NA_real_
+      ),
+
+    pass_td_rate =
+      safe_divide(
+        pass_td,
+        pass_attempts,
+        NA_real_
+      ),
+
+    reliability =
+      career_games /
+      (
+        career_games +
+          20
+      ),
+
+    rec_td_rate_regressed =
+      coalesce(
+
+        reliability *
+          rec_td_rate +
+
+        (
+          1 -
+            reliability
+        ) *
+          position_rec_td_rate,
+
+        position_rec_td_rate
+      ),
+
+    rush_td_rate_regressed =
+      coalesce(
+
+        reliability *
+          rush_td_rate +
+
+        (
+          1 -
+            reliability
+        ) *
+          position_rush_td_rate,
+
+        position_rush_td_rate
+      ),
+
+    pass_td_rate_regressed =
+      coalesce(
+
+        reliability *
+          pass_td_rate +
+
+        (
+          1 -
+            reliability
+        ) *
+          position_pass_td_rate,
+
+        position_pass_td_rate
+      )
+  )
+
+
+# ============================================================
+# PLAYER AGE
+# ============================================================
+
+if (exists("player_age")) {
+
+  player_age_model <-
+    player_age %>%
+
+    select(
+      player_id,
+      ageRounded
+    ) %>%
+
+    filter(
+      !is.na(player_id)
+    ) %>%
+
+    group_by(
+      player_id
+    ) %>%
+
+    summarise(
+
+      ageRounded =
+        max(
+          ageRounded,
+          na.rm = TRUE
+        ),
+
+      .groups =
+        "drop"
+    )
+
+} else {
+
+  player_age_model <-
+    tibble(
+
+      player_id =
+        character(),
+
+      ageRounded =
+        numeric()
+    )
+}
+
+
+# ============================================================
+# AGE CURVE
+# ============================================================
+
+if (exists("age_curve")) {
+
+  age_curve_model <-
+    age_curve %>%
+
+    select(
+
+      position,
+
+      ageRounded,
+
+      agingMultiplier
+    ) %>%
+
+    group_by(
+
+      position,
+
+      ageRounded
+    ) %>%
+
+    summarise(
+
+      agingMultiplier =
+        first(
+          agingMultiplier
+        ),
+
+      .groups =
+        "drop"
+    )
+
+} else {
+
+  age_curve_model <-
+    tibble(
+
+      position =
+        character(),
+
+      ageRounded =
+        numeric(),
+
+      agingMultiplier =
+        numeric()
+    )
+}
+
+
+# ============================================================
+# APPLY INJURY ADJUSTMENTS
+# ============================================================
+
+apply_injury_adjustments <- function(
+    roles,
+    team_context
+) {
+
+  roles <-
+    roles %>%
+
+    mutate(
+
+      injury_status =
+        coalesce(
+          injury_status,
+          0L
+        ),
+
+      player_available =
+        injury_status != 1,
+
+      position_depth_share =
+        coalesce(
+          position_depth_share,
+          1
+        ),
+
+      depth_rank =
+        coalesce(
+          depth_rank,
+          99
+        ),
+
+      qb_replacement =
+        FALSE,
+
+      qb_injury_team =
+        FALSE,
+
+      qb_pass_efficiency_factor =
+        1,
+
+      qb_pass_td_factor =
+        1,
+
+      injury_target_share_gain =
+        0,
+
+      injury_rush_share_gain =
+        0,
+
+      inherited_qb_rush_share =
+        coalesce(
+          inherited_qb_rush_share,
+          0
+        )
+    )
+
+
+  teams <-
+    roles %>%
+
+    filter(
+      !is.na(team),
+      team != ""
+    ) %>%
+
+    distinct(team) %>%
+
+    pull(team)
+
+
+  adjustment_list <-
+    vector(
+      "list",
+      length(teams)
+    )
+
+
+  for (i in seq_along(teams)) {
+
+    current_team <-
+      teams[i]
+
+
+    team_roles <-
+      roles %>%
+
+      filter(
+        team == current_team
+      )
+
+
+    # ========================================================
+    # QB INJURY
+    # ========================================================
+
+    injured_qbs <-
+      team_roles %>%
+
+      filter(
+
+        position == "QB",
+
+        injury_status == 1
+      ) %>%
+
+      arrange(
+        depth_rank
+      )
+
+
+    available_qbs <-
+      team_roles %>%
+
+      filter(
+
+        position == "QB",
+
+        injury_status != 1
+      ) %>%
+
+      arrange(
+        depth_rank
+      )
+
+
+    qb_replacement_id <-
+
+      if (
+        nrow(injured_qbs) > 0 &&
+        nrow(available_qbs) > 0
+      ) {
+
+        available_qbs$player_id[1]
+
+      } else {
+
+        NA
+      }
+
+
+    qb_injury_exists <-
+      !is.na(
+        qb_replacement_id
+      )
+
+
+    if (qb_injury_exists) {
+
+      injured_qb_rush_share <-
+        sum(
+          injured_qbs$rush_share,
+          na.rm = TRUE
+        )
+
+
+      roles$qb_replacement[
+        roles$team == current_team &
+        roles$player_id == qb_replacement_id
+      ] <-
+        TRUE
+
+
+      roles$qb_injury_team[
+        roles$team == current_team
+      ] <-
+        TRUE
+
+
+      roles$inherited_qb_rush_share[
+        roles$team == current_team &
+        roles$player_id == qb_replacement_id
+      ] <-
+        injured_qb_rush_share *
+        BACKUP_QB_RUSH_FACTOR
+
+
+      roles$qb_pass_efficiency_factor[
+        roles$team == current_team &
+        roles$position == "QB"
+      ] <-
+        BACKUP_QB_PASS_EFFICIENCY_FACTOR
+
+
+      roles$qb_pass_td_factor[
+        roles$team == current_team &
+        roles$position == "QB"
+      ] <-
+        BACKUP_QB_PASS_TD_FACTOR
+    }
+
+
+    # ========================================================
+    # TARGET REDISTRIBUTION
+    # ========================================================
+
+    injured_target_players <-
+      team_roles %>%
+
+      filter(
+
+        injury_status == 1,
+
+        position %in%
+          c(
+            "WR",
+            "TE",
+            "RB"
+          )
+      )
+
+
+    if (
+      nrow(injured_target_players) > 0
+    ) {
+
+      total_lost_targets <-
+        sum(
+          injured_target_players$target_share,
+          na.rm = TRUE
+        ) *
+        INJURY_TARGET_CAPTURE
+
+
+      if (
+        is.finite(total_lost_targets) &&
+        total_lost_targets > 0
+      ) {
+
+        available_receivers <-
+          team_roles %>%
+
+          filter(
+
+            injury_status != 1,
+
+            position %in%
+              c(
+                "WR",
+                "TE",
+                "RB"
+              )
+          )
+
+
+        if (
+          nrow(available_receivers) > 0
+        ) {
+
+          injured_positions <-
+            unique(
+              injured_target_players$position
+            )
+
+
+          available_receivers <-
+            available_receivers %>%
+
+            mutate(
+
+              same_position_weight =
+
+                if_else(
+
+                  position %in%
+                    injured_positions,
+
+                  SAME_POSITION_TARGET_WEIGHT,
+
+                  1
+                ),
+
+              redistribution_weight =
+
+                pmax(
+                  coalesce(
+                    target_share,
+                    0
+                  ),
+                  0.01
+                ) *
+
+                (
+                  0.50 +
+
+                  DEPTH_CHART_WEIGHT *
+
+                  pmax(
+                    coalesce(
+                      position_depth_share,
+                      1
+                    ),
+                    0
+                  )
+                ) *
+
+                same_position_weight
+            )
+
+
+          total_weight <-
+            sum(
+              available_receivers$redistribution_weight,
+              na.rm = TRUE
+            )
+
+
+          if (
+            is.finite(total_weight) &&
+            total_weight > 0
+          ) {
+
+            available_receivers <-
+              available_receivers %>%
+
+              mutate(
+
+                injury_target_share_gain =
+
+                  total_lost_targets *
+
+                  redistribution_weight /
+
+                  total_weight
+              )
+
+
+            for (
+              j in seq_len(
+                nrow(available_receivers)
+              )
+            ) {
+
+              this_id <-
+                available_receivers$player_id[j]
+
+              this_gain <-
+                available_receivers$injury_target_share_gain[j]
+
+
+              roles$injury_target_share_gain[
+                roles$team == current_team &
+                roles$player_id == this_id
+              ] <-
+                this_gain
+            }
+          }
+        }
+      }
+    }
+
+
+    # ========================================================
+    # RB RUSH REDISTRIBUTION
+    # ========================================================
+
+    injured_rbs <-
+      team_roles %>%
+
+      filter(
+
+        position == "RB",
+
+        injury_status == 1
+      )
+
+
+    if (
+      nrow(injured_rbs) > 0
+    ) {
+
+      total_lost_rush <-
+        sum(
+          injured_rbs$rush_share,
+          na.rm = TRUE
+        ) *
+        INJURY_RUSH_CAPTURE
+
+
+      if (
+        is.finite(total_lost_rush) &&
+        total_lost_rush > 0
+      ) {
+
+        available_rbs <-
+          team_roles %>%
+
+          filter(
+
+            position == "RB",
+
+            injury_status != 1
+          )
+
+
+        if (
+          nrow(available_rbs) > 0
+        ) {
+
+          available_rbs <-
+            available_rbs %>%
+
+            mutate(
+
+              redistribution_weight =
+
+                pmax(
+                  coalesce(
+                    rush_share,
+                    0
+                  ),
+                  0.01
+                ) *
+
+                (
+                  0.50 +
+
+                  DEPTH_CHART_WEIGHT *
+
+                  pmax(
+                    coalesce(
+                      position_depth_share,
+                      1
+                    ),
+                    0
+                  )
+                )
+            )
+
+
+          total_weight <-
+            sum(
+              available_rbs$redistribution_weight,
+              na.rm = TRUE
+            )
+
+
+          if (
+            is.finite(total_weight) &&
+            total_weight > 0
+          ) {
+
+            available_rbs <-
+              available_rbs %>%
+
+              mutate(
+
+                injury_rush_share_gain =
+
+                  total_lost_rush *
+
+                  redistribution_weight /
+
+                  total_weight
+              )
+
+
+            for (
+              j in seq_len(
+                nrow(available_rbs)
+              )
+            ) {
+
+              this_id <-
+                available_rbs$player_id[j]
+
+              this_gain <-
+                available_rbs$injury_rush_share_gain[j]
+
+
+              roles$injury_rush_share_gain[
+                roles$team == current_team &
+                roles$player_id == this_id
+              ] <-
+                this_gain
+            }
+          }
+        }
+      }
+    }
+
+
+    # ========================================================
+    # TEAM QB ENVIRONMENT
+    # ========================================================
+
+    adjustment_list[[i]] <-
+      tibble(
+
+        team =
+          current_team,
+
+        qb_injury =
+          qb_injury_exists,
+
+        qb_replacement_id =
+          qb_replacement_id,
+
+        qb_receiving_factor =
+
+          if (
+            qb_injury_exists
+          ) {
+
+            BACKUP_QB_RECEIVING_FACTOR
+
+          } else {
+
+            1
+          },
+
+        qb_rb_factor =
+
+          if (
+            qb_injury_exists
+          ) {
+
+            BACKUP_QB_RB_FACTOR
+
+          } else {
+
+            1
+          }
+      )
+  }
+
+
+  # ==========================================================
+  # APPLY PLAYER ROLE ADJUSTMENTS
+  # ==========================================================
+
+  roles <-
+    roles %>%
+
+    mutate(
+
+      target_share =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          pmax(
+            0,
+            target_share +
+              injury_target_share_gain
+          )
+        ),
+
+      rush_share =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          pmax(
+            0,
+            rush_share +
+              injury_rush_share_gain
+          )
+        ),
+
+      blended_targets_pg =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          blended_targets_pg
+        ),
+
+      blended_carries_pg =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          blended_carries_pg
+        )
+    )
+
+
+  # ==========================================================
+  # TEAM CONTEXT
+  # ==========================================================
+
+  injury_team_context <-
+    bind_rows(
+      adjustment_list
+    )
+
+
+  if (
+    !"qb_injury" %in%
+    names(team_context)
+  ) {
+
+    team_context$qb_injury <-
+      FALSE
+  }
+
+
+  if (
+    !"qb_receiving_factor" %in%
+    names(team_context)
+  ) {
+
+    team_context$qb_receiving_factor <-
+      1
+  }
+
+
+  if (
+    !"qb_rb_factor" %in%
+    names(team_context)
+  ) {
+
+    team_context$qb_rb_factor <-
+      1
+  }
+
+
+  team_context <-
+    team_context %>%
+
+    select(
+      -any_of(
+        c(
+          "qb_injury",
+          "qb_replacement_id",
+          "qb_receiving_factor",
+          "qb_rb_factor"
+        )
+      )
+    ) %>%
+
+    left_join(
+      injury_team_context,
+      by = "team"
+    ) %>%
+
+    mutate(
+
+      qb_injury =
+        coalesce(
+          qb_injury,
+          FALSE
+        ),
+
+      qb_receiving_factor =
+        coalesce(
+          qb_receiving_factor,
+          1
+        ),
+
+      qb_rb_factor =
+        coalesce(
+          qb_rb_factor,
+          1
+        )
+    )
+
+
+  list(
+
+    roles =
+      roles,
+
+    team_context =
+      team_context
+  )
+}
+
+
+# ============================================================
+# BUILD MODEL INPUTS FOR A SPECIFIC WEEK
+# ============================================================
+
+build_baseline_for_week <- function(
+    projection_week
+) {
+
+  message(
+    "Building Week ",
+    projection_week,
+    " information set"
+  )
+
+
+  # ==========================================================
+  # INFORMATION CUTOFF
+  # ==========================================================
+
+  weekly_for_projection <-
+    weekly_original %>%
+
+    filter(
+
+      season ==
+        CURRENT_SEASON - 1 |
+
+      (
+        season ==
+          CURRENT_SEASON &
+
+        week <
+          projection_week
+      )
+    )
+
+
+  if (
+    nrow(
+      weekly_for_projection
+    ) == 0
+  ) {
+
+    stop(
+      paste(
+        "No historical data available for Week",
+        projection_week
+      )
+    )
+  }
+
+
+  # ==========================================================
+  # ATTACH HISTORICAL INJURY STATUS
+  #
+  # 2025:
+  #   No 2026 injury status.
+  #
+  # 2026:
+  #   Apply actual injury status.
+  #
+  # Status 1 and 2 games are excluded from future
+  # efficiency/role calculations.
+  # ==========================================================
+
+  weekly_for_projection <-
+    weekly_for_projection %>%
+
+    left_join(
+
+      injury_status_long %>%
+
+        select(
+
+          player_key,
+
+          season,
+
+          week,
+
+          historical_injury_status =
+            injury_status
+        ),
+
+      by = c(
+        "player_key",
+        "season",
+        "week"
+      ),
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    mutate(
+
+      historical_injury_status =
+        coalesce(
+          historical_injury_status,
+          0L
+        ),
+
+      injury_affected_game =
+
+        season == CURRENT_SEASON &
+
+        historical_injury_status %in%
+          c(
+            1,
+            2
+          )
+    )
+
+
+  # ==========================================================
+  # PLAYER BASELINES
+  # ==========================================================
+
+  baselines <-
+    weekly_for_projection %>%
+
+    filter(
+
+      !is.na(
+        fantasy_points_ppr
+      ),
+
+      !injury_affected_game
+    ) %>%
+
+    group_by(
+
+      player_id,
+
+      player_key,
+
+      player_name,
+
+      position,
+
+      team
+    ) %>%
+
+    summarise(
+
+      current_season_games =
+        n_distinct(
+          week[
+            season ==
+              CURRENT_SEASON
+          ]
+        ),
+
+      recent_avg = {
+
+        idx <-
+          which(
+            season ==
+              CURRENT_SEASON
+          )
+
+        if (
+          length(idx) == 0
+        ) {
+
+          NA_real_
+
+        } else {
+
+          wks <-
+            week[idx]
+
+          vals <-
+            fantasy_points_ppr[idx]
+
+          weights <-
+            RECENCY_DECAY ^
+            (
+              max(wks) -
+                wks
+            )
+
+          weighted_mean_safe(
+            vals,
+            weights
+          )
+        }
+      },
+
+      historical_avg = {
+
+        vals <-
+          fantasy_points_ppr[
+            season ==
+              CURRENT_SEASON - 1
+          ]
+
+        if (
+          length(vals) == 0
+        ) {
+
+          NA_real_
+
+        } else {
+
+          mean(
+            vals,
+            na.rm = TRUE
+          )
+        }
+      },
+
+      historical_decay_avg = {
+
+        idx <-
+          which(
+            season ==
+              CURRENT_SEASON - 1
+          )
+
+        if (
+          length(idx) == 0
+        ) {
+
+          NA_real_
+
+        } else {
+
+          vals <-
+            fantasy_points_ppr[idx]
+
+          wks <-
+            week[idx]
+
+          weights <-
+            RECENCY_DECAY ^
+            (
+              18 -
+                wks
+            )
+
+          weighted_mean_safe(
+            vals,
+            weights
+          )
+        }
+      },
+
+      .groups =
+        "drop"
+    ) %>%
+
+    left_join(
+
+      career_baselines_model,
+
+      by = c(
+        "player_id",
+        "position"
+      ),
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    mutate(
+
+      historical_avg =
+        coalesce(
+
+          historical_avg,
+
+          historical_decay_avg,
+
+          career_mean_ppg
+        ),
+
+      current_baseline =
+        coalesce(
+
+          recent_avg,
+
+          historical_avg,
+
+          career_mean_ppg,
+
+          0
+        ),
+
+      career_mean_ppg =
+        coalesce(
+
+          career_mean_ppg,
+
+          historical_avg,
+
+          current_baseline,
+
+          0
+        ),
+
+      career_games =
+        coalesce(
+          career_games,
+          0
+        ),
+
+      current_season_weight =
+        pmin(
+
+          current_season_games /
+            BASELINE_RAMP_GAMES,
+
+          MAX_CURRENT_WEIGHT
+        ),
+
+      regressed_baseline =
+
+        current_season_weight *
+          current_baseline +
+
+        (
+          1 -
+            current_season_weight
+        ) *
+          career_mean_ppg
+    )
+
+
+  # ==========================================================
+  # AGE ADJUSTMENT
+  # ==========================================================
+
+  if (
+    exists("player_age") &&
+    exists("age_curve")
+  ) {
+
+    baselines <-
+      baselines %>%
+
+      left_join(
+
+        player_age_model,
+
+        by = "player_id",
+
+        relationship =
+          "many-to-one"
+      ) %>%
+
+      left_join(
+
+        age_curve_model,
+
+        by = c(
+          "position",
+          "ageRounded"
+        ),
+
+        relationship =
+          "many-to-one"
+      ) %>%
+
+      mutate(
+
+        agingMultiplier =
+          coalesce(
+            agingMultiplier,
+            1
+          ),
+
+        age_adjusted_baseline =
+
+          regressed_baseline *
+          agingMultiplier
+      )
+
+  } else {
+
+    baselines <-
+      baselines %>%
+
+      mutate(
+
+        agingMultiplier =
+          1,
+
+        age_adjusted_baseline =
+          regressed_baseline
+      )
+  }
+
+
+  # ==========================================================
+  # TEAM OVERRIDES
+  # ==========================================================
+
+  baselines <-
+    baselines %>%
+
+    left_join(
+
+      overrides_model,
+
+      by = "player_id",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    mutate(
+
+      team =
+        coalesce(
+          override_team,
+          team
+        )
+    ) %>%
+
+    select(
+      -override_team
+    )
+
+
+  # ==========================================================
+  # PLAYER ROLE / RECENT USAGE
+  # ==========================================================
+
+  roles_current <-
+    weekly_for_projection %>%
+
+    filter(
+
+      season ==
+        CURRENT_SEASON,
+
+      !injury_affected_game
+    ) %>%
+
+    group_by(
+
+      player_id,
+
+      player_key,
+
+      player_name,
+
+      position,
+
+      team
+    ) %>%
+
+    arrange(
+
+      desc(week),
+
+      .by_group = TRUE
+    ) %>%
+
+    summarise(
+
+      current_games =
+        n_distinct(week),
+
+      current_targets =
+        sum(
+          targets,
+          na.rm = TRUE
+        ),
+
+      current_carries =
+        sum(
+          carries,
+          na.rm = TRUE
+        ),
+
+      current_attempts =
+        sum(
+          attempts,
+          na.rm = TRUE
+        ),
+
+      current_rush_attempts =
+        sum(
+          carries,
+          na.rm = TRUE
+        ),
+
+      recent_targets_pg =
+        mean(
+          head(
+            targets,
+            ROLE_RECENT_GAMES
+          ),
+          na.rm = TRUE
+        ),
+
+      recent_carries_pg =
+        mean(
+          head(
+            carries,
+            ROLE_RECENT_GAMES
+          ),
+          na.rm = TRUE
+        ),
+
+      recent_attempts_pg =
+        mean(
+          head(
+            attempts,
+            ROLE_RECENT_GAMES
+          ),
+          na.rm = TRUE
+        ),
+
+      .groups =
+        "drop"
+    )
+
+
+  roles_history <-
+    weekly_for_projection %>%
+
+    filter(
+
+      season ==
+        CURRENT_SEASON - 1
+    ) %>%
+
+    group_by(
+
+      player_id,
+
+      player_key,
+
+      player_name,
+
+      position,
+
+      team
+    ) %>%
+
+    summarise(
+
+      historical_games =
+        n_distinct(week),
+
+      historical_targets_pg =
+        safe_divide(
+
+          sum(
+            targets,
+            na.rm = TRUE
+          ),
+
+          n_distinct(week),
+
+          0
+        ),
+
+      historical_carries_pg =
+        safe_divide(
+
+          sum(
+            carries,
+            na.rm = TRUE
+          ),
+
+          n_distinct(week),
+
+          0
+        ),
+
+      historical_attempts_pg =
+        safe_divide(
+
+          sum(
+            attempts,
+            na.rm = TRUE
+          ),
+
+          n_distinct(week),
+
+          0
+        ),
+
+      .groups =
+        "drop"
+    )
+
+
+  # ==========================================================
+  # ROLE BLEND
+  # ==========================================================
+
+  roles <-
+    full_join(
+
+      roles_current,
+
+      roles_history,
+
+      by = c(
+
+        "player_id",
+
+        "player_key",
+
+        "player_name",
+
+        "position",
+
+        "team"
+      )
+    ) %>%
+
+    mutate(
+
+      current_games =
+        coalesce(
+          current_games,
+          0L
+        ),
+
+      historical_games =
+        coalesce(
+          historical_games,
+          0L
+        ),
+
+      season_targets_pg =
+        safe_divide(
+
+          current_targets,
+
+          current_games,
+
+          NA_real_
+        ),
+
+      season_carries_pg =
+        safe_divide(
+
+          current_carries,
+
+          current_games,
+
+          NA_real_
+        ),
+
+      season_attempts_pg =
+        safe_divide(
+
+          current_attempts,
+
+          current_games,
+
+          NA_real_
+        ),
+
+      recent_targets_pg =
+        coalesce(
+
+          recent_targets_pg,
+
+          season_targets_pg
+        ),
+
+      recent_carries_pg =
+        coalesce(
+
+          recent_carries_pg,
+
+          season_carries_pg
+        ),
+
+      recent_attempts_pg =
+        coalesce(
+
+          recent_attempts_pg,
+
+          season_attempts_pg
+        ),
+
+      recent_targets_blend =
+
+        ROLE_RECENT_WEIGHT *
+          recent_targets_pg +
+
+        (
+          1 -
+            ROLE_RECENT_WEIGHT
+        ) *
+          season_targets_pg,
+
+      recent_carries_blend =
+
+        ROLE_RECENT_WEIGHT *
+          recent_carries_pg +
+
+        (
+          1 -
+            ROLE_RECENT_WEIGHT
+        ) *
+          season_carries_pg,
+
+      recent_attempts_blend =
+
+        ROLE_RECENT_WEIGHT *
+          recent_attempts_pg +
+
+        (
+          1 -
+            ROLE_RECENT_WEIGHT
+        ) *
+          season_attempts_pg,
+
+      opportunity_weight =
+
+        pmin(
+
+          MAX_CURRENT_WEIGHT,
+
+          current_games /
+            BASELINE_RAMP_GAMES
+        ),
+
+      blended_targets_pg =
+
+        case_when(
+
+          current_games > 0 &
+            is.finite(
+              historical_targets_pg
+            ) ~
+
+            opportunity_weight *
+              recent_targets_blend +
+
+            (
+              1 -
+                opportunity_weight
+            ) *
+              historical_targets_pg,
+
+          current_games > 0 ~
+
+            recent_targets_blend,
+
+          TRUE ~
+
+            coalesce(
+              historical_targets_pg,
+              0
+            )
+        ),
+
+      blended_carries_pg =
+
+        case_when(
+
+          current_games > 0 &
+            is.finite(
+              historical_carries_pg
+            ) ~
+
+            opportunity_weight *
+              recent_carries_blend +
+
+            (
+              1 -
+                opportunity_weight
+            ) *
+              historical_carries_pg,
+
+          current_games > 0 ~
+
+            recent_carries_blend,
+
+          TRUE ~
+
+            coalesce(
+              historical_carries_pg,
+              0
+            )
+        ),
+
+      blended_attempts_pg =
+
+        case_when(
+
+          current_games > 0 &
+            is.finite(
+              historical_attempts_pg
+            ) ~
+
+            opportunity_weight *
+              recent_attempts_blend +
+
+            (
+              1 -
+                opportunity_weight
+            ) *
+              historical_attempts_pg,
+
+          current_games > 0 ~
+
+            recent_attempts_blend,
+
+          TRUE ~
+
+            coalesce(
+              historical_attempts_pg,
+              0
+            )
+        ),
+
+      games =
+        pmax(
+          current_games,
+          historical_games
+        )
+    ) %>%
+
+    left_join(
+
+      overrides_model,
+
+      by = "player_id",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    mutate(
+
+      team =
+        coalesce(
+          override_team,
+          team
+        )
+    ) %>%
+
+    select(
+      -override_team
+    )
+
+
+  # ==========================================================
+  # DEPTH CHART
+  # ==========================================================
+
+  roles <-
+    roles %>%
+
+    left_join(
+
+      depth_chart_model %>%
+
+        select(
+
+          player_key,
+
+          depth_team,
+
+          depth_position,
+
+          depth_rank,
+
+          is_starter,
+
+          position_depth_share
+        ),
+
+      by = "player_key",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    mutate(
+
+      position_depth_share =
+        coalesce(
+          position_depth_share,
+          1
+        ),
+
+      depth_rank =
+        coalesce(
+          depth_rank,
+          99
+        ),
+
+      is_starter =
+        coalesce(
+          is_starter,
+          0
+        )
+    )
+
+
+  # ==========================================================
+  # TEAM ENVIRONMENT
+  # ==========================================================
+
+  team_games <-
+    weekly_for_projection %>%
+
+    group_by(
+
+      team,
+
+      season,
+
+      week
+    ) %>%
+
+    summarise(
+
+      pass_attempts =
+        sum(
+          attempts,
+          na.rm = TRUE
+        ),
+
+      rush_attempts =
+        sum(
+          carries,
+          na.rm = TRUE
+        ),
+
+      .groups =
+        "drop"
+    )
+
+
+  team_current <-
+    team_games %>%
+
+    group_by(
+      team
+    ) %>%
+
+    summarise(
+
+      games =
+        n(),
+
+      pass_attempts_pg =
+        mean(
+          pass_attempts,
+          na.rm = TRUE
+        ),
+
+      rush_attempts_pg =
+        mean(
+          rush_attempts,
+          na.rm = TRUE
+        ),
+
+      plays_pg =
+        mean(
+
+          pass_attempts +
+            rush_attempts,
+
+          na.rm = TRUE
+        ),
+
+      .groups =
+        "drop"
+    ) %>%
+
+    left_join(
+
+      historical_team_context_model,
+
+      by = "team",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    mutate(
+
+      reliability =
+
+        games /
+        (
+          games +
+            TEAM_REGRESSION_GAMES
+        ),
+
+      projected_pass_attempts =
+
+        coalesce(
+
+          reliability *
+            pass_attempts_pg +
+
+          (
+            1 -
+              reliability
+          ) *
+            historical_pass_attempts_pg,
+
+          pass_attempts_pg,
+
+          historical_pass_attempts_pg,
+
+          32
+        ),
+
+      projected_rush_attempts =
+
+        coalesce(
+
+          reliability *
+            rush_attempts_pg +
+
+          (
+            1 -
+              reliability
+          ) *
+            historical_rush_attempts_pg,
+
+          rush_attempts_pg,
+
+          historical_rush_attempts_pg,
+
+          26
+        )
+    )
+
+
+  # ==========================================================
+  # TEAM ROLE SHARES
+  # ==========================================================
+
+  roles <-
+    roles %>%
+
+    left_join(
+
+      team_current %>%
+
+        select(
+
+          team,
+
+          projected_pass_attempts,
+
+          projected_rush_attempts
+        ),
+
+      by = "team",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    mutate(
+
+      projected_pass_attempts =
+        coalesce(
+          projected_pass_attempts,
+          32
+        ),
+
+      projected_rush_attempts =
+        coalesce(
+          projected_rush_attempts,
+          26
+        ),
+
+      target_share =
+
+        pmax(
+
+          0,
+
+          pmin(
+
+            1,
+
+            safe_divide(
+
+              blended_targets_pg,
+
+              projected_pass_attempts,
+
+              0
+            )
+          )
+        ),
+
+      rush_share =
+
+        pmax(
+
+          0,
+
+          pmin(
+
+            1,
+
+            safe_divide(
+
+              blended_carries_pg,
+
+              projected_rush_attempts,
+
+              0
+            )
+          )
+        )
+    )
+
+
+  # ==========================================================
+  # CURRENT WEEK INJURY STATUS
+  # ==========================================================
+  #
+  # IMPORTANT:
+  # This is the injury status for the week we are actually
+  # projecting.
+  #
+  # Players missing from the CSV receive status 0.
+  # ==========================================================
+
+  current_week_injuries <-
+    injury_status_long %>%
+
+    filter(
+
+      season ==
+        CURRENT_SEASON,
+
+      week ==
+        projection_week
+    ) %>%
+
+    select(
+
+      player_key,
+
+      injury_status
+    ) %>%
+
+    distinct(
+      player_key,
+      .keep_all = TRUE
+    )
+
+
+  roles <-
+    roles %>%
+
+    left_join(
+
+      current_week_injuries,
+
+      by = "player_key",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    mutate(
+
+      injury_status =
+        coalesce(
+          injury_status,
+          0L
+        ),
+
+      player_available =
+        injury_status != 1
+    )
+
+
+  # ==========================================================
+  # INITIALIZE QB INHERITED RUSH ROLE
+  # ==========================================================
+
+  roles <-
+    roles %>%
+
+    mutate(
+
+      inherited_qb_rush_share =
+        0
+    )
+
+
+  # ==========================================================
+  # APPLY INJURY ADJUSTMENTS
+  # ==========================================================
+
+  injury_adjusted <-
+    apply_injury_adjustments(
+
+      roles =
+        roles,
+
+      team_context =
+        team_current
+    )
+
+
+  roles <-
+    injury_adjusted$roles
+
+  team_current <-
+    injury_adjusted$team_context
+
+
+  # ==========================================================
+  # EFFICIENCY INPUTS
+  # ==========================================================
+
+  healthy_history <-
+    weekly_for_projection %>%
+
+    filter(
+      !injury_affected_game
+    )
+
+
+  # ==========================================================
+  # RECEIVING CAREER
+  # ==========================================================
+
+  career_receiving <-
+    weekly_original %>%
+
+    filter(
+      season <
+        CURRENT_SEASON
+    ) %>%
+
+    group_by(
+      player_id
+    ) %>%
+
+    summarise(
+
+      career_targets =
+        sum(
+          targets,
+          na.rm = TRUE
+        ),
+
+      career_receptions =
+        sum(
+          receptions,
+          na.rm = TRUE
+        ),
+
+      career_receiving_yards =
+        sum(
+          receiving_yards,
+          na.rm = TRUE
+        ),
+
+      career_catch_rate =
+        safe_divide(
+
+          career_receptions,
+
+          career_targets,
+
+          DEFAULT_CATCH_RATE
+        ),
+
+      career_ypr =
+        safe_divide(
+
+          career_receiving_yards,
+
+          career_receptions,
+
+          DEFAULT_YPR
+        ),
+
+      .groups =
+        "drop"
+    )
+
+
+  # ==========================================================
+  # CURRENT RECEIVING
+  # ==========================================================
+
+  current_receiving <-
+    healthy_history %>%
+
+    filter(
+      season ==
+        CURRENT_SEASON
+    ) %>%
+
+    group_by(
+      player_id
+    ) %>%
+
+    arrange(
+      week,
+      .by_group = TRUE
+    ) %>%
+
+    summarise(
+
+      current_targets =
+        sum(
+          targets,
+          na.rm = TRUE
+        ),
+
+      current_receptions =
+        sum(
+          receptions,
+          na.rm = TRUE
+        ),
+
+      current_receiving_yards =
+        sum(
+          receiving_yards,
+          na.rm = TRUE
+        ),
+
+      current_catch_rate =
+        safe_divide(
+
+          current_receptions,
+
+          current_targets,
+
+          NA_real_
+        ),
+
+      current_ypr =
+        safe_divide(
+
+          current_receiving_yards,
+
+          current_receptions,
+
+          NA_real_
+        ),
+
+      current_ypt =
+        safe_divide(
+
+          current_receiving_yards,
+
+          current_targets,
+
+          NA_real_
+        ),
+
+      recent_catch_rate = {
+
+        n <-
+          min(
+            n(),
+            ROLE_RECENT_GAMES
+          )
+
+        x <-
+          tail(
+            receptions,
+            n
+          )
+
+        y <-
+          tail(
+            targets,
+            n
+          )
+
+        safe_divide(
+
+          sum(
+            x,
+            na.rm = TRUE
+          ),
+
+          sum(
+            y,
+            na.rm = TRUE
+          ),
+
+          NA_real_
+        )
+      },
+
+      recent_ypr = {
+
+        n <-
+          min(
+            n(),
+            ROLE_RECENT_GAMES
+          )
+
+        x <-
+          tail(
+            receiving_yards,
+            n
+          )
+
+        y <-
+          tail(
+            receptions,
+            n
+          )
+
+        safe_divide(
+
+          sum(
+            x,
+            na.rm = TRUE
+          ),
+
+          sum(
+            y,
+            na.rm = TRUE
+          ),
+
+          NA_real_
+        )
+      },
+
+      recent_ypt = {
+
+        n <-
+          min(
+            n(),
+            ROLE_RECENT_GAMES
+          )
+
+        x <-
+          tail(
+            receiving_yards,
+            n
+          )
+
+        y <-
+          tail(
+            targets,
+            n
+          )
+
+        safe_divide(
+
+          sum(
+            x,
+            na.rm = TRUE
+          ),
+
+          sum(
+            y,
+            na.rm = TRUE
+          ),
+
+          NA_real_
+        )
+      },
+
+      .groups =
+        "drop"
+    )
+
+
+  # ==========================================================
+  # RUSHING CAREER
+  # ==========================================================
+
+  career_rushing <-
+    weekly_original %>%
+
+    filter(
+      season <
+        CURRENT_SEASON
+    ) %>%
+
+    group_by(
+      player_id
+    ) %>%
+
+    summarise(
+
+      career_carries =
+        sum(
+          carries,
+          na.rm = TRUE
+        ),
+
+      career_rushing_yards =
+        sum(
+          rushing_yards,
+          na.rm = TRUE
+        ),
+
+      career_ypc =
+        safe_divide(
+
+          career_rushing_yards,
+
+          career_carries,
+
+          DEFAULT_YPC
+        ),
+
+      .groups =
+        "drop"
+    )
+
+
+  # ==========================================================
+  # CURRENT RUSHING
+  # ==========================================================
+
+  current_rushing <-
+    healthy_history %>%
+
+    filter(
+      season ==
+        CURRENT_SEASON
+    ) %>%
+
+    group_by(
+      player_id
+    ) %>%
+
+    summarise(
+
+      current_carries =
+        sum(
+          carries,
+          na.rm = TRUE
+        ),
+
+      current_rushing_yards =
+        sum(
+          rushing_yards,
+          na.rm = TRUE
+        ),
+
+      current_ypc =
+        safe_divide(
+
+          current_rushing_yards,
+
+          current_carries,
+
+          NA_real_
+        ),
+
+      .groups =
+        "drop"
+    )
+
+
+  # ==========================================================
+  # CAREER QB
+  # ==========================================================
+
+  career_qb <-
+    weekly_original %>%
+
+    filter(
+
+      season <
+        CURRENT_SEASON,
+
+      position ==
+        "QB"
+    ) %>%
+
+    group_by(
+      player_id
+    ) %>%
+
+    summarise(
+
+      career_attempts =
+        sum(
+          attempts,
+          na.rm = TRUE
+        ),
+
+      career_completions =
+        sum(
+          completions,
+          na.rm = TRUE
+        ),
+
+      career_passing_yards =
+        sum(
+          passing_yards,
+          na.rm = TRUE
+        ),
+
+      career_passing_tds =
+        sum(
+          passing_tds,
+          na.rm = TRUE
+        ),
+
+      career_interceptions =
+        sum(
+          passing_interceptions,
+          na.rm = TRUE
+        ),
+
+      career_rush_attempts =
+        sum(
+          carries,
+          na.rm = TRUE
+        ),
+
+      career_rush_yards =
+        sum(
+          rushing_yards,
+          na.rm = TRUE
+        ),
+
+      completion_rate =
+        safe_divide(
+
+          career_completions,
+
+          career_attempts,
+
+          DEFAULT_COMPLETION_RATE
+        ),
+
+      pass_yards_per_attempt =
+        safe_divide(
+
+          career_passing_yards,
+
+          career_attempts,
+
+          DEFAULT_PASS_YPC
+        ),
+
+      pass_td_rate =
+        safe_divide(
+
+          career_passing_tds,
+
+          career_attempts,
+
+          0.04
+        ),
+
+      interception_rate =
+        safe_divide(
+
+          career_interceptions,
+
+          career_attempts,
+
+          0.025
+        ),
+
+      rush_ypc =
+        safe_divide(
+
+          career_rush_yards,
+
+          career_rush_attempts,
+
+          DEFAULT_QB_RUSH_YPC
+        ),
+
+      .groups =
+        "drop"
+    )
+
+
+  # ==========================================================
+  # CURRENT QB
+  # ==========================================================
+
+  current_qb <-
+    healthy_history %>%
+
+    filter(
+
+      season ==
+        CURRENT_SEASON,
+
+      position ==
+        "QB"
+    ) %>%
+
+    group_by(
+      player_id
+    ) %>%
+
+    summarise(
+
+      current_attempts =
+        sum(
+          attempts,
+          na.rm = TRUE
+        ),
+
+      current_completions =
+        sum(
+          completions,
+          na.rm = TRUE
+        ),
+
+      current_passing_yards =
+        sum(
+          passing_yards,
+          na.rm = TRUE
+        ),
+
+      current_passing_tds =
+        sum(
+          passing_tds,
+          na.rm = TRUE
+        ),
+
+      current_interceptions =
+        sum(
+          passing_interceptions,
+          na.rm = TRUE
+        ),
+
+      current_rush_attempts =
+        sum(
+          carries,
+          na.rm = TRUE
+        ),
+
+      current_rush_yards =
+        sum(
+          rushing_yards,
+          na.rm = TRUE
+        ),
+
+      current_completion_rate =
+        safe_divide(
+
+          current_completions,
+
+          current_attempts,
+
+          NA_real_
+        ),
+
+      current_pass_yards_per_attempt =
+        safe_divide(
+
+          current_passing_yards,
+
+          current_attempts,
+
+          NA_real_
+        ),
+
+      current_pass_td_rate =
+        safe_divide(
+
+          current_passing_tds,
+
+          current_attempts,
+
+          NA_real_
+        ),
+
+      current_interception_rate =
+        safe_divide(
+
+          current_interceptions,
+
+          current_attempts,
+
+          NA_real_
+        ),
+
+      current_rush_ypc =
+        safe_divide(
+
+          current_rush_yards,
+
+          current_rush_attempts,
+
+          NA_real_
+        ),
+
+      .groups =
+        "drop"
+    )
+
+
+  # ==========================================================
+  # MATCHUP / SOS
+  # ==========================================================
+
+  defense_games <-
+    weekly_for_projection %>%
+
+    group_by(
+
+      opponent_team,
+
+      position,
+
+      season,
+
+      week
+    ) %>%
+
+    summarise(
+
+      fantasy_points =
+        sum(
+          fantasy_points_ppr,
+          na.rm = TRUE
+        ),
+
+      .groups =
+        "drop"
+    )
+
+
+  defense_avg <-
+    defense_games %>%
+
+    group_by(
+
+      opponent_team,
+
+      position
+    ) %>%
+
+    summarise(
+
+      defense_avg =
+        mean(
+          fantasy_points,
+          na.rm = TRUE
+        ),
+
+      games =
+        n(),
+
+      .groups =
+        "drop"
+    )
+
+
+  league_avg <-
+    defense_avg %>%
+
+    group_by(
+      position
+    ) %>%
+
+    summarise(
+
+      league_avg =
+        mean(
+          defense_avg,
+          na.rm = TRUE
+        ),
+
+      .groups =
+        "drop"
+    )
+
+
+  sos <-
+    defense_avg %>%
+
+    left_join(
+
+      league_avg,
+
+      by = "position",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    mutate(
+
+      raw_sos =
+        safe_divide(
+
+          defense_avg,
+
+          league_avg,
+
+          1
+        ),
+
+      reliability =
+        games /
+        (
+          games +
+            SOS_REGRESSION_GAMES
+        ),
+
+      sosMultiplier =
+
+        reliability *
+          raw_sos +
+
+        (
+          1 -
+            reliability
+        ),
+
+      sosMultiplier =
+
+        pmin(
+
+          pmax(
+            sosMultiplier,
+            SOS_MIN
+          ),
+
+          SOS_MAX
+        )
+    )
+
+
+  # ==========================================================
+  # RETURN MODEL INPUTS
+  # ==========================================================
+
+  list(
+
+    player_baselines =
+      baselines,
+
+    player_roles =
+      roles,
+
+    team_context =
+      team_current,
+
+    career_receiving =
+      career_receiving,
+
+    current_receiving =
+      current_receiving,
+
+    career_rushing =
+      career_rushing,
+
+    current_rushing =
+      current_rushing,
+
+    career_qb =
+      career_qb,
+
+    current_qb =
+      current_qb,
+
+    sos =
+      sos,
+
+    td_rates =
+      td_rates_model
+  )
+}
+
+
+# ============================================================
+# BUILD PROJECTION FOR ONE WEEK
+# ============================================================
+
+build_projection_for_week <- function(
+    projection_week,
+    inputs
+) {
+
+  # ==========================================================
+  # MATCHUPS
+  # ==========================================================
+
+  matchups <-
+    schedule_model %>%
+
+    filter(
+      week ==
+        projection_week
+    ) %>%
+
+    select(
+      team,
+      opponent_team
+    ) %>%
+
+    distinct(
+      team,
+      .keep_all = TRUE
+    )
+
+
+  # ==========================================================
+  # PLAYER ROLES
+  # ==========================================================
+
+  player_roles_clean <-
+    inputs$player_roles %>%
+
+    select(
+
+      player_id,
+
+      position,
+
+      team,
+
+      current_games,
+
+      current_targets,
+
+      current_carries,
+
+      current_attempts,
+
+      recent_targets_pg,
+
+      recent_carries_pg,
+
+      historical_targets_pg,
+
+      historical_carries_pg,
+
+      season_targets_pg,
+
+      season_carries_pg,
+
+      opportunity_weight,
+
+      blended_targets_pg,
+
+      blended_carries_pg,
+
+      blended_attempts_pg,
+
+      target_share,
+
+      rush_share,
+
+      injury_status,
+
+      player_available,
+
+      position_depth_share,
+
+      depth_rank,
+
+      is_starter,
+
+      qb_replacement,
+
+      qb_injury_team,
+
+      qb_pass_efficiency_factor,
+
+      qb_pass_td_factor,
+
+      inherited_qb_rush_share
+    ) %>%
+
+    group_by(
+
+      player_id,
+
+      position,
+
+      team
+    ) %>%
+
+    summarise(
+
+      across(
+
+        everything(),
+
+        ~ {
+
+          x <-
+            .x[
+              !is.na(.x)
+            ]
+
+          if (
+            length(x) == 0
+          ) {
+
+            NA
+
+          } else {
+
+            first(x)
+          }
+        }
+      ),
+
+      .groups =
+        "drop"
+    )
+
+
+  # ==========================================================
+  # TEAM CONTEXT
+  # ==========================================================
+
+  team_context_clean <-
+    inputs$team_context %>%
+
+    select(
+
+      team,
+
+      projected_pass_attempts,
+
+      projected_rush_attempts,
+
+      qb_injury,
+
+      qb_receiving_factor,
+
+      qb_rb_factor
+    ) %>%
+
+    group_by(
+      team
+    ) %>%
+
+    summarise(
+
+      projected_pass_attempts = {
+
+        x <-
+          projected_pass_attempts[
+            !is.na(
+              projected_pass_attempts
+            )
+          ]
+
+        if (
+          length(x) == 0
+        ) {
+
+          32
+
+        } else {
+
+          first(x)
+        }
+      },
+
+      projected_rush_attempts = {
+
+        x <-
+          projected_rush_attempts[
+            !is.na(
+              projected_rush_attempts
+            )
+          ]
+
+        if (
+          length(x) == 0
+        ) {
+
+          26
+
+        } else {
+
+          first(x)
+        }
+      },
+
+      qb_injury =
+        coalesce(
+          first(qb_injury),
+          FALSE
+        ),
+
+      qb_receiving_factor =
+        coalesce(
+          first(qb_receiving_factor),
+          1
+        ),
+
+      qb_rb_factor =
+        coalesce(
+          first(qb_rb_factor),
+          1
+        ),
+
+      .groups =
+        "drop"
+    )
+
+
+  # ==========================================================
+  # BUILD PLAYER DATASET
+  # ==========================================================
+
+  players <-
+    inputs$player_baselines %>%
+
+    left_join(
+
+      matchups,
+
+      by = "team",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    left_join(
+
+      player_roles_clean,
+
+      by = c(
+
+        "player_id",
+
+        "position",
+
+        "team"
+      ),
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    left_join(
+
+      team_context_clean,
+
+      by = "team",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    left_join(
+
+      inputs$career_receiving,
+
+      by = "player_id",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    left_join(
+
+      inputs$current_receiving %>%
+
+        select(
+
+          player_id,
+
+          current_receptions,
+
+          current_receiving_yards,
+
+          current_catch_rate,
+
+          current_ypr,
+
+          current_ypt,
+
+          recent_catch_rate,
+
+          recent_ypr,
+
+          recent_ypt
+        ),
+
+      by = "player_id",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    left_join(
+
+      inputs$career_rushing,
+
+      by = "player_id",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    left_join(
+
+      inputs$current_rushing %>%
+
+        select(
+
+          player_id,
+
+          current_rushing_yards,
+
+          current_ypc
+        ),
+
+      by = "player_id",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    left_join(
+
+      inputs$career_qb,
+
+      by = "player_id",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    left_join(
+
+      inputs$current_qb %>%
+
+        select(
+
+          player_id,
+
+          current_completions,
+
+          current_passing_yards,
+
+          current_passing_tds,
+
+          current_interceptions,
+
+          current_rush_yards,
+
+          current_completion_rate,
+
+          current_pass_yards_per_attempt,
+
+          current_pass_td_rate,
+
+          current_interception_rate,
+
+          current_rush_ypc
+        ),
+
+      by = "player_id",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    left_join(
+
+      inputs$sos %>%
+
+        select(
+
+          opponent_team,
+
+          position,
+
+          sosMultiplier
+        ) %>%
+
+        distinct(
+
+          opponent_team,
+
+          position,
+
+          .keep_all = TRUE
+        ),
+
+      by = c(
+
+        "opponent_team",
+
+        "position"
+      ),
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    left_join(
+
+      inputs$td_rates %>%
+
+        select(
+
+          player_id,
+
+          position,
+
+          rec_td_rate_regressed,
+
+          rush_td_rate_regressed,
+
+          pass_td_rate_regressed
+        ) %>%
+
+        distinct(
+
+          player_id,
+
+          position,
+
+          .keep_all = TRUE
+        ),
+
+      by = c(
+
+        "player_id",
+
+        "position"
+      ),
+
+      relationship =
+        "many-to-one"
+    )
+
+
+  # ==========================================================
+  # PROJECTION CALCULATIONS
+  # ==========================================================
+
+  players <-
+    players %>%
+
+    mutate(
+
+      sosMultiplier =
+        coalesce(
+          sosMultiplier,
+          1
+        ),
+
+      projected_pass_attempts =
+        coalesce(
+          projected_pass_attempts,
+          32
+        ),
+
+      projected_rush_attempts =
+        coalesce(
+          projected_rush_attempts,
+          26
+        ),
+
+      injury_status =
+        coalesce(
+          injury_status,
+          0L
+        ),
+
+      player_available =
+        coalesce(
+          player_available,
+          TRUE
+        ),
+
+      qb_replacement =
+        coalesce(
+          qb_replacement,
+          FALSE
+        ),
+
+      qb_injury_team =
+        coalesce(
+          qb_injury_team,
+          FALSE
+        ),
+
+      qb_receiving_factor =
+        coalesce(
+          qb_receiving_factor,
+          1
+        ),
+
+      qb_rb_factor =
+        coalesce(
+          qb_rb_factor,
+          1
+        ),
+
+      qb_pass_efficiency_factor =
+        coalesce(
+          qb_pass_efficiency_factor,
+          1
+        ),
+
+      qb_pass_td_factor =
+        coalesce(
+          qb_pass_td_factor,
+          1
+        ),
+
+      inherited_qb_rush_share =
+        coalesce(
+          inherited_qb_rush_share,
+          0
+        ),
+
+
+      # ======================================================
+      # RECEIVING EFFICIENCY
+      # ======================================================
+
+      catch_rate =
+        blend_rate(
+
+          coalesce(
+            recent_catch_rate,
+            current_catch_rate
+          ),
+
+          career_catch_rate,
+
+          coalesce(
+            current_targets,
+            0
+          ),
+
+          default =
+            DEFAULT_CATCH_RATE
+        ),
+
+      ypr =
+        blend_rate(
+
+          coalesce(
+            recent_ypr,
+            current_ypr
+          ),
+
+          career_ypr,
+
+          coalesce(
+            current_receptions,
+            0
+          ),
+
+          default =
+            DEFAULT_YPR
+        ),
+
+      ypt =
+        blend_rate(
+
+          coalesce(
+            recent_ypt,
+            current_ypt
+          ),
+
+          safe_divide(
+
+            career_receiving_yards,
+
+            career_targets,
+
+            DEFAULT_YPR *
+              DEFAULT_CATCH_RATE
+          ),
+
+          coalesce(
+            current_targets,
+            0
+          ),
+
+          default =
+
+            DEFAULT_YPR *
+            DEFAULT_CATCH_RATE
+        ),
+
+
+      # ======================================================
+      # RUSHING EFFICIENCY
+      # ======================================================
+
+      ypc =
+        blend_rate(
+
+          current_ypc,
+
+          career_ypc,
+
+          coalesce(
+            current_carries,
+            0
+          ),
+
+          default =
+            DEFAULT_YPC
+        ),
+
+
+      # ======================================================
+      # QB EFFICIENCY
+      # ======================================================
+
+      qb_completion_rate =
+        blend_rate(
+
+          current_completion_rate,
+
+          completion_rate,
+
+          coalesce(
+            current_attempts,
+            0
+          ),
+
+          default =
+            DEFAULT_COMPLETION_RATE
+        ),
+
+      qb_pass_yards_per_attempt =
+        blend_rate(
+
+          current_pass_yards_per_attempt,
+
+          pass_yards_per_attempt,
+
+          coalesce(
+            current_attempts,
+            0
+          ),
+
+          default =
+            DEFAULT_PASS_YPC
+        ),
+
+      qb_pass_td_rate =
+        blend_rate(
+
+          current_pass_td_rate,
+
+          pass_td_rate,
+
+          coalesce(
+            current_attempts,
+            0
+          ),
+
+          default =
+            0.04
+        ),
+
+      qb_interception_rate =
+        blend_rate(
+
+          current_interception_rate,
+
+          interception_rate,
+
+          coalesce(
+            current_attempts,
+            0
+          ),
+
+          default =
+            0.025
+        ),
+
+      qb_rush_ypc =
+        blend_rate(
+
+          current_rush_ypc,
+
+          rush_ypc,
+
+          coalesce(
+            current_carries,
+            0
+          ),
+
+          default =
+            DEFAULT_QB_RUSH_YPC
+        ),
+
+
+      # ======================================================
+      # OPPORTUNITY
+      # ======================================================
+
+      projected_targets =
+
+        if_else(
+
+          position %in%
+            c(
+              "WR",
+              "TE",
+              "RB"
+            ),
+
+          projected_pass_attempts *
+            coalesce(
+              target_share,
+              0
+            ),
+
+          0
+        ),
+
+
+      # ======================================================
+      # CARRIES
+      # ======================================================
+
+      projected_carries =
+
+        case_when(
+
+          position == "RB" ~
+
+            projected_rush_attempts *
+
+            coalesce(
+              rush_share,
+              0
+            ) *
+
+            coalesce(
+              qb_rb_factor,
+              1
+            ),
+
+          position == "QB" &
+            qb_replacement ~
+
+            projected_rush_attempts *
+
+            inherited_qb_rush_share,
+
+          position == "QB" ~
+
+            coalesce(
+              blended_carries_pg,
+              0
+            ),
+
+          TRUE ~
+            0
+        ),
+
+
+      # ======================================================
+      # QB PASSING VOLUME
+      # ======================================================
+
+      projected_qb_pass_attempts =
+
+        case_when(
+
+          position == "QB" &
+            injury_status == 1 ~
+
+            0,
+
+          position == "QB" &
+            qb_replacement ~
+
+            projected_pass_attempts *
+            BACKUP_QB_PASS_VOLUME_FACTOR,
+
+          position == "QB" ~
+
+            projected_pass_attempts,
+
+          TRUE ~
+
+            0
+        ),
+
+
+      # ======================================================
+      # RECEIVING PRODUCTION
+      # ======================================================
+
+      projected_receptions =
+
+        projected_targets *
+        catch_rate,
+
+
+      projected_rec_yards =
+
+        projected_receptions *
+        ypr *
+        sosMultiplier *
+        qb_receiving_factor,
+
+
+      # ======================================================
+      # RUSHING PRODUCTION
+      # ======================================================
+
+      projected_rush_yards =
+
+        if_else(
+
+          position == "RB",
+
+          projected_carries *
+            ypc *
+            sosMultiplier,
+
+          0
+        ),
+
+
+      # ======================================================
+      # QB PASSING
+      # ======================================================
+
+      projected_qb_completions =
+
+        if_else(
+
+          position == "QB",
+
+          projected_qb_pass_attempts *
+            qb_completion_rate,
+
+          0
+        ),
+
+
+      projected_pass_yards =
+
+        if_else(
+
+          position == "QB",
+
+          projected_qb_pass_attempts *
+            qb_pass_yards_per_attempt *
+            sosMultiplier *
+            qb_pass_efficiency_factor,
+
+          0
+        ),
+
+
+      projected_interceptions =
+
+        if_else(
+
+          position == "QB",
+
+          projected_qb_pass_attempts *
+            qb_interception_rate,
+
+          0
+        ),
+
+
+      # ======================================================
+      # QB RUSHING
+      # ======================================================
+
+      projected_qb_rush_yards =
+
+        if_else(
+
+          position == "QB",
+
+          projected_carries *
+            qb_rush_ypc,
+
+          0
+        ),
+
+
+      # ======================================================
+      # TOUCHDOWNS
+      # ======================================================
+
+      projected_rec_td =
+
+        if_else(
+
+          position %in%
+            c(
+              "WR",
+              "TE",
+              "RB"
+            ),
+
+          projected_targets *
+            coalesce(
+              rec_td_rate_regressed,
+              0
+            ),
+
+          0
+        ),
+
+
+      projected_rush_td =
+
+        if_else(
+
+          position %in%
+            c(
+              "RB",
+              "QB"
+            ),
+
+          projected_carries *
+            coalesce(
+              rush_td_rate_regressed,
+              0
+            ),
+
+          0
+        ),
+
+
+      projected_qb_pass_td =
+
+        if_else(
+
+          position == "QB",
+
+          projected_qb_pass_attempts *
+
+            coalesce(
+              pass_td_rate_regressed,
+              0.04
+            ) *
+
+            qb_pass_td_factor,
+
+          0
+        ),
+
+
+      # ======================================================
+      # FANTASY POINTS
+      # ======================================================
+
+      projected_fantasy_points =
+
+        calculate_fantasy_points(
+
+          pass_yds =
+            projected_pass_yards,
+
+          pass_td =
+            projected_qb_pass_td,
+
+          passing_interceptions =
+            projected_interceptions,
+
+          rush_yds =
+
+            if_else(
+
+              position == "QB",
+
+              projected_qb_rush_yards,
+
+              projected_rush_yards
+            ),
+
+          rush_td =
+            projected_rush_td,
+
+          receptions =
+            projected_receptions,
+
+          rec_yds =
+            projected_rec_yards,
+
+          rec_td =
+            projected_rec_td,
+
+          fumbles =
+            0
+        ),
+
+
+      week =
+        as.integer(
+          projection_week
+        )
+    )
+
+
+  # ==========================================================
+  # HARD CURRENT-WEEK INJURY LOOKUP
+  # ==========================================================
+  #
+  # This is intentionally performed AGAIN after all projection
+  # calculations.
+  #
+  # That means even if an earlier join failed or a redistribution
+  # calculation accidentally gave an injured player opportunity,
+  # status 1 still overrides the final projection.
+  #
+  # Players not in the injury CSV receive status 0.
+  # ==========================================================
+
+  players <-
+    players %>%
+
+    select(
+      -any_of(
+        "injury_status"
+      )
+    ) %>%
+
+    left_join(
+
+      injury_status_long %>%
+
+        filter(
+
+          season ==
+            CURRENT_SEASON,
+
+          week ==
+            projection_week
+        ) %>%
+
+        select(
+
+          player_key,
+
+          injury_status
+        ) %>%
+
+        distinct(
+          player_key,
+          .keep_all = TRUE
+        ),
+
+      by = "player_key",
+
+      relationship =
+        "many-to-one"
+    ) %>%
+
+    mutate(
+
+      injury_status =
+        coalesce(
+          injury_status,
+          0L
+        )
+    )
+
+
+  # ==========================================================
+  # HARD INJURY OVERRIDE
+  #
+  # STATUS 1:
+  #   NO FANTASY POINTS
+  #   NO TARGETS
+  #   NO RECEPTIONS
+  #   NO RECEIVING YARDS
+  #   NO CARRIES
+  #   NO RUSHING YARDS
+  #   NO PASSING
+  #
+  # STATUS 2:
+  #   NORMAL PROJECTION
+  # ==========================================================
+
+  players <-
+    players %>%
+
+    mutate(
+
+      projected_targets =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_targets,
+            0
+          )
+        ),
+
+      projected_receptions =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_receptions,
+            0
+          )
+        ),
+
+      projected_rec_yards =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_rec_yards,
+            0
+          )
+        ),
+
+      projected_rec_td =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_rec_td,
+            0
+          )
+        ),
+
+      projected_carries =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_carries,
+            0
+          )
+        ),
+
+      projected_rush_yards =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_rush_yards,
+            0
+          )
+        ),
+
+      projected_rush_td =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_rush_td,
+            0
+          )
+        ),
+
+      projected_qb_pass_attempts =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_qb_pass_attempts,
+            0
+          )
+        ),
+
+      projected_qb_completions =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_qb_completions,
+            0
+          )
+        ),
+
+      projected_pass_yards =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_pass_yards,
+            0
+          )
+        ),
+
+      projected_interceptions =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_interceptions,
+            0
+          )
+        ),
+
+      projected_qb_pass_td =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_qb_pass_td,
+            0
+          )
+        ),
+
+      projected_qb_rush_yards =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_qb_rush_yards,
+            0
+          )
+        ),
+
+      # ------------------------------------------------------
+      # FINAL ABSOLUTE POINTS OVERRIDE
+      # ------------------------------------------------------
+
+      projected_fantasy_points =
+
+        if_else(
+
+          injury_status == 1,
+
+          0,
+
+          coalesce(
+            projected_fantasy_points,
+            0
+          )
+        )
+    )
+
+
+  # ==========================================================
+  # FINAL CLEANUP
+  # ==========================================================
+
+  players %>%
+
+    filter(
+
+      !is.na(
+        opponent_team
+      )
+    ) %>%
+
+    distinct(
+
+      player_id,
+
+      position,
+
+      week,
+
+      .keep_all = TRUE
+    )
+}
+
+
+# ============================================================
+# BUILD ALL 18 WEEKS
+# ============================================================
+
+weekly_projection_list <-
+  vector(
+    "list",
+    18
+  )
+
+
+for (projection_week in seq_len(18)) {
+
+  message("----------------------------------------")
+
+  message(
+    "Building projection for Week ",
+    projection_week
+  )
+
+
+  inputs <-
+    build_baseline_for_week(
+      projection_week
+    )
+
+
+  weekly_projection_list[[projection_week]] <-
+    build_projection_for_week(
+
+      projection_week =
+        projection_week,
+
+      inputs =
+        inputs
+    )
+}
+
+# ============================================================
+# COMBINE PROJECTIONS
+# ============================================================
+
+all_weekly_projections <-
+  bind_rows(weekly_projection_list) %>%
+  filter(
+    !is.na(player_id),
+    !is.na(position),
+    !is.na(week),
+    is.finite(projected_fantasy_points)
+  ) %>%
+  distinct(
+    player_id,
+    position,
+    week,
+    .keep_all = TRUE
+  )
+
+
+# ============================================================
+# FINAL INJURY SAFETY NET
+# ============================================================
+
+# Create consistent player keys for matching.
+make_player_key <- function(x) {
+  x <- tolower(trimws(as.character(x)))
+
+  # Remove punctuation and spaces
+  x <- gsub("[^a-z0-9]", "", x)
+
+  # Remove suffixes
+  x <- sub("(jr|sr|ii|iii|iv|v)$", "", x)
+
+  # Handle known player-name collisions
+  x <- dplyr::case_when(
+    x %in% c("bijanrobinson", "brobinsonbijan") ~ "bijanrobinson",
+    x %in% c("brianrobinson", "brianrobinsonjr") ~ "brianrobinson",
+    TRUE ~ x
+  )
+
+  x
+}
+
+# Add player keys to the projections.
+all_weekly_projections <-
+  all_weekly_projections %>%
+  mutate(
+    player_key = make_player_key(player_name),
+    week = as.integer(week)
+  )
+
+# Prepare the injury lookup.
+injury_lookup <-
+  injury_status_long %>%
+  mutate(
+    player_key = make_player_key(player_key),
+    week = as.integer(week),
+    injury_status = as.integer(injury_status)
+  ) %>%
+  select(
+    player_key,
+    week,
+    injury_status
+  ) %>%
+  distinct(
+    player_key,
+    week,
+    .keep_all = TRUE
+  )
+
+# Join injury statuses and enforce zero points for full-week absences.
+all_weekly_projections <-
+  all_weekly_projections %>%
+  select(-any_of("injury_status")) %>%
+  left_join(
+    injury_lookup,
+    by = c("player_key", "week"),
+    relationship = "many-to-one"
+  ) %>%
+  mutate(
+    injury_status = coalesce(injury_status, 0L),
+    projected_fantasy_points = if_else(
+      injury_status == 1,
+      0,
+      projected_fantasy_points
+    )
+  )
+
+# ============================================================
+# VERIFY INJURY RULE
+# ============================================================
+
+injury_check <-
+  all_weekly_projections %>%
+  filter(injury_status == 1) %>%
+  arrange(week, player_name)
+
+print(injury_check)
+
+injury_validation <-
+  all_weekly_projections %>%
+  filter(
+    injury_status == 1,
+    projected_fantasy_points != 0
+  )
+
+if (nrow(injury_validation) > 0) {
+  print(injury_validation)
+
+  stop(
+    "INJURY VALIDATION FAILED: unavailable players have non-zero projections."
+  )
+} else {
+  message(
+    "INJURY VALIDATION PASSED: all matched status-1 projections equal zero."
+  )
+}
+
+# ============================================================
+# SORT FINAL DATA
+# ============================================================
+
+all_weekly_projections <-
+  all_weekly_projections %>%
+
+  arrange(
+
+    week,
+
+    desc(
+      projected_fantasy_points
+    )
+  )
+
+
+# ============================================================
+# FANTASYHUB PLAYER ID LOOKUP
+# ============================================================
+
+players_weekly_ids <- jsonlite::read_json(
+  "/Applications/FantasyHub/fantasy-hub/src/data/players_weekly.json",
+  simplifyVector = TRUE
+) %>%
+  as_tibble() %>%
+  transmute(
+    fantasy_id = as.character(id),
+    fantasy_name = as.character(name),
+    position = as.character(pos),
+    team = as.character(team)
+  )
+
+qb_weekly_ids <- jsonlite::read_json(
+  "/Applications/FantasyHub/fantasy-hub/src/data/qb_weekly.json",
+  simplifyVector = TRUE
+) %>%
+  as_tibble() %>%
+  transmute(
+    fantasy_id = as.character(id),
+    fantasy_name = as.character(name),
+    position = as.character(pos),
+    team = as.character(team)
+  )
+
+# ============================================================
+# FANTASYHUB LOOKUP USING FULL PLAYER NAMES
+# ============================================================
+
+fantasyhub_player_lookup <-
+  bind_rows(
+    players_weekly_ids,
+    qb_weekly_ids
+  ) %>%
+  mutate(
+    player_key = make_player_key(fantasy_name)
+  ) %>%
+  distinct(
+    player_key,
+    position,
+    team,
+    .keep_all = TRUE
+  )
+
+# ============================================================
+# RECOVER FULL NFL PLAYER NAMES USING NFL PLAYER ID
+# ============================================================
+
+nfl_player_name_lookup <-
+  weekly_original %>%
+  transmute(
+    nfl_player_id = as.character(player_id),
+    source_player_name = coalesce(
+      as.character(player_display_name),
+      as.character(player_name)
+    )
+  ) %>%
+  filter(
+    !is.na(nfl_player_id),
+    !is.na(source_player_name)
+  ) %>%
+  distinct(
+    nfl_player_id,
+    .keep_all = TRUE
+  )
+
+# ============================================================
+# MATCH NFL PROJECTIONS TO FANTASYHUB PLAYERS
+# ============================================================
+
+all_weekly_projections <-
+  all_weekly_projections %>%
+  mutate(
+    nfl_player_id = as.character(player_id)
+  ) %>%
+  left_join(
+    nfl_player_name_lookup,
+    by = "nfl_player_id",
+    relationship = "many-to-one"
+  ) %>%
+  mutate(
+    player_key = make_player_key(source_player_name)
+  ) %>%
+  left_join(
+    fantasyhub_player_lookup,
+    by = c(
+      "player_key",
+      "position",
+      "team"
+    ),
+    relationship = "many-to-one"
+  ) %>%
+  mutate(
+    player_name = coalesce(
+      fantasy_name,
+      source_player_name,
+      player_name
+    )
+  )
+
+# ============================================================
+# CHECK FOR UNMATCHED PLAYERS
+# ============================================================
+
+unmatched_players <-
+  all_weekly_projections %>%
+  filter(is.na(fantasy_id)) %>%
+  distinct(
+    player_name,
+    position,
+    team,
+    nfl_player_id
+  )
+
+print(unmatched_players)
+
+message(
+  "Players matched: ",
+  sum(!is.na(all_weekly_projections$fantasy_id)),
+  " / ",
+  nrow(all_weekly_projections)
+)
+
+
+# ============================================================
+# FINAL OUTPUT COLUMNS
+# ============================================================
+
+all_weekly_projections <-
+  all_weekly_projections %>%
+  select(
+    player_id = fantasy_id,
+    nfl_player_id = player_id,
+    player_name = player_name,
+    position,
+    team,
+    week,
+    opponent_team,
+    projected_fantasy_points
+  )
+
+# ============================================================
+# WEEK COUNTS
+# ============================================================
+
+week_counts <-
+  all_weekly_projections %>%
+
+  count(
+
+    week,
+
+    name =
+      "players"
+  ) %>%
+
+  arrange(
+    week
+  )
+
+
+print(
+  week_counts
+)
+
+
+# ============================================================
+# FINAL STATUS
+# ============================================================
+
+message(
+  "========================================"
+)
+
+message(
+  "FINAL PROJECTION DATASET"
+)
+
+message(
+  "Rows: ",
+
+  nrow(
+    all_weekly_projections
+  )
+)
+
+message(
+  "Players: ",
+
+  n_distinct(
+    all_weekly_projections$player_id
+  )
+)
+
+message(
+  "Weeks: ",
+
+  paste(
+
+    sort(
+      unique(
+        all_weekly_projections$week
+      )
+    ),
+
+    collapse = ", "
+  )
+)
+
+message(
+  "========================================"
+)
+
+
+# ============================================================
+# UPCOMING WEEK
+# ============================================================
+
+current_season_weeks <-
+  weekly_original %>%
+
+  filter(
+
+    season ==
+      CURRENT_SEASON
+  ) %>%
+
+  pull(
+    week
+  )
+
+
+UPCOMING_WEEK <-
+
+  if (
+
+    length(
+      current_season_weeks
+    ) == 0
+
+  ) {
+
+    1
+
+  } else {
+
+    min(
+
+      max(
+        current_season_weeks,
+        na.rm = TRUE
+      ) + 1,
+
+      18L
+    )
+  }
+
+
+top_upcoming_players <-
+  all_weekly_projections %>%
+
+  filter(
+
+    week ==
+      UPCOMING_WEEK
+  ) %>%
+
+  arrange(
+
+    desc(
+      projected_fantasy_points
+    )
+  ) %>%
+
+  slice_head(
+    n = 25
+  )
+
+
+print(
+  top_upcoming_players
+)
+
+
+write_json(
+  all_weekly_projections,
+  "/Applications/FantasyHub/fantasy-hub/src/data/weekly_proj.json",
+  auto_unbox = TRUE,
+  na = "null",
+  pretty = TRUE
+)
+```
