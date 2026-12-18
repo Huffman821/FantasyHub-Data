@@ -1,0 +1,1208 @@
+team,position,player_id,player_key,player_name,new_team,transaction_type,effective_week
+ARI,RB,jeremiyahlove,jlove,Jeremiyah Love,ARI,designated_return_ir,13
+ARI,RB,jermarjefferson,jjefferson,Jermar Jefferson,,signed_practice_squad,13
+ARI,WR,keshawnwilliams,kwilliams,Ke'Shawn Williams,ARI,signed_active_roster,13
+ARI,WR,devinduvernay,dduvernay,Devin Duvernay,,released,13
+ARI,WR,shedrickjackson,sjackson,Shedrick Jackson,,released_practice_squad,13
+ARI,TE,kennyyeboah,kyeboah,Kenny Yeboah,,released_practice_squad,13
+ARI,QB,kedonslovis,kslovis,Kedon Slovis,ARI,elevated,13
+ARI,RB,jermarjefferson,jjefferson,Jermar Jefferson,,released_practice_squad,13
+ARI,WR,phillipdorsettii,pdorsett,Phillip Dorsett II,ARI,elevated,12
+ARI,RB,jeromeford,jford,Jerome Ford,ARI,elevated,12
+ARI,WR,zayjones,zjones,Zay Jones,ARI,elevated,12
+ARI,QB,kedonslovis,kslovis,Kedon Slovis,ARI,claimed_waivers,12
+ARI,WR,bubmeans,bmeans,Bub Means,,signed_practice_squad,11
+ARI,WR,jamesproche,jproche,James Proche,,released_practice_squad,11
+ARI,WR,ronniebell,rbell,Ronnie Bell,,signed_practice_squad,11
+ARI,WR,jamesprocheii,jproche,James Proche II,,released_practice_squad,11
+ARI,WR,zayjones,zjones,Zay Jones,ARI,elevated,10
+ARI,WR,zayflowers,zflowers,Zay Flowers,ARI,elevated,10
+ARI,TE,hunterlong,hlong,Hunter Long,ARI,activated_ir,10
+ARI,QB,joshjohnson,jjohnson,Josh Johnson,ARI,signed_active_roster,10
+ARI,QB,joeyaguilar,jaguilar,Joey Aguilar,ARI,signed_active_roster,10
+ARI,WR,phillipdorsett,pdorsett,Phillip Dorsett,,signed_practice_squad,10
+ARI,WR,phillipdorsettii,pdorsett,Phillip Dorsett II,,signed_practice_squad,10
+ARI,QB,gardnerminshewi,gminshew,Gardner Minshew,ARI,placed_ir,10
+ARI,WR,michaelwilson,mwilson,Michael Wilson,ARI,placed_ir,10
+ARI,TE,rivaldofairweather,rfairweather,Rivaldo Fairweather,,released_practice_squad,10
+ARI,RB,jermarjefferson,jjefferson,Jermar Jefferson,,released_practice_squad,10
+ARI,RB,isaiahadams,iUNKNOWN,Isaiah Adams,,excluded,9
+ARI,RB,jermarjefferson,jjefferson,Jermar Jefferson,,signed_practice_squad,9
+ARI,QB,jacobybrissett,jbrissett,Jacoby Brissett,BAL,traded,9
+ARI,WR,jamesproche,jproche,James Proche,,signed_practice_squad,9
+ARI,WR,harrisonwallaceiii,hwallace,Harrison Wallace III,ARI,signed_active_roster,9
+ARI,TE,rivaldofairweather,rfairweather,Rivaldo Fairweather,,signed_practice_squad,9
+ARI,WR,kendrickbourne,kbourne,Kendrick Bourne,ARI,placed_ir,9
+ARI,RB,jeremiyahlove,jlove,Jeremiyah Love,ARI,placed_ir,9
+ARI,TE,kennyyeboah,kyeboah,Kenny Yeboah,,placed_practice_squad_ir,9
+ARI,WR,zayjones,zjones,Zay Jones,,signed_practice_squad,8
+ARI,WR,zayjones,zjones,Zay Jones,ARI,signed,8
+ARI,RB,evanhull,ehull,Evan Hull,ARI,signed_active_roster,8
+ARI,TE,shawnbowman,sbowman,Shawn Bowman,,signed_practice_squad,7
+ARI,RB,jeromeford,jford,Jerome Ford,,signed_practice_squad,6
+ARI,WR,shedrickjackson,sjackson,Shedrick Jackson,,signed_practice_squad,6
+ARI,WR,marvinharrisonjr,mharrison,Marvin Harrison Jr.,HOU,traded,6
+ARI,TE,teaganquitiorano,tquitoriano,Teagan Quitoriano,ARI,signed_active_roster,5
+ARI,TE,hunterlong,hlong,Hunter Long,ARI,placed_ir,5
+ARI,TE,kennyyeboah,kyeboah,Kenny Yeboah,,signed_practice_squad,5
+ARI,RB,coreykiner,ckiner,Corey Kiner,NE,traded,0
+ARI,WR,xavierweaver,xweaver,Xavier Weaver,ARI,placed_ir,0
+ARI,RB,treybenson,tbenson,Trey Benson,ARI,waived_injured,0
+ARI,RB,trestewart,tstewart,Tre Stewart,ARI,signed,0
+ARI,TE,baylorcupp,bcupp,Baylor Cupp,,released,0
+ARI,WR,brysongreen,bgreen,Bryson Green,,released,0
+ARI,TE,baylorcupp,bcupp,Baylor Cupp,,signed,0
+ARI,TE,jamesongeers,jgeers,Jameson Geers,ARI,placed_ir,0
+ARI,TE,shawnbowman,sbowman,Shawn Bowman,,signed,0
+ARI,TE,kennyyeboah,kyeboah,Kenny Yeboah,ARI,placed_ir,0
+ARI,RB,evanhull,ehull,Evan Hull,ARI,claimed_waivers,0
+ARI,WR,tejhuanpalmer,tpalmer,Tejhuan Palmer,,waived,0
+ARI,RB,chriscollier,ccollier,Chris Collier,,waived,0
+
+ATL,RB,brianrobinsonjr,brobinson,Brian Robinson Jr.,ATL,designated_return_ir,15
+ATL,QB,michaelpenixjr,mpenix,Michael Penix Jr.,ATL,placed_ir,14
+ATL,QB,danieljones,djones,Daniel Jones,,signed_practice_squad,14
+ATL,QB,tuatagovailoa,ttagovailoa,Tua Tagovailoa,,released,13
+ATL,RB,jammiller,jmiller,Jam Miller,ATL,signed_active_roster,13
+ATL,RB,jammiller,jmiller,Jam Miller,ATL,elevated,13
+ATL,WR,beauxcollins,bcollins,Beaux Collins,ATL,activated_ir,10
+ATL,RB,khalilherbert,kherbert,Khalil Herbert,ATL,signed_active_roster,10
+ATL,RB,brianrobinsonjr,brobinson,Brian Robinson Jr.,ATL,placed_ir,10
+ATL,QB,andydalton,adalton,Andy Dalton,ATL,signed,8
+ATL,QB,cooperrush,crush,Cooper Rush,,released,8
+ATL,TE,ejjenkins,ejenkins,E.J. Jenkins,,signed_practice_squad,8
+ATL,TE,jackvelling,jvelling,Jack Velling,,released_practice_squad,8
+ATL,WR,jakobilane,jlane,Ja'Kobi Lane,ATL,activated_ir,7
+ATL,WR,jakobilane,jlane,Ja'Kobi Lane,ATL,designated_return_ir,7
+ATL,WR,chrismoore,cmoore,Chris Moore,,signed_practice_squad,7
+ATL,WR,chrismoore,cmoore,Chris Moore,,released,7
+ATL,WR,xavierguillory,xguillory,Xavier Guillory,,released_practice_squad,7
+ATL,TE,nickmuse,nmuse,Nick Muse,ATL,signed_active_roster,3
+ATL,RB,khalilherbert,kherbert,Khalil Herbert,,signed_practice_squad,3
+ATL,TE,nickmuse,nmuse,Nick Muse,ATL,elevated,2
+ATL,WR,beauxcollins,bcollins,Beaux Collins,ATL,signed,0
+ATL,RB,treysermon,tsermon,Trey Sermon,ATL,placed_ir,0
+ATL,WR,lemeekebrockington,lbrockington,Le'Meke Brockington,,waived,0
+ATL,WR,kristianwilkerson,kwilkerson,Kristian Wilkerson,,released,0
+ATL,RB,jahquezrobinson,jrobinson,Jahquez Robinson,ATL,reverted_ir,0
+ATL,RB,jonathanward,jward,Jonathan Ward,ATL,signed,0
+ATL,QB,austinreed,areed,Austin Reed,ATL,signed,0
+ATL,QB,skylarthompson,sthompson,Skylar Thompson,ATL,placed_ir,0
+ATL,WR,kristianwilkerson,kwilkerson,Kristian Wilkerson,ATL,signed,0
+ATL,TE,nickmuse,nmuse,Nick Muse,ATL,signed,0
+
+BAL,WR,ihmirsmithmarsette,ismithmarsette,Ihmir Smith-Marsette,,released_practice_squad,15
+BAL,WR,ihmirsmithmarsette,ismithmarsette,Ihmir Smith-Marsette,,signed_practice_squad,14
+BAL,QB,austinreed,areed,Austin Reed,,signed_practice_squad,13
+BAL,WR,devinduvernay,dduvernay,Devin Duvernay,,signed_practice_squad,13
+BAL,WR,gagelarvadain,glarvadain,Gage Larvadain,BAL,signed_active_roster,12
+BAL,TE,nickvannett,nvannett,Nick Vannett,BAL,signed_active_roster,12
+BAL,QB,kedonslovis,kslovis,Kedon Slovis,,waived,12
+BAL,WR,lajohntaywester,lwester,LaJohntay Wester,,waived,12
+BAL,TE,nickvannett,nvannett,Nick Vannett,BAL,elevated,12
+BAL,RB,adamrandall,arandall,Adam Randall,BAL,activated_ir,11
+BAL,WR,chrismoore,cmoore,Chris Moore,BAL,elevated,11
+BAL,TE,nickvannett,nvannett,Nick Vannett,BAL,elevated,11
+BAL,TE,nickvannett,nvannett,Nick Vannett,,signed_practice_squad,10
+BAL,RB,lucasscott,lscott,Lucas Scott,,signed_practice_squad,10
+BAL,TE,nickvannett,nvannett,Nick Vannett,,released,10
+BAL,QB,jacobybrissett,jbrissett,Jacoby Brissett,BAL,acquired_trade,9
+BAL,QB,lamarjackson,ljackson,Lamar Jackson,BAL,placed_ir,9
+BAL,QB,tylerhuntley,thuntley,Tyler Huntley,BAL,placed_ir,9
+BAL,QB,austinreed,areed,Austin Reed,BAL,signed_active_roster,9
+BAL,QB,kedonslovis,kslovis,Kedon Slovis,BAL,signed_practice_squad,9
+BAL,QB,austinreed,areed,Austin Reed,,signed_practice_squad,9
+BAL,RB,adamrandall,arandall,Adam Randall,BAL,designated_return_ir,8
+BAL,RB,jonathanward,jward,Jonathan Ward,,released_practice_squad,8
+BAL,WR,jakobilane,jlane,Ja'Kobi Lane,BAL,activated_ir,7
+BAL,WR,jakobilane,jlane,Ja'Kobi Lane,BAL,designated_return_ir,7
+BAL,WR,chrismoore,cmoore,Chris Moore,,signed_practice_squad,7
+BAL,WR,chrismoore,cmoore,Chris Moore,,released,7
+BAL,WR,xavierguillory,xguillory,Xavier Guillory,,released_practice_squad,7
+BAL,WR,shedrickjackson,sjackson,Shedrick Jackson,,released_practice_squad,5
+BAL,WR,shedrickjackson,sjackson,Shedrick Jackson,,signed_practice_squad,4
+BAL,WR,gagelarvadain,glarvadain,Gage Larvadain,,signed_practice_squad,3
+BAL,WR,chrismoore,cmoore,Chris Moore,BAL,elevated,2
+BAL,TE,nickvannett,nvannett,Nick Vannett,,signed_practice_squad,1
+BAL,QB,austinreed,areed,Austin Reed,BAL,signed,0
+BAL,QB,skylarthompson,sthompson,Skylar Thompson,BAL,placed_ir,0
+BAL,RB,jahquezrobinson,jrobinson,Jahquez Robinson,BAL,reverted_ir,0
+BAL,RB,jonathanward,jward,Jonathan Ward,BAL,signed,0
+
+BUF,QB,claytontune,ctune,Clayton Tune,,signed_practice_squad,13
+BUF,WR,tyrellshavers,tshavers,Tyrell Shavers,MIA,reinstated_pup,12
+BUF,QB,shanebuechele,sbuechele,Shane Buechele,,elevated,11
+BUF,WR,trentsherfield,tsherfield,Trent Sherfield,,elevated,11
+BUF,WR,joshpalmer,jpalmer,Josh Palmer,MIA,placed_ir,11
+BUF,WR,chrismoore,cmoore,Chris Moore,,signed_practice_squad,7
+BUF,WR,trentsherfieldsr,tsherfield,Trent Sherfield Sr.,,elevated,6
+BUF,WR,tyrellshavers,tshavers,Tyrell Shavers,MIA,designated_return_pup,5
+BUF,WR,gregdortch,gdortch,Greg Dortch,,signed_practice_squad,4
+BUF,RB,frankgorejr,fgore,Frank Gore Jr.,,elevated,2
+BUF,WR,gregdortch,gdortch,Greg Dortch,,elevated,2
+BUF,WR,quentinskinner,qskinner,Quentin Skinner,,released,0
+BUF,WR,mecolehardmanjr,mhardman,Mecole Hardman Jr.,,released,0
+BUF,WR,dantepettis,dpettis,Dante Pettis,,released,0
+BUF,WR,macdalena,mdalena,Mac Dalena,,waived,0
+
+CAR,RB,jonathonbrooks,jbrooks,Jonathon Brooks,CAR,activated_ir,13
+CAR,WR,xavierlegette,xlegette,Xavier Legette,CAR,placed_ir,13
+CAR,RB,ajdillon,adillon,AJ Dillon,,waived,13
+CAR,TE,joshuasimon,jsimon,Joshua Simon,,signed_practice_squad,11
+CAR,WR,davidmoore,dmoore,David Moore,,signed_practice_squad,10
+CAR,WR,davidmoore,dmoore,David Moore,,released,10
+CAR,WR,xavierlegette,xlegette,Xavier Legette,CAR,activated_ir,10
+CAR,RB,anthonytyusiii,atyusiii,Anthony Tyus III,CAR,signed_active_roster,7
+CAR,RB,trevoretienne,tetienne,Trevor Etienne,CAR,activated_ir,6
+CAR,RB,anthonytyusiii,atyusiii,Anthony Tyus III,,signed_practice_squad,5
+CAR,RB,anthonytyusiii,atyusiii,Anthony Tyus III,,waived,5
+CAR,WR,xavierlegette,xlegette,Xavier Legette,CAR,placed_ir,5
+CAR,WR,davidmoore,dmoore,David Moore,CAR,signed_active_roster,4
+CAR,RB,anthonytyusiii,atyusiii,Anthony Tyus III,CAR,signed_active_roster,4
+CAR,WR,davidmoore,dmoore,David Moore,,elevated,4
+CAR,RB,anthonytyusiii,atyusiii,Anthony Tyus III,,elevated,4
+CAR,RB,jonathonbrooks,jbrooks,Jonathon Brooks,CAR,placed_ir,3
+CAR,WR,ihmirmithmarsette,ismarsette,Ihmir Smith-Marsette,,signed_practice_squad,3
+CAR,WR,ejwilliams,ewilliams,E.J. Williams,,released,3
+CAR,WR,ejwilliams,ewilliams,E.J. Williams,,signed_practice_squad,3
+CAR,WR,jimmyhornjr,jhorn,Jimmy Horn Jr.,,waived,2
+CAR,RB,ahmanimarshall,amarshall,Ahmani Marshall,,signed_practice_squad,1
+CAR,TE,cadenprieskorn,cprieskorn,Caden Prieskorn,,waived,0
+CAR,WR,elijahcooks,ecooks,Elijah Cooks,,waived,0
+CAR,WR,roctaylor,rtaylor,Roc Taylor,,waived,0
+CAR,WR,danchisena,dchisena,Dan Chisena,,waived,0
+CAR,TE,darrenwaller,dwaller,Darren Waller,CAR,signed_active_roster,0
+CAR,TE,chamonmetayer,cmetayer,Chamon Metayer,,waived,0
+CAR,WR,malickmeiga,mmeiga,Malick Meiga,,released_ir,0
+CAR,QB,kyletrask,ktrask,Kyle Trask,CAR,signed_active_roster,0
+CAR,WR,ainiasmith,asmith,Ainias Smith,,waived_injured,0
+CAR,WR,ainiasmith,asmith,Ainias Smith,CAR,reverted_ir,0
+CAR,WR,roctaylor,rtaylor,Roc Taylor,CAR,signed_active_roster,0
+CAR,WR,elijahcooks,ecooks,Elijah Cooks,CAR,signed_active_roster,0
+
+CHI,TE,stephencarlson,scarlson,Stephen Carlson,,placed_ir,15
+CHI,TE,qadirismail,qismail,Qadir Ismail,CHI,signed_active_roster,14
+CHI,TE,rivaldofairweather,rfairweather,Rivaldo Fairweather,CHI,signed_practice_squad,14
+CHI,TE,qadirismail,qismail,Qadir Ismail,CHI,elevated,14
+CHI,RB,salvonahmed,sahmed,Salvon Ahmed,CHI,signed_active_roster,13
+CHI,TE,haydenlarge,hlarge,Hayden Large,CHI,designated_return_ir,13
+CHI,RB,dameonpierce,dpierce,Dameon Pierce,CHI,signed_practice_squad,13
+CHI,TE,qadirismail,qismail,Qadir Ismail,CHI,elevated,13
+CHI,RB,salvonahmed,sahmed,Salvon Ahmed,CHI,elevated,12
+CHI,RB,salvonahmed,sahmed,Salvon Ahmed,CHI,elevated,10
+CHI,QB,millermoss,mmoss,Miller Moss,,released_practice_squad,10
+CHI,TE,stephencarlson,scarlson,Stephen Carlson,CHI,signed_active_roster,10
+CHI,RB,zavierscott,zscott,Zavier Scott,,placed_ir,9
+CHI,RB,zavierscott,zscott,Zavier Scott,CHI,signed_active_roster,8
+CHI,RB,zavierscott,zscott,Zavier Scott,CHI,signed_practice_squad,8
+CHI,TE,colekmet,ckmet,Cole Kmet,,placed_ir,7
+CHI,WR,scottymiller,smiller,Scotty Miller,CHI,signed_practice_squad,5
+CHI,WR,kadendavis,kdavis,Kaden Davis,CHI,elevated,2
+CHI,QB,millermoss,mmoss,Miller Moss,CHI,elevated,2
+CHI,QB,millermoss,mmoss,Miller Moss,CHI,signed_practice_squad,2
+CHI,TE,qadirismail,qismail,Qadir Ismail,CHI,signed_practice_squad,1
+CHI,WR,rayraymccloud,rmccloud,Ray-Ray McCloud,,released_injury_settlement,1
+CHI,RB,colemanbennett,cbennett,Coleman Bennett,,waived,0
+CHI,TE,nikolakal inic,nkalinic,Nikola Kalinic,,waived_injured,0
+CHI,WR,kyronhudson,khudson,Kyron Hudson,,waived_injury_settlement,0
+CHI,WR,rayraymccloud,rmccloud,Ray-Ray McCloud III,CHI,signed_active_roster,0
+
+CIN,QB,seanclifford,sclifford,Sean Clifford,CIN,elevated,13
+CIN,WR,andreiiosivas,aiosivas,Andrei Iosivas,CIN,activated_ir,13
+CIN,TE,joshkattus,jkattus,Josh Kattus,,released_practice_squad_ir,12
+CIN,WR,andreiiosivas,aiosivas,Andrei Iosivas,CIN,designated_return_ir,11
+CIN,TE,camgrandy,cgrandy,Cam Grandy,CIN,signed_active_roster,8
+CIN,TE,cadenprieskorn,cprieskorn,Caden Prieskorn,CIN,signed_practice_squad,8
+CIN,TE,erickall,eall,Erick All Jr.,,placed_ir,8
+CIN,TE,joshkattus,jkattus,Josh Kattus,,placed_practice_squad_ir,8
+CIN,TE,joshkattus,jkattus,Josh Kattus,CIN,signed_practice_squad,7
+CIN,TE,tannerhudson,thudson,Tanner Hudson,,placed_ir,7
+CIN,WR,keshawnwilliams,kwilliams,Ke'Shawn Williams,CIN,signed_practice_squad,5
+CIN,WR,mitchelltinsley,mtinsley,Mitchell Tinsley,CIN,signed_active_roster,5
+CIN,TE,tannerhudson,thudson,Tanner Hudson,CIN,signed_active_roster,5
+CIN,WR,andreiiosivas,aiosivas,Andrei Iosivas,,placed_ir,4
+CIN,TE,tannerhudson,thudson,Tanner Hudson,CIN,elevated,4
+CIN,QB,joshjohnson,jjohnson,Josh Johnson,CIN,elevated,3
+CIN,TE,tannerhudson,thudson,Tanner Hudson,CIN,elevated,2
+CIN,QB,joshjohnson,jjohnson,Josh Johnson,CIN,signed_practice_squad,1
+CIN,TE,tannerhudson,thudson,Tanner Hudson,CIN,signed_practice_squad,1
+CIN,RB,garybrightwell,gbrightwell,Gary Brightwell,,released,0
+CIN,QB,joshjohnson,jjohnson,Josh Johnson,,released,0
+CIN,RB,kentrelbullock,kbullock,Kentrel Bullock,,waived,0
+CIN,RB,jamalhaynes,jhaynes,Jamal Haynes,,waived,0
+CIN,RB,kendallmilton,kmilton,Kendall Milton,,waived,0
+CIN,QB,seanclifford,sclifford,Sean Clifford,,waived,0
+CIN,TE,camgrandy,cgrandy,Cam Grandy,,waived,0
+CIN,TE,joshkattus,jkattus,Josh Kattus,,waived,0
+CIN,WR,xavierjohnson,xjohnson,Xavier Johnson,,waived,0
+CIN,WR,charliejones,cjones,Charlie Jones,,waived,0
+CIN,WR,jordanmoore,jmoore,Jordan Moore,,waived,0
+CIN,WR,kendricpryor,kpryor,Kendric Pryor,,waived,0
+CIN,WR,noahthomas,nthomas,Noah Thomas,,waived,0
+CIN,WR,mitchelltinsley,mtinsley,Mitch Tinsley,,waived,0
+
+CLE,RB,hassanhaskins,hhaskins,Hassan Haskins,CLE,elevated,12
+CLE,TE,zairemitchellpaden,zmitchellpaden,Zaire Mitchell-Paden,CLE,signed_active_roster,13
+CLE,RB,ulyssesbentleyiv,ubentley,Ulysses Bentley IV,CLE,signed_practice_squad,13
+CLE,QB,deshaunwatson,dwatson,Deshaun Watson,,placed_ir,12
+CLE,WR,dillonbell,dbell,Dillon Bell,CLE,signed_active_roster,12
+CLE,QB,seanclifford,sclifford,Sean Clifford,CLE,elevated,12
+CLE,TE,carsenryan,cryan,Carsen Ryan,CLE,signed_active_roster,12
+CLE,WR,jimmyhornjr,jhorn,Jimmy Horn Jr.,CLE,elevated,12
+CLE,TE,zairemitchellpaden,zmitchellpaden,Zaire Mitchell-Paden,CLE,elevated,12
+CLE,RB,raheimsanders,rsanders,Raheim Sanders,CLE,activated_ir,12
+CLE,RB,jaleelmclaughlin,jmclaughlin,Jaleel McLaughlin,,waived,12
+CLE,TE,zairemitchellpaden,zmitchellpaden,Zaire Mitchell-Paden,CLE,elevated,12
+CLE,TE,carsenryan,cryan,Carsen Ryan,CLE,elevated,12
+CLE,RB,raheimsanders,rsanders,Raheim Sanders,CLE,designated_return_ir,11
+CLE,TE,carsenryan,cryan,Carsen Ryan,CLE,signed_practice_squad,11
+CLE,TE,carsenryan,cryan,Carsen Ryan,,waived,10
+CLE,TE,carsenryan,cryan,Carsen Ryan,CLE,signed_active_roster,10
+CLE,TE,zairemitchellpaden,zmitchellpaden,Zaire Mitchell-Paden,CLE,elevated,10
+CLE,TE,zairemitchellpaden,zmitchellpaden,Zaire Mitchell-Paden,CLE,signed_practice_squad,10
+CLE,TE,johnfitzpatrick,jfitzpatrick,John FitzPatrick,,released_practice_squad,10
+CLE,TE,carsenryan,cryan,Carsen Ryan,CLE,signed_practice_squad,9
+CLE,TE,carsenryan,cryan,Carsen Ryan,CLE,elevated,9
+CLE,TE,carsenryan,cryan,Carsen Ryan,,waived,9
+CLE,TE,carsenryan,cryan,Carsen Ryan,CLE,signed_active_roster,9
+CLE,RB,hassanhaskins,hhaskins,Hassan Haskins,CLE,signed_practice_squad,9
+CLE,WR,xavierguillory,xguillory,Xavier Guillory,CLE,signed_practice_squad,8
+CLE,WR,bubmeans,bmeans,Bub Means,,released_practice_squad_ir,8
+CLE,RB,audricestime,aestime,Audric Estime,,waived,8
+CLE,TE,carsenryan,cryan,Carsen Ryan,CLE,signed_practice_squad,8
+CLE,RB,jaretpatterson,jpatterson,Jaret Patterson,,released_practice_squad,8
+CLE,QB,dillongabriel,dgabriel,Dillon Gabriel,CLE,activated_ir,8
+CLE,TE,carsenryan,cryan,Carsen Ryan,,waived,8
+CLE,RB,dylansampson,dsampson,Dylan Sampson,CLE,activated_ir,7
+CLE,TE,devinculp,dculp,Devin Culp,,released_practice_squad,6
+CLE,WR,bubmeans,bmeans,Bub Means,,placed_practice_squad_ir,6
+CLE,RB,dylansampson,dsampson,Dylan Sampson,CLE,designated_return_ir,6
+CLE,RB,audricestime,aestime,Audric Estime,CLE,signed_active_roster,6
+CLE,RB,raheimsanders,rsanders,Raheim Sanders,,placed_ir,6
+CLE,TE,devinculp,dculp,Devin Culp,CLE,signed_practice_squad,6
+CLE,WR,jamesprocheii,jproche,James Proche II,,released_practice_squad,6
+CLE,RB,jaretpatterson,jpatterson,Jaret Patterson,CLE,signed_practice_squad,5
+CLE,QB,dillongabriel,dgabriel,Dillon Gabriel,CLE,designated_return_ir,5
+CLE,WR,jamesproche,jproche,James Proche,CLE,signed_practice_squad,5
+CLE,RB,ericgray,egray,Eric Gray,,released_practice_squad,5
+CLE,TE,johnfitzpatrick,jfitzpatrick,John FitzPatrick,CLE,signed_practice_squad,3
+CLE,WR,kolewilson,kwilson,Kole Wilson,,released_practice_squad,2
+CLE,WR,jimmyhornjr,jhorn,Jimmy Horn Jr.,CLE,signed_practice_squad,2
+CLE,RB,dylansampson,dsampson,Dylan Sampson,,placed_ir,1
+CLE,RB,jaleelmclaughlin,jmclaughlin,Jaleel McLaughlin,CLE,signed_active_roster,1
+CLE,RB,ericgray,egray,Eric Gray,CLE,signed_practice_squad,1
+CLE,WR,bubmeans,bmeans,Bub Means,CLE,signed_practice_squad,0
+CLE,WR,bryceoliver,boliver,Bryce Oliver,,released_practice_squad,0
+CLE,WR,bryceoliver,boliver,Bryce Oliver,CLE,signed_practice_squad,0
+CLE,QB,dillongabriel,dgabriel,Dillon Gabriel,,placed_ir,0
+CLE,RB,davonbooth,dbooth,Davon Booth,,waived,0
+CLE,RB,ahmanimarshall,amarshall,Ahmani Marshall,,waived,0
+CLE,WR,lukefloriea,lfloriea,Luke Floriea,,waived,0
+CLE,WR,gagelarvadain,glarvadain,Gage Larvadain,,waived,0
+CLE,WR,kolewilson,kwilson,Kole Wilson,,waived,0
+CLE,TE,joeroyer,jroyer,Joe Royer,,placed_nfi,0
+CLE,TE,drewbiber,dbiber,Drew Biber,,waived,0
+CLE,TE,jermainteterryii,jterry,Jermaine Terry II,,waived,0
+CLE,WR,benpatterson,bpatterson,Ben Patterson,,waived,0
+CLE,TE,jackstoll,jstoll,Jack Stoll,,released_injury_settlement,0
+CLE,WR,cedrictillman,ctillman,Cedric Tillman,,waived,0
+CLE,TE,brendenbates,bbates,Brenden Bates,,waived_ir,0
+CLE,TE,drewbiber,dbiber,Drew Biber,CLE,signed_active_roster,0
+CLE,TE,jackstoll,jstoll,Jack Stoll,,placed_ir,0
+CLE,TE,jermainteterryii,jterry,Jermaine Terry,CLE,signed_active_roster,0
+CLE,TE,brendenbates,bbates,Brenden Bates,,waived,0
+CLE,TE,daequanwright,dwright,Dae'Quan Wright,CLE,claimed_waivers,0
+CLE,WR,jamarithrash,jthrash,J amari Thrash,,reverted_ir,0
+CLE,WR,jamarithrash,jthrash,Jamari Thrash,,waived_injured,0
+CLE,WR,aaronanderson,aanderson,Aaron Anderson,,reverted_ir,0
+CLE,WR,aaronanderson,aanderson,Aaron Anderson,,waived_injured,0
+CLE,RB,tjharden,tharden,T.J. Harden,,waived,0
+
+DAL,RB,kendremiller,kmiller,Kendre Miller,DAL,elevated,13
+DAL,WR,marquezvaldesscantling,mvaldesscantling,Marquez Valdes-Scantling,DAL,elevated,13
+DAL,WR,marquezvaldesscantling,mvaldesscantling,Marquez Valdes-Scantling,DAL,signed_practice_squad,12
+DAL,RB,jashauncorbin,jcorbin,Jashaun Corbin,DAL,elevated,11
+DAL,RB,jashauncorbin,jcorbin,Jashaun Corbin,DAL,elevated,11
+DAL,RB,tylergoodson,tgoodson,Tyler Goodson,,placed_ir,10
+DAL,TE,jamesmitchell,jmitchell,James Mitchell,DAL,signed_active_roster,10
+DAL,RB,israelabanikanda,iabanikanda,Israel Abanikanda,DAL,elevated,10
+DAL,WR,jordanhudson,jhudson,Jordan Hudson,DAL,elevated,9
+DAL,TE,jamesmitchell,jmitchell,James Mitchell,DAL,elevated,9
+DAL,RB,kendremiller,kmiller,Kendre Miller,DAL,signed_practice_squad,9
+DAL,RB,jashauncorbin,jcorbin,Jashaun Corbin,DAL,signed_practice_squad,9
+DAL,RB,emaridemercado,edemercado,Emari Demercado,,waived,7
+PHI,QB,joemiltoniii,jmiltoniii,Joe Milton III,PHI,waived,7
+DAL,TE,djrogers,drogers,D.J. Rogers,,waived,7
+DAL,QB,kyletrask,ktrask,Kyle Trask,DAL,signed_practice_squad,6
+DAL,RB,emaridemercado,edemercado,Emari Demercado,DAL,signed_active_roster,5
+DAL,RB,emaridemercado,edemercado,Emari Demercado,,waived,4
+DAL,RB,malikdavis,mdavis,Malik Davis,,placed_ir,1
+DAL,RB,israelabanikanda,iabanikanda,Israel Abanikanda,DAL,signed_practice_squad,1
+DAL,RB,tylergoodson,tgoodson,Tyler Goodson,DAL,signed_active_roster,1
+DAL,RB,israelabanikanda,iabanikanda,Israel Abanikanda,,waived,1
+DAL,RB,jaleelmclaughlin,jmclaughlin,Jaleel McLaughlin,DAL,signed_practice_squad,0
+DAL,TE,messiahswinson,mswinson,Messiah Swinson,DAL,signed_practice_squad,0
+DAL,RB,emaridemercado,edemercado,Emari Demercado,DAL,claimed_waivers,0
+DAL,WR,traeshonholden,tholden,Traeshon Holden,,waived,0
+DAL,WR,traeshonholden,tholden,Traeshon Holden,,waived,0
+DAL,RB,dominicrichardson,drichardson,Dominic Richardson,,waived,0
+DAL,RB,jashauncorbin,jcorbin,Jashaun Corbin,DAL,signed_active_roster,0
+DAL,RB,dominicrichardson,drichardson,Dominic Richardson,,waived,0
+DAL,RB,jashauncorbin,jcorbin,Jashaun Corbin,DAL,signed_active_roster,0
+
+DEN,RB,jaretpatterson,jpatterson,Jaret Patterson,,released_practice_squad,14
+DEN,WR,liljordanhumphrey,lhumphrey,Lil'Jordan Humphrey,,waived,14
+DEN,RB,rjharvey,rharvey,RJ Harvey,DEN,designated_return_ir,12
+DEN,RB,jkdobbins,jdobbins,J.K. Dobbins,,waived_non_injury_settlement,12
+DEN,RB,codyschrader,cschrader,Cody Schrader,DEN,signed_practice_squad,12
+DEN,RB,rjharvey,rharvey,RJ Harvey,DEN,activated_ir,12
+DEN,RB,codyschrader,cschrader,Cody Schrader,,waived,12
+DEN,RB,tylerbadie,tbadie,Tyler Badie,DEN,activated_ir,12
+DEN,RB,codyschrader,cschrader,Cody Schrader,DEN,signed_practice_squad,12
+DEN,RB,codyschrader,cschrader,Cody Schrader,DEN,elevated,11
+DEN,RB,tylerbadie,tbadie,Tyler Badie,DEN,designated_return_ir,11
+DEN,WR,patbryant,pbryant,Pat Bryant,DEN,activated_ir,9
+DEN,RB,codyschrader,cschrader,Cody Schrader,DEN,elevated,9
+DEN,WR,elipancol,epancol,Eli Pancol,DEN,signed_practice_squad,9
+DEN,RB,jaretpatterson,jpatterson,Jaret Patterson,DEN,signed_practice_squad,9
+DEN,WR,camross,cross,Cam Ross,,released_practice_squad,9
+DEN,WR,patbryant,pbryant,Pat Bryant,DEN,designated_return_ir,8
+DEN,RB,rjharvey,rharvey,RJ Harvey,,placed_ir,8
+DEN,WR,elipancol,epancol,Eli Pancol,DEN,signed_practice_squad,7
+DEN,WR,liljordanhumphrey,lhumphrey,Lil'Jordan Humphrey,DEN,signed_active_roster,5
+DEN,WR,patbryant,pbryant,Pat Bryant,,placed_ir,5
+DEN,WR,liljordanhumphrey,lhumphrey,Lil'Jordan Humphrey,DEN,signed_practice_squad,4
+DEN,WR,liljordanhumphrey,lhumphrey,Lil'Jordan Humphrey,,released,4
+DEN,RB,jonahcoleman,jcoleman,Jonah Coleman,,placed_ir,3
+DEN,RB,adamprentice,apr entice,Adam Prentice,DEN,elevated,2
+DEN,WR,liljordanhumphrey,lhumphrey,Lil'Jordan Humphrey,DEN,signed,1
+DEN,WR,liljordanhumphrey,lhumphrey,Lil'Jordan Humphrey,,released,1
+DEN,RB,adamprentice,apr entice,Adam Prentice,DEN,elevated,1
+DEN,WR,kyreduplessis,kduplessis,Kyre Duplessis,,waived,0
+DEN,WR,kyreserowan,krowan,Kyrese Rowan,DEN,signed,0
+
+DET,WR,cedrickwilson,cwilson,Cedrick Wilson,DET,signed_practice_squad,14
+DET,TE,jacksonmeeks,jmeeks,Jackson Meeks,DET,signed_practice_squad,10
+DET,TE,jacksonmeeks,jmeeks,Jackson Meeks,,waived,9
+DET,WR,deandrecarter,dcarter,DeAndre Carter,DET,signed_practice_squad,7
+DET,WR,lawrencekeys,lkeys,Lawrence Keys,,released_practice_squad,7
+DET,WR,tomkennedy,tkennedy,Tom Kennedy,DET,signed_active_roster,1
+DET,WR,cedrickwilson,cwilson,Cedrick Wilson,,released,0
+DET,RB,kyerobichaux,krobichaux,Kye Robichaux,,waived,0
+DET,RB,roydellwilliams,rwilliams,Roydell Williams,DET,signed,0
+DET,RB,trayveonwilliams,twilliams,Trayveon Williams,DET,signed,0
+DET,TE,mileskitselman,mkitselman,Miles Kitselman,,waived,0
+DET,QB,joshuadobbs,jdobbs,Joshua Dobbs,DET,signed,0
+DET,TE,anthonyfirkser,afirkser,Anthony Firkser,,released,0
+DET,TE,nickmuse,nmuse,Nick Muse,,released,0
+DET,WR,tarikblack,tblack,Tarik Black,,released,0
+DET,WR,tarikblack,tblack,Tarik Black,DET,signed,0
+DET,TE,zachhorton,zhorton,Zach Horton,DET,resigned,0
+DET,RB,raheemblackshear,rblackshear,Raheem Blackshear,DET,signed,0
+DET,TE,nickmuse,nmuse,Nick Muse,DET,signed,0
+DET,WR,tomkennedy,tkennedy,Tom Kennedy,,placed_ir,6
+DET,TE,mileskitselman,mkitselman,Miles Kitselman,DET,signed_practice_squad,3
+DET,WR,cedrickwilson,cwilson,Cedrick Wilson,DET,signed_practice_squad,14
+
+GB,TE,tuckerkraft,tkraft,Tucker Kraft,,placed_ir,15
+GB,TE,tannerarkin,tarkin,Tanner Arkin,GB,signed_practice_squad,15
+GB,RB,pierrestron,jstrong,Pierre Strong Jr.,,released_practice_squad,14
+GB,WR,colemanowen,cowen,Coleman Owen,GB,elevated,14
+GB,TE,joshwhyle,jwhyle,Josh Whyle,,placed_ir,10
+GB,TE,drakedabney,ddabney,Drake Dabney,GB,elevated,10
+GB,WR,colemanowen,cowen,Coleman Owen,,waived,10
+GB,WR,skyymoore,smoore,Skyy Moore,GB,activated_ir,10
+GB,RB,chrisbrooks,cbrooks,Chris Brooks,GB,activated_ir,10
+GB,WR,colemanowen,cowen,Coleman Owen,GB,signed_practice_squad,10
+GB,TE,kennyfletcher,kfletcher,Kenny Fletcher Jr.,GB,signed_practice_squad,9
+GB,TE,drakedabney,ddabney,Drake Dabney,GB,elevated,9
+GB,RB,chrisbrooks,cbrooks,Chris Brooks,GB,designated_return_ir,9
+GB,QB,cammiller,cmiller,Cam Miller,GB,signed_practice_squad,8
+GB,QB,kedonslovis,kslovis,Kedon Slovis,GB,waived,8
+GB,WR,colemanowen,cowen,Coleman Owen,GB,signed_active_roster,7
+GB,RB,joshjacobs,jjacobs,Josh Jacobs,GB,activated_exempt_list,7
+GB,WR,savionwilliams,swilliams,Savion Williams,GB,activated_ir,6
+GB,WR,skyymoore,smoore,Skyy Moore,,placed_ir,6
+GB,RB,pierrestron,jstrong,Pierre Strong,GB,signed_active_roster,5
+GB,RB,pierrestron,jstrong,Pierre Strong Jr.,GB,signed_active_roster,5
+GB,WR,savionwilliams,swilliams,Savion Williams,GB,designated_return_ir,5
+GB,RB,damonbankston,dbankston,Damon Bankston,GB,signed_practice_squad,4
+GB,WR,jaydenreed,jreed,Jayden Reed,,placed_ir,4
+GB,WR,colemanowen,cowen,Coleman Owen,GB,signed_practice_squad,4
+GB,RB,damonbankston,dbankston,Damon Bankston,,released_practice_squad,3
+GB,WR,quincyskinner,qskinner,Quincy Skinner,GB,signed_practice_squad,2
+GB,WR,chrishilton,chilton,Chris Hilton Jr.,,released_practice_squad,1
+GB,WR,bomelton,bmelton,Bo Melton,GB,signed_active_roster,1
+GB,WR,bomelton,bmelton,Bo Melton,GB,elevated,1
+GB,WR,bomelton,bmelton,Bo Melton,GB,signed_practice_squad,1
+GB,WR,bomelton,bmelton,Bo Melton,,released,1
+GB,RB,damonbankston,dbankston,Damon Bankston,GB,signed_practice_squad,1
+GB,QB,kedonslovis,kslovis,Kedon Slovis,GB,signed_practice_squad,0
+GB,RB,joshjacobs,jjacobs,Josh Jacobs,,placed_exempt_list,0
+GB,QB,kylemccord,kmccord,Kyle McCord,MIA,traded,0
+GB,TE,markredman,mredman,Mark Redman,GB,acquired_trade,0
+GB,TE,jonnusmith,jsmith,Jonnu Smith,GB,signed,0
+GB,QB,kyrondrones,kdrones,Kyron Drones,,released,0
+GB,TE,rjmaryland,rjmaryland,RJ Maryland,,waived,0
+GB,TE,drewbiber,dbiber,Drew Biber,,waived,0
+GB,WR,kiseanjohnson,kjohnson,Kisean Johnson,GB,signed,0
+GB,WR,chrishilton,chilton,Chris Hilton Jr.,GB,claimed_waivers,0
+GB,TE,mccallancastles,mcastles,McCallan Castles,GB,signed,0
+GB,TE,drewbiber,dbiber,Drew Biber,GB,signed,0
+GB,TE,lukelachey,llachey,Luke Lachey,,waived_injured,0
+GB,TE,rjmaryland,rjmaryland,RJ Maryland,,waived_injured,0
+GB,TE,drewbiber,dbiber,Drew Biber,,released,0
+
+HOU,RB,joshpitsenberger,jpitsenberger,Josh Pitsenberger,HOU,signed_practice_squad,15
+HOU,RB,dareogunbowale,dogunbowale,Dare Ogunbowale,,released_practice_squad,15
+HOU,WR,joshkelly,jkelly,Josh Kelly,HOU,elevated,14
+HOU,RB,davidmontgomery,dmontgomery,David Montgomery,,placed_ir,14
+HOU,RB,jawharjordan,jjordan,Jawhar Jordan,HOU,reinstated_practice_squad,14
+HOU,RB,jawharjordan,jjordan,Jawhar Jordan,HOU,placed_practice_squad_injured_list,14
+HOU,RB,dareogunbowale,dogunbowale,Dare Ogunbowale,HOU,signed_practice_squad,13
+HOU,RB,joshpitsenberger,jpitsenberger,Joshua Pitsenberger,,released_practice_squad,13
+HOU,WR,danielsobkowicz,dsobkowicz,Daniel Sobkowicz,HOU,signed_practice_squad,11
+HOU,RB,dareogunbowale,dogunbowale,Dare Ogunbowale,,released_practice_squad,11
+HOU,WR,nikkoremigio,nremigio,Nikko Remigio,HOU,signed_active_roster,10
+HOU,RB,dareogunbowale,dogunbowale,Dare Ogunbowale,HOU,elevated,10
+HOU,RB,dareogunbowale,dogunbowale,Dare Ogunbowale,,released,10
+HOU,RB,joshpitsenberger,jpitsenberger,Joshua Pitsenberger,HOU,signed_practice_squad,9
+HOU,RB,deucevaughn,dvaughn,Deuce Vaughn,,released_practice_squad,9
+HOU,WR,jaylinnoel,jnoel,Jaylin Noel,,placed_ir,8
+HOU,RB,emaridemercado,emercado,Emari Demercado,HOU,claimed_waivers,8
+HOU,WR,tankdell,tdell,Tank Dell,HOU,activated_ir,7
+HOU,QB,markgronowski,mgronowski,Mark Gronowski,,released_practice_squad,7
+HOU,WR,bryceoliver,boliver,Bryce Oliver,HOU,signed_practice_squad,7
+HOU,RB,deucevaughn,dvaughn,Deuce Vaught,HOU,signed_practice_squad,5
+HOU,QB,markgronowski,mgronowski,Mark Gronowski,HOU,signed,5
+HOU,WR,jaredwayne,jwayne,Jared Wayne,,waived,5
+HOU,WR,tankdell,tdell,Tank Dell,HOU,designated_return_ir,5
+HOU,RB,britishbrooks,bbrooks,British Brooks,,placed_ir,4
+HOU,RB,noahwhittingham,nwhittingham,Noah Whittingham,HOU,placed_practice_squad_injured_list,4
+HOU,WR,treyvhonsaunders,tsaunders,Treyvhon Saunders,HOU,signed_practice_squad,4
+HOU,WR,bryceoliver,boliver,Bryce Oliver,,released_practice_squad,4
+HOU,WR,lewisbond,lbond,Lewis Bond,HOU,elevated,3
+HOU,WR,lewisbond,lbond,Lewis Bond,HOU,elevated,2
+HOU,WR,bryceoliver,boliver,Bryce Oliver,HOU,signed_practice_squad,2
+HOU,QB,markgronowski,mgronowski,Mark Gronowski,,released_practice_squad,2
+HOU,QB,markgronowski,mgronowski,Mark Gronowski,HOU,signed_practice_squad,1
+HOU,WR,brettrypien,brypien,Brett Rypien,,released,1
+HOU,RB,deucevaughn,dvaughn,Deuce Vaughn,,released,1
+HOU,RB,owenwright,owright,Owen Wright,,released,1
+HOU,WR,kayshonboutte,kboutte,Kayshon Boutte,HOU,acquired_trade,0
+HOU,RB,deucevaughn,dvaughn,Deuce Vaughn,HOU,signed,0
+HOU,RB,joshpitsenberger,jpitsenberger,Josh Pitsenberger,,waived,0
+HOU,WR,juwannwinfree,jwinfree,Juwann Winfree,,released,0
+HOU,WR,jhaquanjackson,jjackson,Jha'Quan Jackson,,waived,0
+HOU,QB,brettrypien,brypien,Brett Rypien,HOU,signed,0
+HOU,QB,grahammertz,gmertz,Graham Mertz,,placed_ir,0
+HOU,WR,montrellwashington,mwashington,Montrell Washington,,waived,0
+HOU,WR,juwannwinfree,jwinfree,Juwann Winfree,HOU,signed,0
+HOU,RB,owenwright,owright,Owen Wright,HOU,signed,0
+HOU,WR,jaylinnoel,jnoel,Jaylin Noel,HOU,activated_nfi,0
+HOU,WR,montrellwashington,mwashington,Montrell Washington,HOU,signed,0
+HOU,RB,evanhull,ehull,Evan Hull,,waived,0
+
+IND,TE,harrisonbryant,hbryant,Harrison Bryant,IND,signed_active_roster,15
+IND,TE,harrisonbryant,hbryant,Harrison Bryant,IND,elevated,14
+IND,RB,davonbooth,dbooth,Davon Booth,IND,elevated,14
+IND,WR,nickwestbrookikhine,nwestbrookikhine,Nick Westbrook-Ikhine,IND,signed_practice_squad,14
+IND,WR,nickwestbrookikhine,nwestbrookikhine,Nick Westbrook-Ikhine,,waived,13
+IND,RB,ericgray,egray,Eric Gray,IND,signed_practice_squad,12
+IND,QB,danieljones,djones,Daniel Jones,,released,11
+IND,QB,danieljones,djones,Daniel Jones,,waived,11
+IND,WR,quezwatkins,qwatkins,Quez Watkins,IND,signed_active_roster,11
+IND,TE,harrisonbryant,hbryant,Harrison Bryant,IND,signed_practice_squad,10
+IND,WR,samoritoure,stoure,Samori Toure,IND,signed_practice_squad,10
+IND,WR,quezwatkins,qwatkins,Quez Watkins,IND,elevated,10
+IND,WR,keenanallen,kallen,Keenan Allen,SF,traded,10
+IND,WR,joshdowns,jdowns,Josh Downs,KC,traded,10
+IND,WR,quezwatkins,qwatkins,Quez Watkins,IND,signed_practice_squad,5
+IND,TE,willmallory,wmallory,Will Mallory,IND,activated_ir,6
+IND,WR,dariusslayton,dslayton,Darius Slayton,,released,6
+IND,TE,pharaohbrown,pbrown,Pharaoh Brown,IND,signed_active_roster,5
+IND,WR,nickwestbrookikhine,nwestbrookikhine,Nick Westbrook-Ikhine,IND,elevated,5
+IND,TE,willmallory,wmallory,Will Mallory,IND,designated_return_ir,5
+IND,WR,quezwatkins,qwatkins,Quez Watkins,IND,signed_practice_squad,5
+IND,WR,anthonygould,agould,Anthony Gould,IND,signed_active_roster,3
+IND,WR,nickwestbrookikhine,nwestbrookikhine,Nick Westbrook-Ikhine,IND,elevated,3
+IND,WR,elipancol,epancol,Eli Pancol,IND,signed_practice_squad,3
+IND,WR,dariusslayton,dslayton,Darius Slayton,IND,signed,3
+IND,RB,andersoncastle,acastle,Anderson Castle,,released_practice_squad,3
+IND,WR,anthonygould,agould,Anthony Gould,IND,elevated,2
+IND,TE,kennyfletcher,kfletcher,Kenny Fletcher Jr.,IND,signed_practice_squad,1
+IND,WR,colemanowen,cowen,Coleman Owen,,waived_injured,0
+IND,WR,alecpierce,apierce,Alec Pierce,IND,activated_pup,0
+IND,WR,keenanallen,kallen,Keenan Allen,IND,signed,0
+IND,RB,roydellwilliams,rwilliams,Roydell Williams,,waived,0
+IND,TE,jjgalbreath,jjgalbreath,JJ Galbreath,IND,signed,0
+IND,TE,pharaohbrown,pbrown,Pharaoh Brown,IND,signed,0
+IND,TE,seanmckeon,smckeon,Sean McKeon,,placed_ir,0
+IND,WR,djmontgomery,dmontgomery,D.J. Montgomery,IND,signed,0
+IND,WR,liamclifford,lclifford,Liam Clifford,,waived,0
+IND,RB,jonathantaylor,jtaylor,Jonathan Taylor,IND,signed_extension,0
+IND,RB,roydellwilliams,rwilliams,Roydell Williams,,waived,0
+
+JAX,WR,austintrammell,atrmmell,Austin Trammell,JAX,elevated,14
+JAX,WR,austintrammell,atrmmell,Austin Trammell,JAX,elevated,13
+JAX,RB,jkdobbins,jkdobbins,J.K. Dobbins,JAX,signed,14
+JAX,TE,brendenbates,bbates,Brenden Bates,JAX,signed_practice_squad,4
+JAX,TE,hunterlong,hlong,Hunter Long,ARI,traded,0
+JAX,QB,carterbradley,cbradley,Carter Bradley,,waived_injured,1
+JAX,TE,ethanconner,econner,Ethan Conner,,waived,0
+JAX,WR,benpatterson,bpatterson,Ben Patterson,,waived,0
+
+KC,TE,johnfitzpatrick,jfitzpatrick,John FitzPatrick,KC,signed_active_roster,15
+KC,TE,johnfitzpatrick,jfitzpatrick,John FitzPatrick,KC,elevated,13
+KC,WR,jalenroyals,jroyals,Jalen Royals,,placed_ir,14
+KC,WR,camross,cross,Cam Ross,KC,signed_practice_squad,13
+KC,RB,natecarter,ncarter,Nate Carter,KC,elevated,13
+KC,TE,johnfitzpatrick,jfitzpatrick,John FitzPatrick,KC,elevated,13
+KC,RB,natecarter,ncarter,Nate Carter,KC,elevated,12
+KC,RB,ejsmith,esmith,E.J. Smith,,released_practice_squad,12
+KC,TE,johnfitzpatrick,jfitzpatrick,John FitzPatrick,KC,signed_practice_squad,11
+KC,RB,ejsmith,esmith,E.J. Smith,KC,signed_practice_squad,11
+KC,WR,jacobdejesus,jdejesus,Jacob De Jesus,,released_practice_squad,11
+KC,WR,bubmeans,bmeans,Bub Means,,released_practice_squad,11
+KC,RB,natecarter,ncarter,Nate Carter,KC,elevated,10
+KC,WR,jacobdejesus,jdejesus,Jacob De Jesus,KC,elevated,10
+KC,WR,joshdowns,jdowns,Josh Downs,KC,acquired_trade,10
+KC,WR,nikkoRemigio,nremigio,Nikko Remigio,,waived,10
+KC,WR,bubmeans,bmeans,Bub Means,KC,signed_practice_squad,9
+KC,WR,jacobdejesus,jdejesus,Jacob De Jesus,KC,signed_practice_squad,9
+KC,RB,jaydnot,ott,Jaydn Ott,KC,signed_active_roster,8
+KC,RB,brashardsmith,bs smith,Brashard Smith,,placed_ir,8
+KC,WR,andrewarmstrong,aarmstrong,Andrew Armstrong,KC,signed_active_roster,8
+KC,WR,tyquanthornton,tthornton,Tyquan Thornton,,placed_ir,7
+KC,WR,justinwatson,jwatson,Justin Watson,KC,signed_practice_squad,7
+KC,TE,thomasodukoya,todukoya,Thomas Odukoya,KC,signed,1
+KC,QB,chrisoladokun,coladokun,Chris Oladokun,,waived_injured,1
+KC,WR,jeffweimer,jweimer,Jeff Weimer,KC,signed,0
+KC,WR,jeffcaldwell,jcaldwell,Jeff Caldwell,,waived,0
+
+LV,WR,jasonbrownlee,jbrownlee,Jason Brownlee,LV,signed_practice_squad,15
+LV,TE,carterrunyon,crunyon,Carter Runyon,LV,signed_practice_squad,13
+LV,WR,codywhite,cwhite,Cody White,,waived,13
+LV,TE,carterrunyon,crunyon,Carter Runyon,LV,elevated,12
+LV,TE,carterrunyon,crunyon,Carter Runyon,LV,elevated,11
+LV,TE,carterrunyon,crunyon,Carter Runyon,LV,signed_practice_squad,11
+LV,WR,phillipdorsett,pdorsett,Phillip Dorsett,,released_practice_squad,10
+LV,TE,carterrunyon,crunyon,Carter Runyon,,waived,10
+LV,WR,codywhite,cwhite,Cody White,LV,signed_active_roster,10
+LV,TE,carterrunyon,crunyon,Carter Runyon,LV,activated_ir,10
+LV,WR,codywhite,cwhite,Cody White,,released,10
+LV,QB,brettrypien,brypien,Brett Rypien,LV,signed_practice_squad,11
+LV,QB,kirkcousins,kcousins,Kirk Cousins,MIN,traded,10
+LV,WR,dontethornton,dthornton,Dont'e Thornton,LV,activated_ir,9
+LV,WR,jamarithrash,jthrash,Jamari Thrash,,released_practice_squad,9
+LV,WR,jackbech,jbech,Jack Bech,,placed_ir,9
+LV,WR,corerycker,crucker,Corey Rucker,,waived_injured,8
+LV,WR,jamarithrash,jthrash,Jamari Thrash,LV,signed_practice_squad,7
+LV,RB,romanhemby,rhemby,Roman Hemby,LV,elevated,6
+LV,WR,deventhompkins,dthompkins,Deven Thompkins,LV,elevated,6
+LV,WR,dontethornton,dthornton,Dont'e Thornton,LV,designated_return_ir,6
+LV,RB,owenwright,owright,Owen Wright,LV,signed_practice_squad,5
+LV,WR,jackbech,jbech,Jack Bech,,placed_ir,4
+LV,WR,codywhite,cwhite,Cody White,LV,signed,4
+LV,WR,justinshorter,jshorter,Justin Shorter,,waived,4
+LV,WR,phillipdorsett,pdorsett,Phillip Dorsett,LV,signed_practice_squad,4
+LV,WR,tylerscott,tscott,Tyler Scott,LV,signed_practice_squad,4
+LV,WR,ronniebell,rbell,Ronnie Bell,,released_practice_squad,4
+LV,WR,codywhite,cwhite,Cody White,LV,elevated,4
+LV,TE,chrismyarick,cmyarick,Chris Myarick,LV,elevated,3
+LV,WR,codywhite,cwhite,Cody White,LV,elevated,3
+LV,TE,chrismyarick,cmyarick,Chris Myarick,LV,elevated,2
+LV,WR,codywhite,cwhite,Cody White,LV,elevated,2
+LV,WR,chaseroberts,croberts,Chase Roberts,,waived_injured,1
+LV,WR,ronniebell,rbell,Ronnie Bell,LV,signed_practice_squad,1
+LV,TE,patrickgurd,pgurd,Patrick Gurd,LV,signed_practice_squad,1
+LV,TE,albertokwuegbunam,aokwuegbunam,Albert Okwuegbunam,,released_practice_squad,1
+LV,WR,noahbrown,nbrown,Noah Brown,LV,signed,0
+LV,WR,noahbrown,nbrown,Noah Brown,,released,0
+LV,RB,dareogunbowale,dogunbowale,Dare Ogunbowale,LV,signed,0
+LV,TE,chrismyarick,cmyarick,Chris Myarick,LV,signed,0
+LV,TE,zackkuntz,zkuntz,Zack Kuntz,,waived,0
+LV,TE,zackkuntz,zkuntz,Zack Kuntz,LV,signed,0
+LV,RB,chriscollier,ccollier,Chris Collier,,placed_ir,0
+
+LAC,RB,jaleelmclaughlin,jmclaughlin,Jaleel McLaughlin,,waived,16
+LAC,WR,lukegrimm,lgrimm,Luke Grimm,LAC,elevated,16
+LAC,WR,theowease,twease,Theo Wease,LAC,signed_practice_squad,15
+LAC,RB,gregorydesrosiers,gdesrosiers,Gregory Desrosiers,LAC,claimed_waivers,14
+LAC,WR,theowease,twease,Theo Wease,,waived,14
+LAC,RB,jaleelmclaughlin,jmclaughlin,Jaleel McLaughlin,LAC,claimed_waivers,13
+LAC,RB,amarjohnson,ajohnson,Amar Johnson,LAC,elevated,13
+LAC,WR,theowease,twease,Theo Wease,LAC,signed_active_roster,13
+LAC,WR,brenenthompson,bthompson,Brenen Thompson,,placed_ir,13
+LAC,QB,jakebrowning,jbrowning,Jake Browning,LAC,signed_active_roster,12
+LAC,WR,theowease,twease,Theo Wease,LAC,signed_practice_squad,12
+LAC,RB,ianwheeler,iwheeler,Ian Wheeler,LAC,signed_practice_squad,12
+LAC,TE,josiahdeguara,jdeguara,Josiah Deguara,,released_practice_squad,12
+LAC,TE,josiahdeguara,jdeguara,Josiah Deguara,LAC,signed_practice_squad,11
+LAC,TE,davidnjoku,dnjoku,David Njoku,LAC,activated_ir,11
+LAC,TE,haydenrucci,hrucci,Hayden Rucci,,waived,10
+LAC,TE,evansvoboda,esvoboda,Evan Svoboda,,released_practice_squad,10
+LAC,TE,davidnjoku,dnjoku,David Njoku,LAC,designated_return_ir,10
+LAC,WR,tejhaunpalmer,tpalmer,Tejhaun Palmer,LAC,signed_practice_squad,9
+LAC,WR,keandrelambertsmith,klambertsmith,KeAndre Lambert-Smith,LAC,activated_ir,7
+LAC,WR,marquezvaldesscantling,mvaldesscantling,Marquez Valdes-Scantling,,released,7
+LAC,QB,jakebrowning,jbrowning,Jake Browning,LAC,signed_practice_squad,7
+LAC,WR,lukegrimm,lgrimm,Luke Grimm,LAC,signed_practice_squad,6
+LAC,WR,theowease,twease,Theo Wease,LAC,signed_active_roster,6
+LAC,QB,djuiagalelei,djuiagalelei,D.J. Uiagalelei,LAC,signed_active_roster,4
+LAC,WR,garyjennings,gjennings,Gary Jennings,LAC,signed_practice_squad,4
+LAC,WR,marquezvaldesscantling,mvaldesscantling,Marquez Valdes-Scantling,LAC,signed_practice_squad,4
+LAC,TE,davidnjoku,dnjoku,David Njoku,,placed_ir,4
+LAC,TE,haydenrucci,hrucci,Hayden Rucci,LAC,signed,4
+LAC,WR,garyjennings,gjennings,Gary Jennings,LAC,elevated,3
+LAC,WR,keandrelambertsmith,klambertsmith,KeAndre Lambert-Smith,,placed_ir,2
+LAC,WR,garyjennings,gjennings,Gary Jennings,LAC,signed_active_roster,2
+LAC,WR,marquezvaldesscantling,mvaldesscantling,Marquez Valdes-Scantling,LAC,signed_practice_squad,2
+LAC,WR,theowease,twease,Theo Wease,LAC,signed_practice_squad,1
+LAC,WR,devonteross,dross,Devonte Ross,,released_practice_squad,1
+LAC,WR,liamclifford,lclifford,Liam Clifford,LAC,signed,0
+LAC,WR,lukegrimm,lgrimm,Luke Grimm,,waived_injured,0
+LAC,WR,mantemorrow,mmorrow,Mante Morrow,,waived,0
+
+LAR,TE,zachhorton,zhorton,Zach Horton,LAR,signed_practice_squad,15
+LAR,TE,danvillari,dvillari,Dan Villari,,placed_practice_squad_ir,15
+LAR,WR,brennanpresley,bpresley,Brennan Presley,LAR,signed_active_roster,13
+LAR,WR,brennanpresley,bpresley,Brennan Presley,LAR,elevated,12
+LAR,WR,pukanacua,pnacua,Puka Nacua,,placed_suspended_list,11
+LAR,WR,brennanpresley,bpresley,Brennan Presley,LAR,signed_practice_squad,11
+LAR,WR,brennanpresley,bpresley,Brennan Presley,,waived,11
+LAR,WR,brennanpresley,bpresley,Brennan Presley,LAR,signed_active_roster,11
+LAR,WR,tylerscott,tscott,Tyler Scott,LAR,signed_practice_squad,11
+LAR,WR,xaviersmith,xsmith,Xavier Smith,LAR,signed_active_roster,10
+LAR,WR,jordanwhittington,jwhittington,Jordan Whittington,,placed_ir,10
+LAR,RB,ronnierivers,rrivers,Ronnie Rivers,LAR,activated_ir,10
+LAR,WR,alexbachman,abachman,Alex Bachman,LAR,signed_practice_squad,9
+LAR,RB,deanconnors,dconnors,Dean Connors,,placed_ir,9
+LAR,WR,alexbachman,abachman,Alex Bachman,,released,9
+LAR,RB,deanconnors,dconnors,Dean Connors,LAR,signed_active_roster,5
+LAR,RB,deanconnors,dconnors,Dean Connors,LAR,elevated,4
+LAR,RB,ronnierivers,rrivers,Ronnie Rivers,,placed_ir,4
+LAR,WR,xaviersmith,xsmith,Xavier Smith,,waived,5
+LAR,TE,terranceferguson,tferguson,Terrance Ferguson,,placed_ir,5
+LAR,WR,alexbachman,abachman,Alex Bachman,LAR,signed_active_roster,5
+LAR,WR,davanteadams,dadams,Davante Adams,,placed_ir,7
+LAR,WR,alexbachman,abachman,Alex Bachman,LAR,signed,5
+LAR,RB,deanconnors,dconnors,Dean Connors,LAR,signed_practice_squad,1
+LAR,RB,deanconnors,dconnors,Dean Connors,LAR,elevated,4
+LAR,RB,ronnierivers,rrivers,Ronnie Rivers,,placed_ir,4
+LAR,WR,alexbachman,abachman,Alex Bachman,,waived,0
+LAR,WR,brennanpresley,bpresley,Brennan Presley,,waived,0
+LAR,WR,tylerscott,tscott,Tyler Scott,,waived,0
+LAR,RB,deanconnors,dconnors,Dean Connors,,waived,0
+LAR,QB,matthewcaldwell,mcaldwell,Matthew Caldwell,,placed_ir,0
+LAR,WR,mariowilliams,mwilliams,Mario Williams,,placed_ir,0
+
+MIA,WR,jaredwayne,jwayne,Jared Wayne,,waived,15
+MIA,WR,jaredwayne,jwayne,Jared Wayne,,waived,15
+MIA,WR,malickmeiga,mmeiga,Malick Meiga,,released_practice_squad,15
+MIA,QB,malikwillis,mwillis,Malik Willis,MIA,designated_return_ir,14
+MIA,WR,malickmeiga,mmeiga,Malick Meiga,MIA,signed_practice_squad,14
+MIA,WR,jalenreagor,jreagor,Jalen Reagor,MIA,signed_active_roster,13
+MIA,WR,malikwashington,mwashington,Malik Washington,,placed_ir,13
+MIA,WR,bradyboyd,bboyd,Brady Boyd,MIA,signed_practice_squad,11
+MIA,QB,bradycook,bcook,Brady Cook,MIA,signed_active_roster,11
+MIA,QB,bradycook,bcook,Brady Cook,MIA,elevated,10
+MIA,WR,jalenreagor,jreagor,Jalen Reagor,MIA,elevated,10
+MIA,QB,malikwillis,mwillis,Malik Willis,,placed_ir,10
+MIA,RB,carloswashington,cwashington,Carlos Washington,MIA,elevated,9
+MIA,RB,kaytronallen,kallen,Kaytron Allen,MIA,claimed_waivers,6
+MIA,QB,bradycook,bcook,Brady Cook,MIA,signed_practice_squad,6
+MIA,QB,bradycook,bcook,Brady Cook,,waived,6
+MIA,RB,carloswashington,cwashington,Carlos Washington,MIA,signed_practice_squad,6
+MIA,RB,carloswashington,cwashington,Carlos Washington,,waived,5
+MIA,RB,carloswashington,cwashington,Carlos Washington,MIA,signed_active_roster,5
+MIA,RB,devonachane,dachane,De'Von Achane,,placed_ir,4
+MIA,WR,ajhenning,ahenning,A.J. Henning,MIA,signed_practice_squad,4
+MIA,RB,carloswashington,cwashington,Carlos Washington,MIA,elevated,4
+MIA,RB,jarquezhunter,jhunter,Jarquez Hunter,,released_practice_squad,6
+MIA,WR,ryanmiller,rmiller,Ryan Miller,,waived,6
+MIA,WR,jaredwayne,jwayne,Jared Wayne,MIA,claimed_waivers,6
+MIA,RB,colemanbennett,cbennett,Coleman Bennett,,waived,0
+MIA,RB,donovanedwards,dedwards,Donovan Edwards,,waived,0
+MIA,WR,theowease,twease,Theo Wease,,waived,0
+MIA,WR,ryanmiller,rmiller,Ryan Miller,MIA,claimed_waivers,0
+MIA,QB,kylemccord,kmccord,Kyle McCord,MIA,traded,0
+MIA,RB,colemanbennett,cbennett,Coleman Bennett,MIA,signed,0
+MIA,TE,ethanconner,econner,Ethan Conner,,waived,0
+MIA,WR,tahjwashington,twashington,Tahj Washington,,waived,0
+MIA,TE,ethanconner,econner,Ethan Conner,MIA,signed,0
+MIA,RB,anthonyhankerson,ahankerson,Anthony Hankerson,,waived,0
+MIA,QB,markgronowski,mgronowski,Mark Gronowski,,waived,0
+MIA,QB,markgronowski,mgronowski,Mark Gronowski,MIA,signed,0
+MIA,WR,chrisbell,cbell,Chris Bell,MIA,reinstated,0
+MIA,TE,jeremiahfranklin,jfranklin,Jeremiah Franklin,MIA,claimed_waivers,0
+
+MIN,TE,devinculp,dculp,Devin Culp,MIN,signed_active_roster,15
+MIN,TE,devinculp,dculp,Devin Culp,MIN,elevated,13
+MIN,WR,daytonwade,dwade,Dayton Wade,MIN,signed_practice_squad,14
+MIN,WR,codywhite,cwhite,Cody White,MIN,claimed_waivers,13
+MIN,WR,jauanjennings,jjennings,Jauan Jennings,,waived,13
+MIN,WR,dillonbell,dbell,Dillon Bell,CLE,waived,12
+MIN,WR,jeshaunjones,jjones,Jeshaun Jones,MIN,signed_active_roster,11
+MIN,WR,dwayneskridge,deskridge,D'Wayne Eskridge,MIN,signed_practice_squad,11
+MIN,WR,jordanaddison,jaddison,Jordan Addison,,placed_ir,11
+MIN,TE,devinculp,dculp,Devin Culp,MIN,elevated,10
+MIN,WR,jeshaunjones,jjones,Jeshaun Jones,MIN,elevated,10
+MIN,WR,odellbeckhamjr,obeckham,Odell Beckham Jr.,MIN,signed_practice_squad,10
+MIN,RB,damonbankston,dbankston,Damon Bankston,MIN,signed_practice_squad,10
+MIN,QB,kirkcousins,kcousins,Kirk Cousins,MIN,traded,10
+MIN,WR,odellbeckhamjr,obeckham,Odell Beckham Jr.,,terminated,10
+MIN,WR,odellbeckhamjr,obeckham,Odell Beckham Jr.,MIN,signed_active_roster,10
+MIN,RB,demondclaiborne,dclaiborne,Demond Claiborne,,placed_ir,10
+MIN,WR,odellbeckhamjr,obeckham,Odell Beckham Jr.,MIN,signed,10
+MIN,RB,deejaydallas,ddallas,DeeJay Dallas,MIN,signed_active_roster,9
+MIN,TE,brysonnesbit,bnesbit,Bryson Nesbit,,released_practice_squad,9
+MIN,TE,devinculp,dculp,Devin Culp,MIN,signed_practice_squad,8
+MIN,RB,jordanmason,jmason,Jordan Mason,MIN,activated_ir,8
+MIN,RB,deejaydallas,ddallas,DeeJay Dallas,,released,7
+MIN,WR,odellbeckhamjr,obeckham,Odell Beckham Jr.,MIN,elevated,6
+MIN,WR,jeshaunjones,jjones,Jeshaun Jones,MIN,elevated,6
+MIN,WR,jeshaunjones,jjones,Jeshaun Jones,,waived,5
+MIN,RB,devinneal,dneal,Devin Neal,,released_practice_squad,5
+MIN,WR,odellbeckhamjr,obeckham,Odell Beckham Jr.,MIN,signed_practice_squad,5
+MIN,RB,audricestime,aestime,Audric Estime,MIN,signed_practice_squad,1
+MIN,RB,devinneal,dneal,Devin Neal,MIN,signed_practice_squad,1
+MIN,RB,jeromeford,jford,Jerome Ford,,released_practice_squad,1
+MIN,RB,jaretpatterson,jpatterson,Jaret Patterson,,released_practice_squad,1
+MIN,TE,josh oliver,joliver,Josh Oliver,,placed_ir,1
+MIN,QB,jjmccarthy,jmccarthy,J.J. McCarthy,NYG,traded,4
+MIN,QB,maxbrosmer,mbrosmer,Max Brosmer,MIN,signed_active_roster,4
+MIN,QB,nickmullens,nmullens,Nick Mullens,MIN,elevated,3
+MIN,RB,jordanmason,jmason,Jordan Mason,,placed_ir,2
+MIN,RB,deejaydallas,ddallas,DeeJay Dallas,MIN,signed_active_roster,2
+MIN,RB,jeromeford,jford,Jerome Ford,MIN,signed_practice_squad,2
+MIN,RB,deejaydallas,ddallas,DeeJay Dallas,MIN,elevated,2
+MIN,TE,benyurosek,byurosek,Ben Yurosek,,placed_ir,1
+MIN,QB,maxbrosmer,mbrosmer,Max Brosmer,MIN,signed_practice_squad,1
+MIN,RB,deejaydallas,ddallas,DeeJay Dallas,MIN,signed_practice_squad,1
+MIN,TE,camgrandy,cgrandy,Cam Grandy,MIN,signed_practice_squad,0
+MIN,TE,marshalllang,mlang,Marshall Lang,,released_practice_squad,0
+MIN,RB,jermarjefferson,jjefferson,Jermar Jefferson,MIN,signed,0
+MIN,RB,jordanmims,jmims,Jordan Mims,,waived,0
+MIN,RB,kejonowens,kowens,Kejon Owens,,waived,0
+MIN,TE,mattlauter,mlauter,Matt Lauter,MIN,signed,0
+MIN,RB,walterrouse,wrouse,Walter Rouse,NE,traded,0
+MIN,WR,dillonbell,dbell,Dillon Bell,CLE,signed_practice_squad,0
+
+NE,TE,lancemason,lmason,Lance Mason,NE,signed_practice_squad,15
+NE,RB,treveyonhenderson,thenderson,TreVeyon Henderson,NE,designated_return_ir,15
+NE,QB,brandonallen,ballen,Brandon Allen,NE,signed_practice_squad,14
+NE,WR,romeodoubs,rdoubs,Romeo Doubs,NE,activated_ir,13
+NE,WR,ajbrown,abrown,A.J. Brown,,placed_ir,13
+NE,WR,romeodoubs,rdoubs,Romeo Doubs,NE,designated_return_ir,12
+NE,RB,treveyonhenderson,thenderson,TreVeyon Henderson,,placed_ir,11
+NE,TE,tannerarkin,tarkin,Tanner Arkin,,waived,10
+NE,RB,terrelljennings,tjennings,Terrell Jennings,NE,signed_practice_squad,9
+NE,WR,jeremiahwebb,jwebb,Jeremiah Webb,,waived,8
+NE,WR,romeodoubs,rdoubs,Romeo Doubs,,placed_ir,7
+NE,WR,ryanmiller,rmiller,Ryan Miller,NE,signed_practice_squad,7
+NE,RB,hassanhaskins,hhaskins,Hassan Haskins,,released_practice_squad,7
+NE,WR,ajbrown,abrown,A.J. Brown,NE,activated_ir,7
+NE,WR,ajbrown,abrown,A.J. Brown,NE,designated_return_ir,7
+NE,RB,hassanhaskins,hhaskins,Hassan Haskins,NE,signed_practice_squad,7
+NE,WR,mackhollins,mhollins,Mack Hollins,,placed_ir,6
+NE,TE,tannerconner,tconner,Tanner Conner,NE,signed_practice_squad,4
+NE,WR,chandlerbrayboy,cbrayboy,Chandler Brayboy,NE,signed_practice_squad,3
+NE,TE,shanezylstra,szylstra,Shane Zylstra,,released_practice_squad,3
+NE,WR,ajbrown,abrown,A.J. Brown,,placed_ir,2
+NE,TE,shanezylstra,szylstra,Shane Zylstra,NE,signed_practice_squad,1
+NE,RB,hassanhaskins,hhaskins,Hassan Haskins,,released,0
+NE,WR,kayshonboutte,kboutte,Kayshon Boutte,HOU,traded,0
+NE,TE,cameronlatu,clatu,Cameron Latu,NE,claimed_waivers,0
+NE,TE,cjdippre,cdippre,C.J. Dippre,NE,reinstated,0
+NE,WR,tejhaunpalmer,tpalmer,Tejhaun Palmer,NE,claimed_waivers,0
+NE,TE,jeremiahfranklin,jfranklin,Jeremiah Franklin,,released,0
+NE,RB,terrelljennings,tjennings,Terrell Jennings,NE,activated_nfi,0
+NE,RB,terrelljennings,tjennings,Terrell Jennings,,placed_ir,0
+NE,RB,hassanhaskins,hhaskins,Hassan Haskins,NE,signed,0
+NE,RB,montgomery,mmontgomery,Myles Montgomery,,waived_injured,0
+NE,RB,jamycalhasty,jhasty,JaMycal Hasty,NE,signed,0
+
+NO,WR,jalencropper,jcropper,Jalen Cropper,,elevated,14
+NO,WR,decricktillman,dtillman,Decrick Tillman,NO,signed_active_roster,14
+NO,RB,cjdonaldson,cdonaldson,CJ Donaldson,,placed_ir,14
+NO,TE,evansvoboda,esvoboda,Evan Svoboda,NO,signed_practice_squad,14
+NO,TE,mattlauter,mlauter,Matt Lauter,,released_practice_squad,14
+NO,TE,treytonwelch,twelch,Treyton Welch,,elevated,12
+NO,TE,patrickmurtagh,pmurtagh,Patrick Murtagh,FA,signed_practice_squad,12
+NO,RB,travisetienne,tetienne,Travis Etienne,,activated_ir,10
+NO,RB,travisetienne,tetienne,Travis Etienne,,designated_return_ir,10
+NO,TE,mattlauter,mlauter,Matt Lauter,FA,signed_practice_squad,10
+NO,TE,treytonwelch,twelch,Treyton Welch,FA,signed_practice_squad,10
+NO,RB,jarquezhunter,jhunter,Jarquez Hunter,,released_practice_squad,10
+NO,TE,stonesmartt,ssmartt,Stone Smartt,,placed_ir,10
+NO,WR,jordyntyson,jtyson,Jordyn Tyson,,activated_ir,9
+NO,RB,kendremiller,kmiller,Kendre Miller,,waived,9
+NO,TE,treytonwelch,twelch,Treyton Welch,,waived,9
+NO,RB,zamirwhite,zwhite,Zamir White,,elevated,9
+NO,RB,audricestime,aestime,Audric Estime,CLE,claimed_waivers,9
+NO,WR,kyreserowan,krowan,Kyrese Rowan,,released_practice_squad,8
+NO,WR,kyreserowan,krowan,Kyrese Rowan,FA,signed_practice_squad,8
+NO,WR,kevinaustinjr,kaustin,Kevin Austin Jr.,FA,signed_practice_squad,7
+NO,WR,kevinaustin,kaustin,Kevin Austin,,released_practice_squad,7
+NO,RB,jarquezhunter,jhunter,Jarquez Hunter,FA,signed_practice_squad,6
+NO,WR,kevinaustin,kaustin,Kevin Austin,FA,signed_practice_squad,6
+NO,RB,ulyssesbentley,ubentley,Ulysses Bentley,,released_practice_squad,6
+NO,WR,treypalmer,tpalmer,Trey Palmer,,released_practice_squad,6
+NO,WR,cedrictillman,ctillman,Cedric Tillman,,activated_ir,5
+NO,WR,kevinaustinjr,kaustin,Kevin Austin Jr.,,waived,5
+NO,WR,kevinaustin,kaustin,Kevin Austin,NO,signed_active_roster,4
+NO,RB,travisetienne,tetienne,Travis Etienne,,placed_ir,4
+NO,RB,ulyssesbentley,ubentley,Ulysses Bentley,FA,signed_practice_squad,4
+NO,WR,kevinaustin,kaustin,Kevin Austin,,elevated,3
+NO,WR,jalenmorenocropper,jcropper,Jalen Moreno-Cropper,,elevated,3
+NO,RB,audricestime,aestime,Audric Estime,,waived,3
+NO,RB,audricestime,aestime,Audric Estime,,waived_injured,3
+NO,WR,kevinaustin,kaustin,Kevin Austin,,elevated,2
+NO,WR,kevinaustin,kaustin,Kevin Austin,,elevated,1
+NO,RB,cjdonaldson,cdonaldson,C.J. Donaldson,,elevated,1
+NO,RB,audricestime,aestime,Audric Estime,,placed_ir,1
+NO,TE,treytonwelch,twelch,Treyton Welch,FA,signed_practice_squad,0
+NO,WR,kevinaustin,kaustin,Kevin Austin,FA,signed_practice_squad,0
+NO,RB,zamirwhite,zwhite,Zamir White,,released,0
+NO,WR,brockrechsteiner,brechsteiner,Brock Rechsteiner,,released,0
+NO,RB,devinneal,dneal,Devin Neal,,waived_injured,0
+NO,WR,jalynnpolk,jpolk,Ja'Lynn Polk,,placed_retired,0
+
+
+NYG,WR,charliejones,cjones,Charlie Jones,,placed_practice_squad_ir,15
+NYG,QB,jakehaener,jhaener,Jake Haener,NYG,signed_active_roster,14
+NYG,WR,lajohntaywester,lwester,LaJohntay Wester,,placed_practice_squad_ir,14
+NYG,RB,tyronetracy,ttracy,Tyrone Tracy,,designated_return_ir,14
+NYG,RB,gregorydesrosiers,gdesrosiers,Gregory Desrosiers,,waived,14
+NYG,WR,lajohntaywester,lwester,LaJohntay Wester,FA,signed_practice_squad,13
+NYG,RB,philmafah,pmafah,Phil Mafah,,elevated,13
+NYG,WR,xaviergipson,xgipson,Xavier Gipson,NYG,signed_active_roster,11
+NYG,WR,charliejones,cjones,Charlie Jones,,waived,11
+NYG,RB,philmafah,pmafah,Phil Mafah,,elevated,11
+NYG,RB,philmarsh,pmarsh,Phil Marsh,,elevated,10
+NYG,WR,jalinhyatt,jhyatt,Jalin Hyatt,NYG,signed_active_roster,10
+NYG,QB,jakehaener,jhaener,Jake Haener,NYG,signed_practice_squad,10
+NYG,RB,ericgray,egray,Eric Gray,NYG,signed_practice_squad,9
+NYG,RB,gregorydesrosiers,gdesrosiers,Gregory Desrosiers,NYG,signed_active_roster,8
+NYG,RB,tyronetracy,ttracy,Tyrone Tracy,,placed_ir,8
+NYG,WR,jasonbrownlee,jbrownlee,Jason Brownlee,,released_practice_squad,8
+NYG,RB,najeeharris,nharris,Najee Harris,,released,8
+NYG,WR,jasonbrownlee,jbrownlee,Jason Brownlee,NYG,signed_practice_squad,7
+NYG,WR,dalencambre,dcambre,Dalen Cambre,,elevated,6
+NYG,WR,braxtonberrios,bberrios,Braxton Berrios,,placed_ir,6
+NYG,QB,jakehaener,jhaener,Jake Haener,NYG,signed_active_roster,6
+NYG,WR,dontaefleming,dfleming,Dontae Fleming,NYG,signed_practice_squad,6
+NYG,QB,jakehaener,jhaener,Jake Haener,,elevated,5
+NYG,QB,jakehaener,jhaener,Jake Haener,NYG,signed_practice_squad,5
+NYG,QB,jakehaener,jhaener,Jake Haener,,waived,4
+NYG,QB,jjmccarthy,jmccarthy,J.J. McCarthy,NYG,acquired_trade,4
+NYG,QB,jakehaener,jhaener,Jake Haener,,waived,4
+NYG,WR,braxtonberrios,bberrios,Braxton Berrios,,elevated,4
+NYG,WR,dalencambre,dcambre,Dalen Cambre,NYG,signed_practice_squad,3
+NYG,WR,braxtonberrios,bberrios,Braxton Berrios,,elevated,3
+NYG,WR,odellbeckhamjr,obeckham,Odell Beckham Jr.,,released,3
+NYG,RB,philmafah,pmafah,Phil Mafah,NYG,signed_practice_squad,2
+NYG,WR,dalencambre,dcambre,Dalen Cambre,,waived,2
+NYG,WR,dariusslayton,dslayton,Darius Slayton,,released,1
+NYG,RB,dantemiller,dmiller,Dante Miller,,waived_injured,0
+NYG,WR,calvinaustin,caustin,Calvin Austin,,placed_ir,0
+NYG,WR,kobeprentice,kprentice,Kobe Prentice,NYG,signed,0
+NYG,TE,josiahdeguara,jdeguara,Josiah Deguara,NYG,signed,0
+NYG,QB,jakehaener,jhaener,Jake Haener,,released,0
+NYG,WR,ryanmiller,rmiller,Ryan Miller,,waived,0
+NYG,WR,beauxcollins,bcollins,Beaux Collins,,waived_injured,0
+
+NYJ,WR,sterlingshepard,sshepard,Sterling Shepard,,elevated,12
+NYJ,WR,josephmanjack,jmanjack,Joseph Manjack,NYJ,signed_practice_squad,10
+NYJ,WR,omarcooperjr,ocooper,Omar Cooper Jr.,,activated_ir,7
+NYJ,WR,jamaalpritchett,jpritchett,Jamaal Pritchett,NYJ,signed_practice_squad,7
+NYJ,WR,tylerjohnson,tjohnson,Tyler Johnson,,released_practice_squad,7
+NYJ,WR,codyhardy,chardy,Cody Hardy,,released_practice_squad,7
+NYJ,WR,timpatrick,tpatrick,Tim Patrick,,activated_ir,6
+NYJ,WR,jamaalpritchett,jpritchett,Jamaal Pritchett,,waived,6
+NYJ,WR,timpatrick,tpatrick,Tim Patrick,,designated_return_ir,6
+NYJ,WR,omarcooperjr,ocooper,Omar Cooper Jr.,,designated_return_ir,6
+NYJ,WR,jamaalpritchett,jpritchett,Jamaal Pritchett,NYJ,signed_practice_squad,6
+NYJ,WR,tylerjohnson,tjohnson,Tyler Johnson,NYJ,signed_practice_squad,6
+NYJ,WR,arian smith,asmith,Arian Smith,,placed_ir,4
+NYJ,TE,codyhardy,chardy,Cody Hardy,NYJ,signed_practice_squad,4
+NYJ,QB,willlevis,wlevis,Will Levis,NYJ,signed_practice_squad,4
+NYJ,QB,baileyzappe,bzappe,Bailey Zappe,,released_practice_squad,4
+NYJ,WR,omarcooperjr,ocooper,Omar Cooper Jr.,,placed_ir,3
+NYJ,WR,sterlingshepard,sshepard,Sterling Shepard,NYJ,signed_practice_squad,2
+NYJ,WR,tylerjohnson,tjohnson,Tyler Johnson,NYJ,signed_practice_squad,2
+NYJ,RB,dominicrichardson,drichardson,Dominic Richardson,,waived_injured,1
+NYJ,WR,timpatrick,tpatrick,Tim Patrick,,placed_ir,1
+NYJ,WR,caullinlacy,clacy,Caullin Lacy,,waived,0
+NYJ,WR,caullinlacy,clacy,Caullin Lacy,,reverted_ir,0
+NYJ,WR,dtsheffield,dtsheffield,D.T. Sheffield,,waived_injured,0
+NYJ,WR,dtsheffield,dtsheffield,D.T. Sheffield,,placed_ir,0
+NYJ,WR,juniorbergen,jbergen,Junior Bergen,NYJ,signed,0
+NYJ,TE,connorhulstein, chulstein,Connor Hulstein,NYJ,signed,0
+NYJ,TE,chasecurtis,ccurtis,Chase Curtis,,waived_injured,0
+NYJ,WR,geescottjr,gscott,Gee Scott Jr.,,reverted_ir,0
+
+PHI,RB,carsonsteele,csteele,Carson Steele,PHI,signed_practice_squad,14
+PHI,WR,justinshorter,jshorter,Justin Shorter,,released_practice_squad,14
+PHI,RB,jaydonblue,jblue,Jaydon Blue,,released_practice_squad,14
+PHI,RB,jaydonblue,jblue,Jaydon Blue,PHI,signed_practice_squad,14
+PHI,RB,tankbigsby,tbigsby,Tank Bigsby,,designated_return_ir,14
+PHI,RB,ajdillon,adillon,A.J. Dillon,PHI,signed_practice_squad,14
+PHI,WR,justinshorter,jshorter,Justin Shorter,PHI,signed_practice_squad,14
+PHI,RB,elijahmitchell,emitchell,Elijah Mitchell,,released_practice_squad,13
+PHI,RB,ajdillon,adillon,A.J. Dillon,,elevated,13
+PHI,RB,elijahmitchell,emitchell,Elijah Mitchell,,elevated,10
+PHI,RB,jaydonblue,jblue,Jaydon Blue,PHI,signed_active_roster,9
+PHI,WR,quentinskinner,qskinner,Quentin Skinner,,released_practice_squad,9
+PHI,RB,willshipley,wshipley,Will Shipley,,activated_ir,8
+PHI,WR,dontayvionwicks,dwicks,Dontayvion Wicks,,placed_ir,8
+PHI,RB,jaydonblue,jblue,Jaydon Blue,PHI,signed_active_roster,8
+PHI,RB,carsonsteele,csteele,Carson Steele,,waived_injured,8
+PHI,RB,elijahmitchell,emitchell,Elijah Mitchell,PHI,signed_practice_squad,8
+PHI,RB,ianwheeler,iwheeler,Ian Wheeler,,released_practice_squad,8
+PHI,RB,willshipley,wshipley,Will Shipley,,placed_ir,7
+PHI,QB,joemiltoniii,jmiltoniii,Joe Milton III,PHI,signed_active_roster,7
+PHI,TE,grantcalcaterra,gcalcaterra,Grant Calcaterra,,designated_return_ir,6
+PHI,TE,elistowers,estowers,Eli Stowers,,designated_return_ir,6
+PHI,TE,zachertz,zertz,Zach Ertz,,elevated,6
+PHI,QB,andydalton,adalton,Andy Dalton,,released,6
+PHI,RB,carsonsteele,csteele,Carson Steele,PHI,signed_active_roster,6
+PHI,RB,dameonpierce,dpierce,Dameon Pierce,PHI,signed_practice_squad,5
+PHI,WR,erikezukanma,eezukanma,Erik Ezukanma,PHI,signed_practice_squad,5
+PHI,TE,zachertz,zertz,Zach Ertz,,elevated,5
+PHI,RB,elijahmitchell,emitchell,Elijah Mitchell,PHI,signed_practice_squad,5
+PHI,RB,ianwheeler,iwheeler,Ian Wheeler,PHI,signed_practice_squad,5
+PHI,TE,zachertz,zertz,Zach Ertz,PHI,signed_practice_squad,4
+PHI,WR,britaincovey,bcovey,Britain Covey,PHI,signed_active_roster,3
+PHI,WR,britaincovey,bcovey,Britain Covey,,elevated,2
+PHI,RB,jaydonblue,jblue,Jaydon Blue,PHI,signed_practice_squad,1
+PHI,WR,dannygray,dgray,Danny Gray,PHI,signed_practice_squad,1
+PHI,WR,tahjwashington,twashington,Tahj Washington,PHI,signed,0
+PHI,WR,brandonhayes,bhayes,Brandon Hayes,,waived,0
+PHI,RB,jordanmims,jmims,Jordan Mims,PHI,signed,0
+PHI,RB,jaquindenjackson,jjackson,Ja'Quinden Jackson,,waived,0
+PHI,WR,johnnywilson,jwilson,Johnny Wilson,,waived_injured,0
+PHI,RB,elijahmitchell,emitchell,Elijah Mitchell,,placed_ir,0
+PHI,WR,brandonhayes,bhayes,Brandon Hayes,PHI,signed,0
+
+PIT,RB,piercestrongjr,pstrong,Pierre Strong Jr.,PIT,signed_practice_squad,15
+PIT,RB,travishomer,thomer,Travis Homer,,placed_ir,15
+PIT,WR,isaiahhodgins,ihodgins,Isaiah Hodgins,PIT,signed_practice_squad,15
+PIT,WR,marquezvaldesscantling,mvaldesscantling,Marquez Valdes-Scantling,,released_practice_squad,13
+PIT,QB,aaronrodgers,arodgers,Aaron Rodgers,,waived,13
+PIT,WR,michaelpittman,mpittman,Michael Pittman,,activated_ir,13
+PIT,WR,benskowronek,bskowronek,Ben Skowronek,,placed_ir,13
+PIT,WR,maxhurleman,mhurleman,Max Hurleman,PIT,signed_active_roster,13
+PIT,WR,romanwilson,rwilson,Roman Wilson,,activated_ir,12
+PIT,WR,maxhurleman,mhurleman,Max Hurleman,,elevated,12
+PIT,WR,brandon smith,bsmith,Brandon Smith,,waived,12
+PIT,WR,brandon smith,bsmith,Brandon Smith,,waived,12
+PIT,WR,maxhurleman,mhurleman,Max Hurleman,,reinstated_practice_squad_ir,11
+PIT,WR,michaelpittman,mpittman,Michael Pittman,,designated_return_ir,11
+PIT,WR,romanwilson,rwilson,Roman Wilson,,designated_return_ir,11
+PIT,WR,isaiahhodgins,ihodgins,Isaiah Hodgins,,released_practice_squad,11
+PIT,WR,marquezvaldesscantling,mvaldesscantling,Marquez Valdes-Scantling,PIT,signed_practice_squad,8
+PIT,RB,lewnichols,lnichols,Lew Nichols,PIT,signed_active_roster,7
+PIT,WR,romanwilson,rwilson,Roman Wilson,,placed_ir,7
+PIT,WR,brandon smith,bsmith,Brandon Smith,,elevated,6
+PIT,WR,michaelpittman,mpittman,Michael Pittman,,placed_ir,6
+PIT,RB,lewnichols,lnichols,Lew Nichols,,elevated,6
+PIT,WR,isaiahhodgins,ihodgins,Isaiah Hodgins,PIT,signed_practice_squad,4
+PIT,WR,maxhurleman,mhurleman,Max Hurleman,,placed_practice_squad_ir,3
+PIT,RB,travishomer,thomer,Travis Homer,PIT,signed_active_roster,3
+PIT,RB,lewnichols,lnichols,Lew Nichols,,elevated,3
+PIT,RB,travishomer,thomer,Travis Homer,,elevated,2
+PIT,RB,alextecza,atecza,Alex Tecza,,released,0
+PIT,TE,jaheimbell,jbell,Jaheim Bell,,released,0
+PIT,WR,jakobiekeeneyjames,jkeeneyjames,Jakobie Keeney-James,,released,0
+PIT,WR,cornellpowell,cpowell,Cornell Powell,PIT,signed,0
+PIT,WR,isaiahwinstead,iwinstead,Isaiah Winstead,PIT,signed,0
+PIT,WR,joaquindavis,jdavis,Joaquin Davis,,released,0
+PIT,WR,coltondowell,cdowell,Colton Dowell,,waived,0
+PIT,TE,lancemason,lmason,Lance Mason,PIT,claimed_waivers,0
+PIT,WR,atperry,aperry,A.T. Perry,,waived,0
+PIT,WR,coleburgess,cburgess,Cole Burgess,,reverted_ir,0
+PIT,WR,coleburgess,cburgess,Cole Burgess,,waived_injured,0
+
+SF,WR,brandincooks,bcooks,Brandin Cooks,SF,signed_active_roster,14
+SF,WR,brandincooks,bcooks,Brandin Cooks,SF,signed_practice_squad,13
+SF,WR,brandonaiyuk,baiyuk,Brandon Aiyuk,,waived,12
+SF,WR,brandincooks,bcooks,Brandin Cooks,,waived,12
+SF,WR,keenanallen,kallen,Keenan Allen,SF,acquired_trade,10
+SF,WR,demarcusrobinson,drobinson,Demarcus Robinson,,activated_ir,10
+SF,WR,christiankirk,ckirk,Christian Kirk,,placed_ir,10
+SF,WR,khadarelhodge,khodge,KhaDarel Hodge,,elevated,10
+SF,WR,brandonaiyuk,baiyuk,Brandon Aiyuk,,reinstated,10
+SF,WR,christiankirk,ckirk,Christian Kirk,,activated_ir,8
+SF,WR,malikturner,mturner,Malik Turner,,elevated,7
+SF,WR,christiankirk,ckirk,Christian Kirk,,designated_return_ir,7
+SF,WR,dantepettis,dpet tis,Dante Pettis,,released_practice_squad,6
+SF,WR,xaviersmith,xsmith,Xavier Smith,SF,signed_practice_squad,6
+SF,WR,dantepettis,dpet tis,Dante Pettis,,placed_practice_squad_ir,6
+SF,WR,malikturner,mturner,Malik Turner,,elevated,5
+SF,WR,brandincooks,bcooks,Brandin Cooks,SF,signed_active_roster,5
+SF,WR,khadarelhodge,khodge,KhaDarel Hodge,,released,5
+SF,WR,malikturner,mturner,Malik Turner,SF,signed_practice_squad,5
+SF,WR,dantepettis,dpet tis,Dante Pettis,SF,signed_practice_squad,5
+SF,WR,demarcusrobinson,drobinson,Demarcus Robinson,,placed_ir,4
+SF,WR,brandincooks,bcooks,Brandin Cooks,SF,signed_practice_squad,4
+SF,WR,dezhaunstribling,dstribling,De'Zhaun Stribling,,placed_ir,3
+SF,WR,khadarelhodge,khodge,KhaDarel Hodge,SF,signed_active_roster,3
+SF,TE,jacktong es,jtonges,Jake Tonges,,placed_ir,3
+SF,TE,braydenwillis,bwillis,Brayden Willis,SF,signed_active_roster,3
+SF,WR,khadarelhodge,khodge,KhaDarel Hodge,,elevated,2
+SF,TE,braydenwillis,bwillis,Brayden Willis,SF,signed_practice_squad,1
+SF,TE,braydenwillis,bwillis,Brayden Willis,,waived,1
+SF,RB,patricktaylor,ptaylor,Patrick Taylor,,released_injured_reserve,0
+SF,TE,josiahdeguara,jdeguara,Josiah Deguara,,released,0
+SF,RB,khalilherbert,kherbert,Khalil Herbert,SF,signed,0
+SF,RB,khalilherbert,kherbert,Khalil Herbert,,released,0
+SF,RB,zamirwhite,zwhite,Zamir White,SF,signed,0
+SF,RB,zamirwhite,zwhite,Zamir White,NO,traded,0
+SF,TE,khalildinkins,kdinkins,Khalil Dinkins,SF,re-signed,0
+SF,TE,georgekittle,gkittle,George Kittle,,reinstated_pup,0
+SF,WR,patricktaylor,ptaylor,Patrick Taylor,,placed_ir,0
+SF,WR,rickypearsall,rpearsall,Ricky Pearsall,,placed_season_ending_ir,0
+SF,WR,deebosamuel,dsamuel,Deebo Samuel,SF,signed,0
+
+SEA,RB,jadarianprice,jprice,Jadarian Price,,Placed on injured reserve,15
+SEA,WR,tyronebroden,tbroden,Tyrone Broden,SEA,Signed to practice squad,15
+SEA,RB,joemixon,jmixon,Joe Mixon,SEA,Signed to practice squad,15
+SEA,QB,nickmullens,nmullens,Nick Mullens,SEA,Signed to active roster,13
+SEA,QB,adrianmartinez,amartinez,Adrian Martinez,,Released from practice squad,13
+SEA,QB,drewlock,dlock,Drew Lock,,Placed on injured reserve,13
+SEA,RB,velusjones,vjones,Velus Jones,,Elevated to active roster,13
+SEA,RB,velusjones,vjones,Velus Jones,SEA,Signed from practice squad to active roster,14
+SEA,RB,georgeholani,gholani,George Holani,,Placed on injured reserve,13
+SEA,WR,jacobdejesus,jdejesus,Jacob De Jesus,SEA,Signed to practice squad,13
+SEA,QB,adrianmartinez,amartinez,Adrian Martinez,SEA,Signed to practice squad,13
+SEA,QB,adrianmartinez,amartinez,Adrian Martinez,,Released from practice squad,12
+SEA,RB,velusjones,vjones,Velus Jones,SEA,Signed to practice squad,11
+SEA,WR,montoriefoster,mfoster,Montorie Foster,,Elevated to active roster,10
+SEA,QB,adrianmartinez,amartinez,Adrian Martinez,SEA,Signed to practice squad,10
+SEA,WR,malickmeiga,mmeiga,Malick Meiga,,Released from practice squad,10
+SEA,RB,jadarianprice,jprice,Jadarian Price,SEA,Activated from injured reserve,10
+SEA,RB,jadarianprice,jprice,Jadarian Price,,Designated to return from injured reserve,9
+SEA,TE,bensims,bsims,Ben Sims,SEA,Signed to practice squad,9
+SEA,TE,josiahdeguara,jdeguara,Josiah Deguara,,Released from practice squad,9
+SEA,WR,montoriefoster,mfoster,Montorie Foster,SEA,Signed to practice squad,9
+SEA,WR,malickmeiga,mmeiga,Malick Meiga,SEA,Signed to practice squad,9
+SEA,TE,josiahdeguara,jdeguara,Josiah Deguara,,Released from practice squad,9
+SEA,WR,irvincharles,icharles,Irvin Charles,SEA,Signed from practice squad,8
+SEA,WR,montoriefoster,mfoster,Montorie Foster,,Waived,8
+SEA,RB,velusjones,vjones,Velus Jones,SEA,Promoted to active roster,8
+SEA,WR,irvincharles,icharles,Irvin Charles,SEA,Re-signed to practice squad,8
+SEA,WR,irvincharles,icharles,Irvin Charles,SEA,Activated from injured reserve,7
+SEA,RB,velusjones,vjones,Velus Jones,,Released,7
+SEA,WR,irvincharles,icharles,Irvin Charles,,Designated to return from injured reserve,6
+SEA,RB,roberthenrysr,rhenrysr,Robert Henry Sr.,SEA,Signed from Washington practice squad to active roster,6
+SEA,RB,jacardiawright,jwright,Jacardia Wright,,Placed on practice squad injured list,6
+SEA,RB,velusjones,vjones,Velus Jones,SEA,Signed,5
+SEA,RB,zachcharbonnet,zcharbonnet,Zach Charbonnet,,Designated to return from PUP list,5
+SEA,WR,malickmeiga,mmeiga,Malick Meiga,SEA,Signed to practice squad,5
+SEA,WR,julianhicks,jhicks,Julian Hicks,,Released from practice squad,5
+SEA,WR,malickmeiga,mmeiga,Malick Meiga,,Released from practice squad,4
+SEA,RB,velusjones,vjones,Velus Jones,,Elevated to active roster,4
+SEA,RB,velusjones,vjones,Velus Jones,,Elevated to active roster,3
+SEA,RB,velusjones,vjones,Velus Jones,SEA,Signed to practice squad,3
+SEA,WR,malickmeiga,mmeiga,Malick Meiga,,Released from practice squad,3
+SEA,WR,julianhicks,jhicks,Julian Hicks,,Released from practice squad,3
+SEA,RB,velusjones,vjones,Velus Jones,,Elevated to active roster,2
+SEA,RB,anthonyhankerson,ahankerson,Anthony Hankerson,,Waived,0
+SEA,WR,julianhicks,jhicks,Julian Hicks,,Waived,0
+SEA,WR,julianhicks,jhicks,Julian Hicks,,Waived,0
+SEA,WR,julianhicks,jhicks,Julian Hicks,SEA,Signed,0
+SEA,RB,anthonyhankerson,ahankerson,Anthony Hankerson,SEA,Signed,0
+SEA,RB,tjharden,tharden,T.J. Harden,,Waived,0
+SEA,RB,justinjones,jjones,Justin Jones,,Waived,0
+SEA,RB,justinjones,jjones,Justin Jones,SEA,Signed,0
+SEA,RB,justinjones,jjones,Justin Jones,SEA,Signed,0
+SEA,WR,kyreduplessis,kduplessis,Kyre Duplessis,,Waived,0
+SEA,FB,robbieouzts,rouzts,Robbie Ouzts,,Placed on injured reserve,0
+SEA,FB,brocklampe,blampe,Brock Lampe,SEA,Signed,0
+SEA,RB,tjharden,tharden,TJ Harden,SEA,Signed,0
+
+TB,RB,joshwilliams,jwilliams,Josh Williams,TB,Signed from practice squad to active roster,15
+TB,RB,joshwilliams,jwilliams,Josh Williams,TB,Signed to active roster,14
+TB,RB,kennethgainwell,kgainwell,Kenneth Gainwell,,Placed on injured reserve,14
+TB,RB,craigreynolds,creynolds,Craig Reynolds,TB,Signed to practice squad,14
+TB,RB,joshwilliams,jwilliams,Josh Williams,,Elevated to active roster,13
+TB,WR,jalenmcmillan,jmcmillan,Jalen McMillan,TB,Activated from injured reserve,13
+TB,WR,jalenmcmillan,jmcmillan,Jalen McMillan,,Designated to return from injured reserve,13
+TB,QB,cooperrush,crush,Cooper Rush,,Released from practice squad,12
+TB,QB,eastonstick,estick,Easton Stick,TB,Signed from practice squad to active roster,12
+TB,QB,cooperrush,crush,Cooper Rush,TB,Signed to practice squad,12
+TB,WR,davidsills,dsills,David Sills V,TB,Signed to practice squad,12
+TB,WR,davidsills,dsills,David Sills V,,Released,12
+TB,WR,davidsills,dsills,David Sills,,Released from practice squad,11
+TB,RB,barikakpeenu,bkpeenu,Barika Kpeenu,,Released from practice squad,11
+TB,RB,barikakpeenu,bkpeenu,Barika Kpeenu,TB,Signed to practice squad,9
+TB,QB,brettrypien,brypien,Brett Rypien,,Released from practice squad,9
+TB,WR,davidsills,dsills,David Sills,,Designated to return from injured reserve,8
+TB,WR,davidsills,dsills,David Sills V,,Designated to return from injured reserve,6
+TB,QB,eastonstick,estick,Easton Stick,,Elevated to active roster,5
+TB,WR,jalenmcmillan,jmcmillan,Jalen McMillan,,Placed on injured reserve,4
+TB,QB,brettrypien,brypien,Brett Rypien,TB,Signed to practice squad,4
+TB,RB,joshwilliams,jwilliams,Josh Williams,,Elevated to active roster,2
+TB,TE,cjdippre,cdippre,CJ Dippre,TB,Signed to practice squad,1
+TB,TE,devinculp,dculp,Devin Culp,,Released,1
+TB,RB,barikakpeenu,bkpeenu,Barika Kpeenu,,Waived,0
+TB,WR,jhaquanjackson,jjackson,Jha'Quan Jackson,TB,Signed,0
+TB,WR,dennishouston,dhouston,Dennis Houston,,Waived,0
+TB,WR,matthewhenry,mhenry,Matthew Henry,TB,Signed,0
+TB,RB,kadariuscalloway,kcalloway,Kadarius Calloway,,Reverted to injured reserve,0
+TB,RB,kadariuscalloway,kcalloway,Kadarius Calloway,,Waived/injured,0
+TB,RB,barikakpeenu,bkpeenu,Barika Kpeenu,TB,Signed,0
+
+TEN,RB,tyjaespears,tspears,Tyjae Spears,,Placed on injured reserve,12
+TEN,RB,michaelcarter,mcarter,Michael Carter,TEN,Elevated to active roster,12
+TEN,WR,kjosborn,kosborn,K.J. Osborn,TEN,Elevated to active roster,13
+TEN,WR,chimeredike,cdike,Chimere Dike,,Placed on injured reserve,13
+TEN,WR,xavierrestrepo,xrestrepo,Xavier Restrepo,TEN,Signed to active roster,11
+TEN,WR,wandalerobinson,wrobinson,Wan'Dale Robinson,,Placed on injured reserve,11
+TEN,RB,michaelcarter,mcarter,Michael Carter,TEN,Signed to practice squad,11
+TEN,WR,jamarithrash,jthrash,Jamari Thrash,TEN,Signed to practice squad,11
+TEN,WR,jasonbrownlee,jbrownlee,Jason Brownlee,TEN,Signed to practice squad,11
+TEN,WR,xavierrestrepo,xrestrepo,Xavier Restrepo,TEN,Elevated to active roster,11
+TEN,RB,michaelcarter,mcarter,Michael Carter,,Waived,10
+TEN,WR,xavierrestrepo,xrestrepo,Xavier Restrepo,TEN,Elevated to active roster,10
+TEN,RB,kalelmullings,kmullings,Kalel Mullings,TEN,Elevated to active roster,6
+TEN,RB,michaelcarter,mcarter,Michael Carter,TEN,Signed to active roster,5
+TEN,RB,michaelcarter,mcarter,Michael Carter,TEN,Elevated to active roster,4
+TEN,WR,xavierrestrepo,xrestrepo,Xavier Restrepo,TEN,Signed to practice squad,1
+TEN,WR,hankbeatty,hbeatty,Hank Beatty,,Released from practice squad,1
+
+WAS,WR,malikheath,mheath,Malik Heath,WAS,Signed to practice squad,15
+WAS,WR,dyamibrown,dbrown,Dyami Brown,,Designated to return from injured reserve,13
+WAS,WR,dyamibrown,dbrown,Dyami Brown,WAS,Activated from injured reserve,12
+WAS,WR,nickdegennaro,ndegennaro,Nick DeGennaro,WAS,Elevated to active roster,12
+WAS,WR,malikheath,mheath,Malik Heath,,Released from practice squad,12
+WAS,WR,brandonaiyuk,baiyuk,Brandon Aiyuk,WAS,Signed to practice squad,12
+WAS,WR,brandonaiyuk,baiyuk,Brandon Aiyuk,WAS,Agreed to terms on practice squad contract,11
+WAS,RB,craigreynolds,creynolds,Craig Reynolds,,Released from practice squad,11
+WAS,RB,jacorycroskeymerritt,jcroskeymerritt,Jacory Croskey-Merritt,WAS,Reinstated from injured reserve,11
+WAS,WR,malikheath,mheath,Malik Heath,WAS,Signed to practice squad,11
+WAS,RB,jacorycroskeymerritt,jcroskeymerritt,Jacory Croskey-Merritt,,Designated to return from injured reserve,10
+WAS,WR,dyamibrown,dbrown,Dyami Brown,,Placed on injured reserve,9
+WAS,RB,roberthenry,rhenry,Robert Henry,WAS,Claimed off waivers from Seattle,8
+WAS,RB,jeremymcnichols,jmcnichols,Jeremy McNichols,,Placed on injured reserve,8
+WAS,WR,vanjefferson,vjefferson,Van Jefferson,WAS,Signed from practice squad to active roster,7
+WAS,WR,terrymclaurin,tmclaurin,Terry McLaurin,,Placed on injured reserve,7
+WAS,TE,quentinmoore,qmoore,Quentin Moore,WAS,Signed to practice squad,7
+WAS,RB,jeremymcnichols,jmcnichols,Jeremy McNichols,WAS,Reinstated from injured reserve,6
+WAS,RB,jacorycroskeymerritt,jcroskeymerritt,Jacory Croskey-Merritt,,Placed on injured reserve,6
+WAS,RB,kaytronallen,kallen,Kaytron Allen,,Waived,5
+WAS,RB,craigreynolds,creynolds,Craig Reynolds,,Elevated to active roster,4
+WAS,RB,austinekeler,aekeler,Austin Ekeler,WAS,Signed to active roster,3
+WAS,WR,jacobyjones,jjones,Jacoby Jones,,Waived from injured reserve with injury settlement,1
+WAS,WR,vanjefferson,vjefferson,Van Jefferson,WAS,Signed to practice squad,1
+WAS,TE,quentinmoore,qmoore,Quentin Moore,,Waived from injured reserve with injury settlement,1
+WAS,TE,joshuasimon,jsimon,Joshua Simon,,Released from practice squad,1
+WAS,TE,joshuasimon,jsimon,Joshua Simon,WAS,Signed to practice squad,0
+WAS,TE,jackwestover,jwestover,Jack Westover,WAS,Signed to practice squad,0
+WAS,RB,craigreynolds,creynolds,Craig Reynolds,WAS,Signed,0
+WAS,WR,rivercracraft,rcracraft,River Cracraft,,Placed on injured reserve,0
+WAS,RB,jeromeford,jford,Jerome Ford,,Placed on injured reserve,0
+WAS,TE,tremckitty,tmckitty,Tre McKitty,WAS,Signed,0
+WAS,WR,stefondiggs,sdiggs,Stefon Diggs,WAS,Signed,0
