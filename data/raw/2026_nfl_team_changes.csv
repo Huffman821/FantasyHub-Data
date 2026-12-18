@@ -1,0 +1,136 @@
+Position,Player,PreviousTeam,CurrentTeam,ECR
+RB,Kenneth Walker III,SEA,KC,15.0
+RB,David Montgomery,DET,HOU,16.0
+RB,Travis Etienne Jr.,JAX,NO,20.0
+RB,Rico Dowdle,CAR,PIT,31.0
+RB,Rachaad White,TB,WAS,37.0
+RB,Kenny Gainwell,PIT,TB,38.0
+RB,Chris Rodriguez Jr.,WAS,JAX,39.0
+RB,Isiah Pacheco,KC,DET,44.0
+RB,Tyler Allgeier,ATL,ARI,45.0
+RB,Keaton Mitchell,BAL,LAC,46.0
+RB,Brian Robinson Jr.,SF,ATL,50.0
+RB,Emanuel Wilson,GB,SEA,52.0
+RB,Tank Bigsby,JAX,PHI,56.0
+RB,Emari Demercado,ARI,KC,73.0
+RB,Jerome Ford,CLE,WAS,93.0
+RB,AJ Dillon,PHI,CAR,
+RB,Alec Ingold,MIA,LAC,
+RB,Ameer Abdullah,IND,JAX,
+RB,Carlos Washington Jr.,ATL,MIA,
+RB,Cody Schrader,LAR,DEN,
+RB,Craig Reynolds,DET,WAS,
+RB,Dameon Pierce,HOU,PHI,
+RB,Dare Ogunbowale,HOU,LV,
+RB,DeeJay Dallas,CAR,JAX,
+RB,Evan Hull,NO,ARI,
+RB,Hassan Haskins,LAC,NE,
+RB,Jermar Jefferson,ARI,MIN,
+RB,Michael Carter,ARI,TEN,
+RB,Owen Wright,TB,HOU,
+RB,Patrick Ricard,BAL,NYG,
+RB,Reggie Gilliam,BUF,NE,
+RB,Travis Homer,CHI,PIT,
+RB,Trayveon Williams,LAC,DET,
+RB,Trey Sermon,PIT,ATL,
+RB,Ty Chandler,MIN,NO,
+RB,Tyler Goodson,IND,ATL,
+RB,Zamir White,LV,SF,
+WR,A.J. Brown,PHI,NE,14.0
+WR,Jaylen Waddle,MIA,DEN,20.0
+WR,Mike Evans,TB,SF,26.0
+WR,DJ Moore,CHI,BUF,34.0
+WR,Jakobi Meyers,LV,JAX,42.0
+WR,Michael Pittman Jr.,IND,PIT,43.0
+WR,Romeo Doubs,GB,NE,46.0
+WR,Wan'Dale Robinson,NYG,TEN,48.0
+WR,Rashid Shaheed,NO,SEA,49.0
+WR,Deebo Samuel Sr.,WAS,SF,55.0
+WR,Stefon Diggs,NE,WAS,57.0
+WR,Jalen Nailor,MIN,LV,58.0
+WR,Jauan Jennings,SF,MIN,61.0
+WR,Adonai Mitchell,IND,NYJ,64.0
+WR,Darnell Mooney,ATL,NYG,67.0
+WR,Dontayvion Wicks,GB,PHI,74.0
+WR,Hollywood Brown,KC,PHI,84.0
+WR,Christian Kirk,HOU,SF,95.0
+WR,Tutu Atwell,LAR,MIA,97.0
+WR,Kendrick Bourne,SF,ARI,101.0
+WR,Jalen Tolbert,DAL,MIA,104.0
+WR,Jahan Dotson,PHI,ATL,107.0
+WR,Beaux Collins,NYG,ATL,
+WR,Brandon Smith,NYJ,PIT,
+WR,Braxton Berrios,HOU,NYG,
+WR,Calvin Austin III,PIT,NYG,
+WR,Casey Washington,ATL,CAR,
+WR,Cedrick Wilson Jr.,MIA,DET,
+WR,Chris Moore,WAS,BAL,
+WR,Dalevon Campbell,CAR,LAC,
+WR,Dante Pettis,NO,BUF,
+WR,Dareke Young,SEA,LV,
+WR,David Sills V,ATL,TB,
+WR,Deven Thompkins,ATL,LV,
+WR,Devin Duvernay,CHI,ARI,
+WR,Dyami Brown,JAX,WAS,
+WR,Elijah Moore,BUF,PHI,
+WR,Greg Dortch,ARI,DET,
+WR,Jakobie Keeney-James,GB,PIT,
+WR,Jalen Brooks,DAL,ARI,
+WR,Jalen Moreno-Cropper,DAL,NO,
+WR,John Metchie III,PHI,CAR,
+WR,JuJu Smith-Schuster,KC,NYG,
+WR,Kaden Davis,CLE,CHI,
+WR,Kalif Raymond,DET,CHI,
+WR,Ke'Shawn Williams,PIT,CIN,
+WR,KhaDarel Hodge,ATL,SF,
+WR,Lil'Jordan Humphrey,NYG,DEN,
+WR,Marquez Valdes-Scantling,SF,DAL,
+WR,Nick Westbrook-Ikhine,MIA,IND,
+WR,Noah Brown,WAS,LV,
+WR,Olamide Zaccheaus,CHI,ATL,
+WR,Quentin Skinner,NYJ,BUF,
+WR,Quinton Bell,MIA,SF,
+WR,Ray-Ray McCloud III,ATL,CHI,
+WR,Ryan Miller,TB,NYG,
+WR,Samori Toure,NO,PHI,
+WR,Scotty Miller,PIT,CHI,
+WR,Skyy Moore,SF,GB,
+WR,Tay Martin,WAS,DET,
+WR,Tejhaun Palmer,ARI,NE,
+WR,Tim Jones,MIN,JAX,
+WR,Tim Patrick,JAX,NYJ,
+WR,Trent Sherfield Sr.,DEN,BUF,
+WR,Tylan Wallace,BAL,CLE,
+WR,Tyler Johnson,NYJ,DAL,
+WR,Tyler Lockett,TEN,LV,
+WR,Van Jefferson,TEN,WAS,
+WR,Velus Jones Jr.,NO,SEA,
+WR,Xavier Gipson,NYJ,NYG,
+TE,Isaiah Likely,BAL,NYG,11.0
+TE,Chig Okonkwo,TEN,WAS,21.0
+TE,David Njoku,CLE,LAC,33.0
+TE,Charlie Kolar,BAL,LAC,35.0
+TE,Austin Hooper,NE,ATL,
+TE,Ben Sims,GB,MIA,
+TE,Cole Turner,TEN,MIA,
+TE,Connor Heyward,PIT,LV,
+TE,Daniel Bellinger,NYG,TEN,
+TE,Darren Waller,MIA,CAR,
+TE,Durham Smythe,CHI,BAL,
+TE,Foster Moreau,NO,HOU,
+TE,Hayden Rucci,MIA,SF,
+TE,Jack Stoll,NO,CLE,
+TE,Johnny Mundt,JAX,PHI,
+TE,Josiah Deguara,ARI,SF,
+TE,Julian Hill,MIA,NE,
+TE,Kylen Granson,PHI,TEN,
+TE,Nick Vannett,MIN,SEA,
+TE,Noah Fant,CIN,NO,
+TE,Pharaoh Brown,ARI,IND,
+TE,Robert Tonyan,KC,PIT,
+TE,Shane Zylstra,DET,BUF,
+TE,Stone Smartt,NYJ,PHI,
+TE,Tanner Conner,MIA,NYG,
+TE,Teagan Quitoriano,ATL,ARI,
+TE,Tyler Conklin,LAC,DET,
+TE,Zaire Mitchell-Paden,BAL,NO,
