@@ -1,0 +1,888 @@
+```{r}
+#==================================================
+# WEEKLY DATA PIPELINE — nflreadr instead of manual CSVs
+# Run this instead of downloading CSVs from PFR each week
+#==================================================
+
+library(nflreadr)
+library(cfbfastR)
+library(dplyr)
+library(jsonlite)
+library(purrr)
+library(usethis)
+
+usethis::edit_r_environ()
+```
+
+```{r}
+#==================================================
+# 2026 NFL ROOKIES — 2025 COLLEGE PRODUCTION
+#==================================================
+
+library(nflreadr)
+library(cfbfastR)
+library(dplyr)
+library(jsonlite)
+library(purrr)
+library(stringr)
+
+#--------------------------------------------------
+# 2026 NFL DRAFT
+#--------------------------------------------------
+
+draft_2026 <- load_draft_picks(seasons = 2026)
+
+rookies <- draft_2026 %>%
+  filter(position %in% c("QB", "RB", "WR", "TE")) %>%
+  select(
+    pfr_player_name,
+    age,
+    position,
+    team,
+    round,
+    pick
+  )
+
+#--------------------------------------------------
+# 2025 COLLEGE PLAYER STATS
+#--------------------------------------------------
+
+college_stats_2025 <- cfbd_stats_season_player(
+  year = 2025
+)
+
+#--------------------------------------------------
+# KEEP FANTASY POSITIONS
+#--------------------------------------------------
+
+college_2025 <- college_stats_2025 %>%
+  filter(position %in% c("QB", "RB", "WR", "TE")) %>%
+  mutate(
+    first_name = word(player, 1),
+    last_name = word(player, -1)
+  )
+
+#==================================================
+# MATCH 2026 ROOKIES TO 2025 COLLEGE STATS
+#==================================================
+
+rookie_college <- rookies %>%
+  mutate(
+    first_name = word(pfr_player_name, 1),
+    last_name = word(pfr_player_name, -1)
+  ) %>%
+  left_join(
+    college_2025,
+    by = c(
+      "first_name",
+      "last_name"
+    )
+  )
+
+#--------------------------------------------------
+# CHECK MATCHES
+#--------------------------------------------------
+
+rookie_college %>%
+  select(
+    pfr_player_name,
+    position.x,
+    team.x,
+    round,
+    pick,
+    player,
+    rushing_car,
+    rushing_yds,
+    rushing_td,
+    receiving_rec,
+    receiving_yds,
+    receiving_td,
+    passing_yds,
+    passing_td
+  )
+
+#==================================================
+# DRAFT CAPITAL ADJUSTMENT
+#==================================================
+
+rookie_college <- rookie_college %>%
+  mutate(
+    
+    draft_multiplier = case_when(
+      
+      # Round 1
+      round == 1 & pick <= 10 ~ 1.10,
+      round == 1              ~ 0.70,
+      
+      # Round 2
+      round == 2              ~ 0.62,
+      
+      # Round 3
+      round == 3              ~ 0.55,
+      
+      # Round 4+
+      round >= 4              ~ 0.45,
+      
+      TRUE ~ 0.40
+    )
+  )
+
+#==================================================
+# POSITION-SPECIFIC NFL TRANSLATION
+#==================================================
+
+rookie_college <- rookie_college %>%
+  mutate(
+    
+    rush_multiplier = case_when(
+      position.x == "RB" ~ 0.60,
+      position.x == "WR" ~ 0.20,
+      position.x == "TE" ~ 0.18,
+      position.x == "QB" ~ 0.30,
+      TRUE ~ 0
+    ),
+    
+    receiving_multiplier = case_when(
+      position.x == "WR" ~ 0.85,
+      position.x == "TE" ~ 0.60,
+      position.x == "RB" ~ 0.50,
+      TRUE ~ 0
+    ),
+    
+    passing_multiplier = case_when(
+      position.x == "QB" ~ 0.80,
+      TRUE ~ 0
+    )
+  )
+
+#==================================================
+# PROJECTED 2026 NFL ROOKIE STATS
+#==================================================
+
+rookie_projections <- rookie_college %>%
+  mutate(
+    
+    #----------------------------------------------
+    # RUSHING
+    #----------------------------------------------
+    
+    projRushYds = round(
+      rushing_yds *
+      draft_multiplier *
+      rush_multiplier
+    ),
+    
+    projRushTD = round(
+      rushing_td *
+      draft_multiplier
+    ),
+    
+    #----------------------------------------------
+    # RECEIVING
+    #----------------------------------------------
+    
+    projRec = round(
+      receiving_rec *
+      draft_multiplier *
+      receiving_multiplier
+    ),
+    
+    projRecYds = round(
+      receiving_yds *
+      draft_multiplier *
+      receiving_multiplier
+    ),
+    
+    projRecTD = round(
+      receiving_td *
+      draft_multiplier
+    ),
+    
+    #----------------------------------------------
+    # PASSING
+    #----------------------------------------------
+    
+    projPassYds = round(
+      passing_yds *
+      draft_multiplier *
+      passing_multiplier
+    ),
+    
+    projPassTD = round(
+      passing_td *
+      draft_multiplier *
+      passing_multiplier
+    )
+  )
+
+rookie_projections <- rookie_projections %>%
+  mutate(
+    team.x = recode(
+      team.x,
+      "NOR" = "NO",
+      "LAR" = "LA",
+      "LVR" = "LV",
+      "NWE" = "NE",
+      "KAN" = "KC",
+      "SFO" = "SF",
+      "TAM" = "TB"
+    )
+  )
+
+```
+
+```{r}
+#--------------------------------------------------
+# Pull weekly offense stats for one or more seasons
+# This one call replaces your manual weekly downloads —
+# re-run it any time during the season to get the latest week
+#--------------------------------------------------
+
+weekly <- load_player_stats(
+  seasons = 2018:2026,        # add more years: c(2024, 2025, 2026)
+  stat_type = "offense"
+)
+
+# Peek at what's available — this dataset already includes
+# targets, receptions, rush attempts, yards, TDs, fantasy points, etc.
+# names(weekly)
+
+#--------------------------------------------------
+# Filter to fantasy-relevant positions
+#--------------------------------------------------
+
+weekly <- weekly %>%
+  filter(position %in% c("QB", "RB", "WR", "TE"))
+
+library(nflreadr)
+library(dplyr)
+
+#==================================================
+# PLAYER ID CROSSWALK
+#==================================================
+
+player_ids <- load_players() %>%
+  select(gsis_id, pfr_id) %>%
+  filter(!is.na(gsis_id), !is.na(pfr_id))
+
+
+#==================================================
+# NGS RECEIVING
+#==================================================
+
+ngs_receiving <- load_nextgen_stats(
+  seasons = 2016:2026,
+  stat_type = "receiving"
+) 
+
+ngs_receiving <- ngs_receiving %>%
+  filter(week > 0) %>%
+  select(
+    player_gsis_id,
+    season,
+    week,
+
+    # Coverage / separation
+    cushion = avg_cushion,
+    separation = avg_separation,
+
+    # Air-yard share
+    TAY_pct = percent_share_of_intended_air_yards
+  )
+
+
+#==================================================
+# PFR RECEIVING ADVANCED STATS
+#==================================================
+
+pfr_receiving <- load_pfr_advstats(
+  seasons = 2018:2026,
+  stat_type = "rec",
+  summary_level = "week"
+) %>%
+  
+  # Connect PFR player ID to GSIS ID
+  left_join(
+    player_ids,
+    by = c("pfr_player_id" = "pfr_id")
+  ) %>%
+  
+  # Add the NGS receiving variables
+  left_join(
+    ngs_receiving,
+    by = c(
+      "gsis_id" = "player_gsis_id",
+      "season",
+      "week"
+    )
+  ) %>%
+  
+  transmute(
+    gsis_id,
+    season,
+    week,
+
+    #----------------------------------------------
+    # PFR Receiving
+    #----------------------------------------------
+
+    receivingDrop = receiving_drop,
+
+    dropPercent = round(
+      receiving_drop_pct,
+      1
+    ),
+
+    brokenTackles = receiving_broken_tackles,
+
+    interceptedWhenTargeted = receiving_int,
+
+    qbRatingWhenTargeted = round(
+      receiving_rat,
+      1
+    ),
+
+    #----------------------------------------------
+    # NGS Receiving
+    #----------------------------------------------
+
+    avgCushion = round(
+      cushion,
+      2
+    ),
+    
+    avgSeparation = round(
+      separation,
+      2
+    ),
+
+    TAY_pct = round(
+      TAY_pct,
+      3
+    )
+  )
+
+#==================================================
+# VERIFY FIRST
+#==================================================
+
+# names(nflreadr::load_nextgen_stats(seasons = 2024, stat_type = "rushing"))
+# names(nflreadr::load_pfr_advstats(seasons = 2024, stat_type = "rush", summary_level = "week"))
+
+
+#==================================================
+# ADD: RB advanced stats — RYOE, efficiency, stacked box rate,
+# time to LOS (NGS) + yards before/after contact, broken tackles (PFR)
+#==================================================
+
+library(nflreadr)
+library(dplyr)
+
+#--------------------------------------------------
+# NGS rushing — has its own player_gsis_id, same pattern as receiving NGS
+#--------------------------------------------------
+
+ngs_rushing <- load_nextgen_stats(seasons = 2016:2026, stat_type = "rushing") %>%
+  filter(week > 0) %>%
+  select(
+    player_gsis_id,
+    season,
+    week,
+    rushEfficiency = efficiency,                          # lower = more direct path = better
+    stackedBoxPct = percent_attempts_gte_eight_defenders,  # context, not strictly good/bad
+    avgTimeToLos = avg_time_to_los,                        # lower = quicker burst = better
+    ryoePerAtt = rush_yards_over_expected_per_att,          # the headline stat
+    percent_attempts_gte_eight_defenders                   # redzone type metric
+  )
+
+#--------------------------------------------------
+# PFR rushing advanced stats — uses pfr_player_id like the receiving pull did.
+# Column names below are a best guess — CONFIRM against the verify step above
+# before trusting; adjust the select() if they don't match.
+#--------------------------------------------------
+
+player_ids <- load_players() %>%
+  select(gsis_id, pfr_id) %>%
+  filter(!is.na(gsis_id), !is.na(pfr_id))
+
+pfr_rushing <- load_pfr_advstats(
+  seasons = 2018:2026,
+  stat_type = "rush",
+  summary_level = "week"
+) %>%
+  left_join(player_ids, by = c("pfr_player_id" = "pfr_id")) %>%
+  transmute(
+    gsis_id,
+    season,
+    week,
+    rushingBrokenTackles = rushing_broken_tackles,
+    yardsBeforeContact = rushing_yards_before_contact,      # CONFIRM this name exists
+    yardsAfterContact = rushing_yards_after_contact         # CONFIRM this name exists
+  )
+
+#--------------------------------------------------
+# Join both into `weekly`
+#--------------------------------------------------
+
+weekly <- weekly %>%
+  left_join(ngs_rushing, by = c("player_id" = "player_gsis_id", "season", "week")) %>%
+  left_join(pfr_rushing, by = c("player_id" = "gsis_id", "season", "week"))
+
+
+#--------------------------------------------------
+# Join into `weekly`, same as before
+#--------------------------------------------------
+
+weekly <- weekly %>%
+  left_join(
+    pfr_receiving,
+    by = c("player_id" = "gsis_id", "season" = "season", "week" = "week")
+  )
+
+#--------------------------------------------------
+# Reshape to match the dashboard's expected schema
+# (one row per player per week)
+#--------------------------------------------------
+
+weekly_export <- weekly %>%
+  transmute(
+    
+    #==================================================
+    # BASIC PLAYER / GAME INFO
+    #==================================================
+    
+    player = player_display_name,
+    team = team,
+    pos = position,
+    season = season,
+    week = week,
+    seasonType = season_type,
+    opp = opponent_team,
+    g = 1,
+
+    #==================================================
+    # RUSHING
+    #==================================================
+    
+    att = carries,
+    rushYds = rushing_yards,
+    rushTd = rushing_tds,
+
+    #==================================================
+    # RECEIVING
+    #==================================================
+    
+    tgt = targets,
+    rec = receptions,
+    recYds = receiving_yards,
+    recTd = receiving_tds,
+
+    #==================================================
+    # FUMBLES / FANTASY POINTS
+    #==================================================
+    
+    fmb = sack_fumbles + rushing_fumbles + receiving_fumbles,
+    
+    fantasyPointsStd = fantasy_points,
+    fantasyPointsPpr = fantasy_points_ppr,
+
+    #==================================================
+    # EPA
+    #==================================================
+    
+    epaRush = round(rushing_epa, 3),
+    epaRec = round(receiving_epa, 3),
+    epaPass = round(passing_epa, 3),
+
+    #==================================================
+    # RECEIVING — BASIC / VOLUME
+    #==================================================
+    
+    airYards = receiving_air_yards,
+    yac = receiving_yards_after_catch,
+    
+    targetShare = round(target_share, 3),
+    airYardsShare = round(air_yards_share, 3),
+    wopr = round(wopr, 3),
+    racr = round(racr, 3),
+
+    #==================================================
+    # FIRST DOWNS
+    #==================================================
+    
+    firstDownsRush = rushing_first_downs,
+    firstDownsRec = receiving_first_downs,
+    firstDownsPass = passing_first_downs,
+
+    #==================================================
+    # RECEIVING — PFR ADVANCED
+    #==================================================
+    
+    receivingDrop = receivingDrop,
+    dropPercent = dropPercent,
+    brokenTackles = brokenTackles,
+    interceptedWhenTargeted = interceptedWhenTargeted,
+    qbRatingWhenTargeted = qbRatingWhenTargeted,
+
+    #==================================================
+    # RECEIVING — NGS ADVANCED
+    #==================================================
+    
+    avgCushion = round(avgCushion, 2),
+    avgSeparation = round(avgSeparation, 2),
+    TAY_pct = round(TAY_pct, 3),
+
+    #==================================================
+    # RUSHING — NGS ADVANCED
+    #==================================================
+    
+    stackedBoxPct = round(stackedBoxPct, 1),
+    avgTimeToLos = round(avgTimeToLos, 2),
+    ryoePerAtt = round(ryoePerAtt, 2),
+
+    #==================================================
+    # RUSHING — PFR ADVANCED
+    #==================================================
+    
+    rushingBrokenTackles = rushingBrokenTackles,
+    yardsBeforeContact = yardsBeforeContact,
+    yardsAfterContact = yardsAfterContact
+    
+  ) 
+
+#==================================================
+# CREATE ROOKIE PROJECTION ROWS
+#==================================================
+
+rookie_weekly <- rookie_projections %>%
+  transmute(
+    
+    player = pfr_player_name,
+    team = team.x,
+    pos = position.x,
+    
+    # Mark this as a projected 2026 season
+    season = 2026,
+    week = 0,
+    seasonType = "ROOKIE_PROJECTION",
+    opp = NA_character_,
+    
+    # Projected season
+    g = 17,
+    
+    #----------------------------------------------
+    # RUSHING
+    #----------------------------------------------
+    
+    att = NA_real_,
+    rushYds = projRushYds,
+    rushTd = projRushTD,
+    
+    #----------------------------------------------
+    # RECEIVING
+    #----------------------------------------------
+    
+    tgt = NA_real_,
+    rec = projRec,
+    recYds = projRecYds,
+    recTd = projRecTD,
+    
+    #----------------------------------------------
+    # FUMBLES / FANTASY
+    #----------------------------------------------
+    
+    fmb = 0,
+    
+    fantasyPointsStd = NA_real_,
+    fantasyPointsPpr = NA_real_,
+    
+    #----------------------------------------------
+    # EPA
+    #----------------------------------------------
+    
+    epaRush = NA_real_,
+    epaRec = NA_real_,
+    epaPass = NA_real_,
+    
+    #----------------------------------------------
+    # RECEIVING
+    #----------------------------------------------
+    
+    airYards = NA_real_,
+    yac = NA_real_,
+    targetShare = NA_real_,
+    airYardsShare = NA_real_,
+    wopr = NA_real_,
+    racr = NA_real_,
+    
+    #----------------------------------------------
+    # FIRST DOWNS
+    #----------------------------------------------
+    
+    firstDownsRush = NA_real_,
+    firstDownsRec = NA_real_,
+    firstDownsPass = NA_real_,
+    
+    #----------------------------------------------
+    # RECEIVING ADVANCED
+    #----------------------------------------------
+    
+    receivingDrop = NA_real_,
+    dropPercent = NA_real_,
+    brokenTackles = NA_real_,
+    interceptedWhenTargeted = NA_real_,
+    qbRatingWhenTargeted = NA_real_,
+    
+    avgCushion = NA_real_,
+    avgSeparation = NA_real_,
+    TAY_pct = NA_real_,
+    
+    #----------------------------------------------
+    # RUSHING ADVANCED
+    #----------------------------------------------
+    
+    stackedBoxPct = NA_real_,
+    avgTimeToLos = NA_real_,
+    ryoePerAtt = NA_real_,
+    
+    rushingBrokenTackles = NA_real_,
+    yardsBeforeContact = NA_real_,
+    yardsAfterContact = NA_real_
+  )
+
+#==================================================
+# COMBINE NFL + ROOKIE DATA
+#==================================================
+
+weekly_all <- bind_rows(
+  weekly_export,
+  rookie_weekly
+)
+
+#--------------------------------------------------
+# Nest into one JSON object per player (weekly array)
+#--------------------------------------------------
+
+players_nested <- weekly_all %>%
+  group_by(player, pos) %>%
+  group_map(~ list(
+    id = gsub("[^a-zA-Z0-9]", "", tolower(.y$player)),
+    name = .y$player,
+    pos = .y$pos,
+    team = tail(.x$team, 1),
+    weekly = purrr::transpose(.x %>% select(-team))
+  )) %>%
+  setNames(NULL)
+
+#--------------------------------------------------
+# Write JSON — overwrite this file weekly
+#--------------------------------------------------
+
+write_json(
+  players_nested,
+  "/Applications/FantasyHub/fantasy-hub/src/data/players_weekly.json",
+  auto_unbox = TRUE,
+  na = "null",
+  pretty = TRUE
+)
+
+
+# Copy players_weekly.json into fantasy-hub/src/data/ each time you re-run this.
+
+```
+
+```{r}
+#==================================================
+# NGS PASSING
+#==================================================
+
+ngs_passing <- load_nextgen_stats(
+  seasons = 2016:2026,
+  stat_type = "passing"
+) %>%
+  filter(week > 0) %>%
+  transmute(
+    player_gsis_id,
+    season,
+    week,
+
+    #----------------------------------------------
+    # QB Advanced Metrics
+    #----------------------------------------------
+
+    avgTimeToThrow = avg_time_to_throw,
+    passerRating = passer_rating,
+    aggressiveness = aggressiveness
+  )
+
+#==================================================
+# JOIN NGS PASSING INTO WEEKLY
+#==================================================
+
+weekly <- weekly %>%
+  left_join(
+    ngs_passing,
+    by = c(
+      "player_id" = "player_gsis_id",
+      "season",
+      "week"
+    )
+  )
+
+#==================================================
+# QB WEEKLY JSON
+#==================================================
+
+qb_weekly_export <- weekly %>%
+  filter(position == "QB") %>%
+  transmute(
+    
+    #--------------------------------------------------
+    # Player / Game Information
+    #--------------------------------------------------
+    
+    player = player_display_name,
+    team = team,
+    pos = position,
+    season = season,
+    week = week,
+    seasonType = season_type,
+    opp = opponent_team,
+    
+    #--------------------------------------------------
+    # Passing Volume
+    #--------------------------------------------------
+    
+    passAtt = attempts,
+    completions = completions,
+    
+    #--------------------------------------------------
+    # Passing Production
+    #--------------------------------------------------
+    
+    passYds = passing_yards,
+    passTd = passing_tds,
+    interceptions = passing_interceptions,
+    
+    #--------------------------------------------------
+    # Passing Efficiency
+    #--------------------------------------------------
+    
+    cmpPct = ifelse(
+      attempts > 0,
+      completions / attempts,
+      NA
+    ),
+    
+    passYPA = ifelse(
+      attempts > 0,
+      passing_yards / attempts,
+      NA
+    ),
+    
+    #--------------------------------------------------
+    # Rushing
+    #--------------------------------------------------
+    
+    rushAtt = carries,
+    rushYds = rushing_yards,
+    rushTd = rushing_tds,
+    
+    rushYPC = ifelse(
+      carries > 0,
+      rushing_yards / carries,
+      NA
+    ),
+    
+    #--------------------------------------------------
+    # Turnovers
+    #--------------------------------------------------
+    
+    fumbles = sack_fumbles + rushing_fumbles + receiving_fumbles,
+    
+    #--------------------------------------------------
+    # Fantasy Points
+    #--------------------------------------------------
+    
+    fantasyPointsStd = fantasy_points,
+    fantasyPointsPpr = fantasy_points_ppr,
+    
+    #--------------------------------------------------
+    # Advanced Passing
+    #--------------------------------------------------
+    
+    passingEPA = passing_epa,
+    avgTimeToThrow = avgTimeToThrow,
+    passerRating = passerRating,
+    aggressiveness = aggressiveness,
+    
+    #--------------------------------------------------
+    # Advanced Rushing
+    #--------------------------------------------------
+    
+    rushingEPA = rushing_epa,
+    
+    #--------------------------------------------------
+    # First Downs
+    #--------------------------------------------------
+    
+    passFirstDowns = passing_first_downs,
+    rushFirstDowns = rushing_first_downs
+    
+  ) %>%
+  
+  mutate(
+    cmpPct = round(cmpPct, 3),
+    passYPA = round(passYPA, 2),
+    rushYPC = round(rushYPC, 2),
+    passingEPA = round(passingEPA, 3),
+    rushingEPA = round(rushingEPA, 3),
+    avgTimeToThrow = round(avgTimeToThrow, 2),
+    passerRating = round(passerRating, 1),
+    aggressiveness = round(aggressiveness, 3)
+  ) %>%
+  
+  arrange(
+    player,
+    season,
+    week
+  )
+
+#==================================================
+# Nest QB data by player
+#==================================================
+
+qb_players_nested <- qb_weekly_export %>%
+  group_by(player, pos) %>%
+  group_map(~ list(
+    
+    id = gsub(
+      "[^a-zA-Z0-9]",
+      "",
+      tolower(.y$player)
+    ),
+    
+    name = .y$player,
+    pos = .y$pos,
+    team = tail(.x$team, 1),
+    
+    weekly = purrr::transpose(
+      .x %>% select(-team)
+    )
+    
+  )) %>%
+  setNames(NULL)
+
+#==================================================
+# Write QB JSON
+#==================================================
+
+write_json(
+  qb_players_nested,
+  "/Applications/FantasyHub/fantasy-hub/src/data/qb_weekly.json",
+  auto_unbox = TRUE,
+  na = "null",
+  pretty = TRUE
+)
+```
+
